@@ -1,0 +1,34 @@
+{
+  "id": "/",
+  "name": "Toon Tales Kids - A Bíblia em Áudio 3D",
+  "short_name": "Toon Tales",
+  "description": "Plataforma de Streaming Cristão Infantil em Áudio e Vídeo 3D Trilíngue (Português, Inglês e Espanhol).",
+  "start_url": "/?app=true",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "lang": "pt-BR",
+  "categories": ["kids", "education", "entertainment", "books"],
+  "icons": [
+    {
+      "src": "/pwa-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

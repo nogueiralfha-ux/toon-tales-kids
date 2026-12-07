@@ -720,9 +720,9 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                         onChange={(e) => handleUpdatePlan(u.id, e.target.value as PlanType)}
                         className="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-600 text-xs font-bold text-slate-200 outline-none"
                       >
-                        <option value="vitalicio">Vitalício (R$ 485)</option>
-                        <option value="familiar">Familiar (R$ 297)</option>
-                        <option value="pessoal">Pessoal (R$ 119)</option>
+                        <option value="vitalicio">Fundador Pioneiro (R$ 1.497)</option>
+                        <option value="familiar">Familiar (R$ 79/mês)</option>
+                        <option value="pessoal">Pessoal (R$ 39,90/mês)</option>
                         <option value="degustacao">Degustação</option>
                       </select>
 
@@ -862,9 +862,9 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     onChange={(e) => setSimPlan(e.target.value as PlanType)}
                     className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-100 outline-none"
                   >
-                    <option value="vitalicio">Vitalício Família (R$ 485)</option>
-                    <option value="familiar">Familiar Anual (R$ 297)</option>
-                    <option value="pessoal">Pessoal Anual (R$ 119)</option>
+                    <option value="vitalicio">Fundador Pioneiro (R$ 1.497)</option>
+                    <option value="familiar">Familiar (R$ 79/mês)</option>
+                    <option value="pessoal">Pessoal (R$ 39,90/mês)</option>
                   </select>
                   <button
                     type="submit"

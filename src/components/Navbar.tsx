@@ -25,11 +25,13 @@ import {
   Crown,
   Palette,
   UserCheck,
+  Smartphone,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { UserAccount } from '../services/authService';
 import { useLanguage } from '../contexts/LanguageContext';
 import { LanguageSelector } from './LanguageSelector';
+import { InstallAppModal } from './InstallAppModal';
 
 export type NavTab = 'dashboard' | 'catalog' | 'seasons' | 'characters' | 'heroes' | 'labkids' | 'labkids-sales' | 'labkids-en' | 'favorites' | 'profile' | 'parents' | 'landing' | 'player' | 'script' | 'soundboard' | 'quiz' | 'thankyou';
 
@@ -68,6 +70,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
   const [audioSpeed, setAudioSpeed] = useState<number>(1);
 
   const isAdmin =
@@ -89,6 +92,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   if (activeTab === 'landing') {
     return (
+      <>
       <header className="w-full bg-white/95 backdrop-blur-md border-b-4 border-amber-400 sticky top-0 z-40 shadow-md select-none">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
           {/* Brand Logo */}
@@ -96,9 +100,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             className="flex items-center gap-3 cursor-pointer group shrink-0"
           >
-            <div className="w-11 h-11 sm:w-12 sm:h-12 bg-gradient-to-tr from-amber-500 to-orange-500 rounded-2xl flex items-center justify-center text-white font-brand font-black text-2xl sm:text-3xl shadow-lg shadow-orange-300 ring-4 ring-amber-100 group-hover:scale-105 transition-transform">
-              T
-            </div>
+            <img
+              src="/pwa-icon-192.png"
+              alt="Toon Tales Kids"
+              className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl object-cover shadow-lg shadow-orange-300 ring-2 ring-amber-400 group-hover:scale-105 transition-transform"
+            />
             <div>
               <div className="flex items-center gap-1.5">
                 <h1 className="text-xl sm:text-2xl font-black tracking-tight text-orange-600 uppercase font-brand leading-none">
@@ -136,14 +142,23 @@ export const Navbar: React.FC<NavbarProps> = ({
             </a>
           </nav>
 
-          {/* Sales Action (Language Selector, LabKids, Login & Assinar) */}
+          {/* Sales Action (Language Selector, Install App, LabKids, Login & Assinar) */}
           <div className="flex items-center gap-2 sm:gap-3">
             {/* Seletor Global Trilíngue */}
             <LanguageSelector variant="pill" />
 
             <button
+              onClick={() => setIsInstallModalOpen(true)}
+              title="Baixar Aplicativo no Celular (Estilo Netflix)"
+              className="px-3 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-brand font-black text-xs uppercase tracking-wider shadow-md border border-amber-400/60 flex items-center gap-1.5 active:scale-95 transition-all"
+            >
+              <Smartphone className="w-4 h-4 text-amber-400" />
+              <span className="hidden sm:inline">{t('nav_install_app', 'Baixar App')}</span>
+            </button>
+
+            <button
               onClick={() => onSelectTab('labkids-sales')}
-              className="px-3.5 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white font-brand font-black text-xs uppercase tracking-wider shadow-md shadow-purple-300 flex items-center gap-1.5 active:scale-95 transition-all ring-2 ring-purple-300"
+              className="hidden md:flex px-3.5 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white font-brand font-black text-xs uppercase tracking-wider shadow-md shadow-purple-300 items-center gap-1.5 active:scale-95 transition-all ring-2 ring-purple-300"
             >
               <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
               <span>{t('nav_labkids', '🔬 Oferta LabKids')}</span>
@@ -155,7 +170,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-brand font-black text-xs uppercase tracking-wider shadow-md border-2 border-amber-400 flex items-center gap-1.5 active:scale-95"
               >
                 <Crown className="w-4 h-4 text-amber-400" />
-                <span>{t('nav_admin', 'Painel Admin')}</span>
+                <span className="hidden sm:inline">{t('nav_admin', 'Painel Admin')}</span>
               </button>
             )}
             
@@ -179,7 +194,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <a
               href="#planos"
-              className="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-brand font-black text-xs uppercase tracking-wider shadow-md shadow-orange-300 hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5 ring-2 ring-amber-300"
+              className="px-5 sm:px-6 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-brand font-black text-xs uppercase tracking-wider shadow-md shadow-orange-300 hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5 ring-2 ring-amber-300"
             >
               <Sparkles className="w-4 h-4 fill-current" />
               <span>{t('nav_subscribe', 'QUERO ASSINAR')}</span>
@@ -187,6 +202,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
       </header>
+      <InstallAppModal isOpen={isInstallModalOpen} onClose={() => setIsInstallModalOpen(false)} />
+      </>
     );
   }
 
@@ -194,6 +211,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   // 2. STREAMING PLATFORM NAVBAR (MEMBER DASHBOARD AREA)
   // -------------------------------------------------------------
   return (
+    <>
     <header className="w-full bg-white/95 backdrop-blur-md border-b-4 border-amber-400 sticky top-0 z-40 shadow-md select-none">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
         {/* Brand Logo */}
@@ -201,9 +219,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           onClick={() => onSelectTab('dashboard')}
           className="flex items-center gap-3 cursor-pointer group shrink-0"
         >
-          <div className="w-11 h-11 sm:w-12 sm:h-12 bg-gradient-to-tr from-amber-500 to-orange-500 rounded-2xl flex items-center justify-center text-white font-brand font-black text-2xl sm:text-3xl shadow-lg shadow-orange-300 ring-4 ring-amber-100 group-hover:scale-105 transition-transform">
-            T
-          </div>
+          <img
+            src="/pwa-icon-192.png"
+            alt="Toon Tales Kids"
+            className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl object-cover shadow-lg shadow-orange-300 ring-2 ring-amber-400 group-hover:scale-105 transition-transform"
+          />
           <div>
             <div className="flex items-center gap-1.5">
               <h1 className="text-xl sm:text-2xl font-black tracking-tight text-orange-600 uppercase font-brand leading-none">
@@ -335,6 +355,16 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="flex items-center gap-2 sm:gap-3">
           {/* Seletor Global Trilíngue no Dashboard */}
           <LanguageSelector variant="pill" />
+
+          {/* Install Mobile App Button */}
+          <button
+            onClick={() => setIsInstallModalOpen(true)}
+            title="Baixar Aplicativo no Celular (Estilo Netflix)"
+            className="p-2.5 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-400/60 transition-all shadow-sm flex items-center gap-1.5 text-xs font-black font-brand active:scale-95"
+          >
+            <Smartphone className="w-4 h-4 text-amber-400" />
+            <span className="hidden md:inline">{t('nav_install_app', 'Baixar App')}</span>
+          </button>
 
           {/* Search Button */}
           <button
@@ -537,5 +567,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </button>
       </div>
     </header>
+    <InstallAppModal isOpen={isInstallModalOpen} onClose={() => setIsInstallModalOpen(false)} />
+    </>
   );
 };

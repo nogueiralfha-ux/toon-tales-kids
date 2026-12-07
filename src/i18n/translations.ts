@@ -44,7 +44,7 @@ export const translations = {
     nav_coloring: 'Estúdio de Pintura',
 
     // Top Bar Announcement
-    top_announcement: '🎉 LANÇAMENTO TRILÍNGUE • ACESSO VITALÍCIO EXCLUSIVO',
+    top_announcement: '🎉 LANÇAMENTO TRILÍNGUE • PLANO FUNDADOR PIONEIRO',
     top_ambassador: 'Seja um Embaixador (40% a 50% Comis.)',
 
     // Hero Section
@@ -61,7 +61,7 @@ export const translations = {
     hub_characters: 'Personagens 3D',
     hub_characters_desc: 'Conheça Adão, Eva, Noé, José, Moisés e mais',
     hub_plans: 'Planos & Preços',
-    hub_plans_desc: 'Acesso Pessoal, Familiar e Vitalício sem mensalidades',
+    hub_plans_desc: 'Acesso Pessoal, Familiar e Fundador Pioneiro sem mensalidades',
     hub_demo: 'Ouvir Demo 3D',
     hub_demo_desc: 'Experimente a tecnologia de áudio cinematográfico',
 
@@ -75,15 +75,15 @@ export const translations = {
     plans_section_badge: 'PLANOS DE ACESSO',
     plans_section_title: 'Escolha o Plano Perfeito para a Sua Família',
     plans_section_subtitle: 'Acesso imediato a todas as temporadas, audiolivros, estúdio de pintura e livros para imprimir.',
-    plan_personal: 'Plano Pessoal',
-    plan_family: 'Plano Familiar',
-    plan_lifetime: 'Plano Vitalício Pioneiro',
+    plan_personal: 'Plano Pessoal (1 Filho)',
+    plan_family: 'Plano Familiar (Até 3 Filhos)',
+    plan_lifetime: 'Plano Fundador Pioneiro',
     plan_lifetime_badge: 'MELHOR VALOR • TAXA ÚNICA',
     plan_billed_annual: 'Cobrado Anualmente',
     plan_billed_monthly: 'Cobrado Mensalmente',
     plan_single_payment: 'Taxa Única • Sem Mensalidades Futuras',
     plan_cta_subscribe: 'ASSINAR AGORA',
-    plan_cta_lifetime: '👑 GARANTIR ACESSO VITALÍCIO',
+    plan_cta_lifetime: '👑 GARANTIR PLANO FUNDADOR PIONEIRO',
     plan_guarantee_badge: 'Garantia Incondicional de 7 Dias',
 
     // Guarantee Section
@@ -138,7 +138,7 @@ export const translations = {
     nav_coloring: 'Coloring Studio',
 
     // Top Bar Announcement
-    top_announcement: '🎉 TRILINGUAL LAUNCH • EXCLUSIVE LIFETIME ACCESS',
+    top_announcement: '🎉 TRILINGUAL LAUNCH • PIONEER FOUNDER PLAN',
     top_ambassador: 'Become an Ambassador (40% to 50% Comm.)',
 
     // Hero Section
@@ -155,7 +155,7 @@ export const translations = {
     hub_characters: '3D Characters',
     hub_characters_desc: 'Meet Adam, Eve, Noah, Joseph, Moses and more',
     hub_plans: 'Plans & Pricing',
-    hub_plans_desc: 'Personal, Family, and Lifetime Access without monthly fees',
+    hub_plans_desc: 'Personal, Family, and Pioneer Founder Access without monthly fees',
     hub_demo: '3D Audio Demo',
     hub_demo_desc: 'Experience cinematic spatial audio technology',
 
@@ -169,15 +169,15 @@ export const translations = {
     plans_section_badge: 'ACCESS PLANS',
     plans_section_title: 'Choose the Perfect Plan for Your Family',
     plans_section_subtitle: 'Instant access to all seasons, audiobooks, coloring studio, and printable books.',
-    plan_personal: 'Personal Plan',
-    plan_family: 'Family Plan',
-    plan_lifetime: 'Pioneer Lifetime Plan',
+    plan_personal: 'Personal Plan (1 Child)',
+    plan_family: 'Family Plan (Up to 3 Children)',
+    plan_lifetime: 'Pioneer Founder Plan',
     plan_lifetime_badge: 'BEST VALUE • ONE-TIME PAYMENT',
     plan_billed_annual: 'Billed Annually',
     plan_billed_monthly: 'Billed Monthly',
     plan_single_payment: 'One-Time Payment • No Future Subscriptions',
     plan_cta_subscribe: 'SUBSCRIBE NOW',
-    plan_cta_lifetime: '👑 CLAIM LIFETIME ACCESS',
+    plan_cta_lifetime: '👑 CLAIM PIONEER FOUNDER PLAN',
     plan_guarantee_badge: '7-Day Unconditional Money-Back Guarantee',
 
     // Guarantee Section
@@ -232,7 +232,7 @@ export const translations = {
     nav_coloring: 'Estudio de Pintura',
 
     // Top Bar Announcement
-    top_announcement: '🎉 LANZAMIENTO TRILINGÜE • ACCESO DE POR VIDA EXCLUSIVO',
+    top_announcement: '🎉 LANZAMIENTO TRILINGÜE • PLAN FUNDADOR PIONERO',
     top_ambassador: 'Sé un Embajador (40% a 50% Comis.)',
 
     // Hero Section
@@ -249,7 +249,7 @@ export const translations = {
     hub_characters: 'Personajes 3D',
     hub_characters_desc: 'Conoce a Adán, Eva, Noé, José, Moisés y más',
     hub_plans: 'Planes y Precios',
-    hub_plans_desc: 'Acceso Personal, Familiar y Vitalicio sin mensualidades',
+    hub_plans_desc: 'Acceso Personal, Familiar y Fundador Pionero sin mensualidades',
     hub_demo: 'Demo de Audio 3D',
     hub_demo_desc: 'Experimenta la tecnología de audio cinematográfico espacial',
 
@@ -263,15 +263,15 @@ export const translations = {
     plans_section_badge: 'PLANES DE ACCESO',
     plans_section_title: 'Elige el Plan Perfecto para tu Familia',
     plans_section_subtitle: 'Acceso inmediato a todas las temporadas, audiolibros, estudio de pintura y libros para imprimir.',
-    plan_personal: 'Plan Personal',
-    plan_family: 'Plan Familiar',
-    plan_lifetime: 'Plan Vitalicio Pionero',
+    plan_personal: 'Plan Personal (1 Hijo)',
+    plan_family: 'Plan Familiar (Hasta 3 Hijos)',
+    plan_lifetime: 'Plan Fundador Pionero',
     plan_lifetime_badge: 'MEJOR VALOR • PAGO ÚNICO',
     plan_billed_annual: 'Facturado Anualmente',
     plan_billed_monthly: 'Facturado Mensualmente',
     plan_single_payment: 'Pago Único • Sin Mensualidades Futuras',
     plan_cta_subscribe: 'SUSCRIBIRME AHORA',
-    plan_cta_lifetime: '👑 ASEGURAR ACCESO VITALICIO',
+    plan_cta_lifetime: '👑 ASEGURAR PLAN FUNDADOR PIONERO',
     plan_guarantee_badge: 'Garantía Incondicional de 7 Días',
 
     // Guarantee Section

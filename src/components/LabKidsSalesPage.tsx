@@ -86,7 +86,7 @@ export const LabKidsSalesPage: React.FC<LabKidsSalesPageProps> = ({
     },
     {
       q: 'Existe alguma mensalidade ou cobrança recorrente?',
-      a: 'NÃO! O pagamento é único e você terá acesso vitalício a todas as 30 aulas de ciências, quizzes do pequeno cientista e atualizações futuras sem nenhuma mensalidade.',
+      a: 'NÃO! O pagamento é único e você terá acesso completo no Plano Fundador Pioneiro a todas as 30 aulas de ciências, quizzes do pequeno cientista e atualizações futuras sem nenhuma mensalidade.',
     },
     {
       q: 'Funciona na Smart TV, Celular e Tablet?',
@@ -486,7 +486,7 @@ export const LabKidsSalesPage: React.FC<LabKidsSalesPageProps> = ({
             Escolha o Seu Plano de Acesso
           </h2>
           <p className="text-slate-600 text-sm sm:text-base">
-            ⚡ Pagamento Único • Sem Mensalidades • Acesso Vitalício Imediato para toda a Família!
+            ⚡ Pagamento Único • Sem Mensalidades • Acesso Fundador Pioneiro Imediato para toda a Família!
           </p>
         </div>
 

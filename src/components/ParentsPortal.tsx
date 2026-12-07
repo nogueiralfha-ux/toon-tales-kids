@@ -488,34 +488,34 @@ export const ParentsPortal: React.FC<ParentsPortalProps> = ({
                     </thead>
                     <tbody className="divide-y divide-amber-100">
                       <tr>
-                        <td className="py-2.5 px-3 font-bold text-slate-900">Plano Pessoal Mensal</td>
+                        <td className="py-2.5 px-3 font-bold text-slate-900">Plano Pessoal Mensal (1 Filho)</td>
                         <td className="py-2.5 px-3 text-slate-600">Assinatura Mensal</td>
-                        <td className="py-2.5 px-3 font-bold text-emerald-600">R$ 19,90 / mês</td>
+                        <td className="py-2.5 px-3 font-bold text-emerald-600">R$ 39,90 / mês</td>
                         <td className="py-2.5 px-3 text-slate-400">-</td>
                       </tr>
                       <tr>
-                        <td className="py-2.5 px-3 font-bold text-slate-900">Plano Pessoal Anual</td>
+                        <td className="py-2.5 px-3 font-bold text-slate-900">Plano Pessoal Anual (1 Filho)</td>
                         <td className="py-2.5 px-3 text-slate-600">Cobrança Única</td>
-                        <td className="py-2.5 px-3 font-bold text-emerald-600">R$ 119,00</td>
+                        <td className="py-2.5 px-3 font-bold text-emerald-600">R$ 349,00</td>
                         <td className="py-2.5 px-3 text-slate-700">Até 12x no cartão</td>
                       </tr>
                       <tr>
-                        <td className="py-2.5 px-3 font-bold text-slate-900">Plano Familiar Mensal</td>
+                        <td className="py-2.5 px-3 font-bold text-slate-900">Plano Familiar Mensal (Até 3 Filhos)</td>
                         <td className="py-2.5 px-3 text-slate-600">Assinatura Mensal</td>
-                        <td className="py-2.5 px-3 font-bold text-emerald-600">R$ 49,90 / mês</td>
+                        <td className="py-2.5 px-3 font-bold text-emerald-600">R$ 79,00 / mês</td>
                         <td className="py-2.5 px-3 text-slate-400">-</td>
                       </tr>
                       <tr>
-                        <td className="py-2.5 px-3 font-bold text-slate-900">Plano Familiar Anual</td>
+                        <td className="py-2.5 px-3 font-bold text-slate-900">Plano Familiar Anual (Até 3 Filhos)</td>
                         <td className="py-2.5 px-3 text-slate-600">Cobrança Única</td>
-                        <td className="py-2.5 px-3 font-bold text-emerald-600">R$ 297,00</td>
+                        <td className="py-2.5 px-3 font-bold text-emerald-600">R$ 690,00</td>
                         <td className="py-2.5 px-3 text-slate-700">Até 12x no cartão</td>
                       </tr>
                       <tr className="bg-amber-50/70">
-                        <td className="py-2.5 px-3 font-black text-amber-900">👑 Plano Vitalício (Campeão)</td>
-                        <td className="py-2.5 px-3 text-amber-900 font-bold">Cobrança Única (Taxa Única)</td>
-                        <td className="py-2.5 px-3 font-black text-emerald-700">R$ 485,00 à vista</td>
-                        <td className="py-2.5 px-3 font-black text-amber-900">Até 12x de R$ 48,50</td>
+                        <td className="py-2.5 px-3 font-black text-amber-900">👑 Plano Fundador Pioneiro (3 Anos)</td>
+                        <td className="py-2.5 px-3 text-amber-900 font-bold">Cobrança Única (Acesso 3 Anos)</td>
+                        <td className="py-2.5 px-3 font-black text-emerald-700">R$ 1.497,00 à vista</td>
+                        <td className="py-2.5 px-3 font-black text-amber-900">Até 12x de R$ 149,70</td>
                       </tr>
                     </tbody>
                   </table>

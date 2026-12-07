@@ -1,195 +1,213 @@
 import React, { useState } from 'react';
-import { Crown, Gift, Check, X, Timer, Users } from 'lucide-react';
+import { Crown, Check, Timer, Users, Sparkles, ShieldCheck } from 'lucide-react';
+import type { PlanType } from './SalesLandingPage';
 
 interface FoundersPlanProps {
-  onCheckout: (planType: 'lump' | 'annual') => void;
+  onCheckout: (plan: PlanType) => void;
 }
 
 export const FoundersPlan: React.FC<FoundersPlanProps> = ({ onCheckout }) => {
-  const [paymentType, setPaymentType] = useState<'lump' | 'annual'>('lump');
-  const [spotsLeft] = useState(73); // Atualize dinamicamente
+  const [spotsLeft] = useState(73);
 
   return (
-    <section className="py-20 bg-gradient-to-br from-yellow-50 via-orange-50 to-red-50" id="planos">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Badge de Urgência */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 bg-red-600 text-white px-6 py-2 rounded-full font-bold animate-pulse">
-            <Timer className="w-5 h-5" />
-            <span>APENAS {spotsLeft} VAGAS RESTANTES</span>
+    <section className="py-16 sm:py-20 bg-gradient-to-br from-yellow-50 via-orange-50 to-amber-50 rounded-[36px] border-2 border-amber-200/80" id="planos">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        {/* Cabeçalho da Seção de Planos */}
+        <div className="text-center space-y-4">
+          <div className="inline-flex items-center gap-2 bg-red-600 text-white px-5 py-1.5 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider animate-pulse">
+            <Timer className="w-4 h-4" />
+            <span>LOTE FUNDADOR PIONEIRO • APENAS {spotsLeft} VAGAS RESTANTES</span>
           </div>
-        </div>
 
-        {/* Cabeçalho */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 bg-yellow-400 text-yellow-900 px-4 py-2 rounded-full font-bold mb-4">
-            <Crown className="w-5 h-5" />
-            <span>PLANO EXCLUSIVO FUNDADORES PIONEIROS</span>
-          </div>
-          <h2 className="text-5xl font-extrabold text-gray-900 mb-4 font-brand tracking-tight">
-            Seja Um dos 100 Primeiros
+          <h2 className="text-3xl sm:text-5xl font-black text-slate-900 font-brand tracking-tight">
+            Escolha o Plano Ideal para Sua Família
           </h2>
-          <p className="text-xl text-gray-700 max-w-3xl mx-auto">
-            Acesso <strong>por 3 anos</strong> a TUDO que a plataforma já gerou e gerar durante este compromisso. 
-            Quando as 100 vagas se esgotarem, esse plano será <strong>descontinuado para sempre</strong>.
+          <p className="text-sm sm:text-lg text-slate-600 max-w-3xl mx-auto font-medium">
+            Comece com a assinatura mensal flexível ou garanta uma das 100 vagas exclusivas do{' '}
+            <strong className="text-amber-700">Plano Fundador Pioneiro (3 Anos de Acesso Completo + Bônus Trilíngue)</strong>.
           </p>
         </div>
 
-        {/* Card Principal */}
-        <div className="bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-yellow-400 max-w-4xl mx-auto">
-          
-          {/* Header do Card */}
-          <div className="bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 p-8 text-white text-center">
-            <h3 className="text-3xl font-bold mb-2 font-brand">🏆 PLANO FUNDADORES PIONEIROS</h3>
-            <p className="text-lg opacity-90">Acesso completo a todas as novidades durante 3 anos</p>
+        {/* Grid dos 3 Planos Oficiais: 1 Filho (R$ 39,90) | 3 Filhos (R$ 79,00) | Fundador Pioneiro (R$ 1.497 / 12x 149,70) */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+          {/* 1. PLANO PESSOAL (1 FILHO - R$ 39,90) */}
+          <div className="bg-white rounded-3xl p-7 shadow-lg border-2 border-slate-200 flex flex-col justify-between hover:border-amber-300 transition-all">
+            <div className="space-y-5">
+              <div>
+                <span className="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-black uppercase font-brand mb-3">
+                  1 Filho • Mensal
+                </span>
+                <h3 className="text-2xl font-black text-slate-900 font-brand">Plano Pessoal</h3>
+                <p className="text-xs text-slate-500 mt-1">
+                  Ideal para famílias com 1 criança aproveitando todo o catálogo em Português.
+                </p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <div className="flex items-baseline gap-1">
+                  <span className="text-sm font-bold text-slate-500">R$</span>
+                  <span className="text-4xl font-black text-slate-900 tracking-tight">39,90</span>
+                  <span className="text-xs font-bold text-slate-500">/ mês</span>
+                </div>
+                <p className="text-[11px] text-emerald-700 font-bold mt-1">
+                  Cancele quando quiser • Acesso imediato
+                </p>
+              </div>
+
+              <ul className="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                {[
+                  '1 Perfil Individual para seu Filho',
+                  '4 Temporadas Bíblicas em Áudio & Vídeo 3D (Português)',
+                  'Livros Ilustrados em PDF + Cadernos P&B para Colorir',
+                  'Estúdio de Pintura 3D Online no App',
+                  'Quizzes Bíblicos Interativos & Modo Hora de Dormir',
+                ].map((feat, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="pt-6">
+              <button
+                type="button"
+                onClick={() => onCheckout('pessoal_mensal')}
+                className="w-full py-4 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black font-brand text-sm uppercase tracking-wider shadow-md transition-all hover:scale-[1.02] active:scale-95"
+              >
+                Assinar Plano 1 Filho (R$ 39,90)
+              </button>
+            </div>
           </div>
 
-          <div className="p-8 lg:p-12">
-            
-            {/* Toggle de Pagamento */}
-            <div className="flex justify-center mb-8">
-              <div className="bg-gray-100 rounded-full p-1 flex gap-1 flex-wrap sm:flex-nowrap justify-center">
-                <button
-                  onClick={() => setPaymentType('lump')}
-                  className={`px-6 py-3 rounded-full font-bold transition-all ${
-                    paymentType === 'lump'
-                      ? 'bg-green-600 text-white shadow-lg'
-                      : 'text-gray-600'
-                  }`}
-                >
-                  💰 À Vista (Melhor Oferta)
-                </button>
-                <button
-                  onClick={() => setPaymentType('annual')}
-                  className={`px-6 py-3 rounded-full font-bold transition-all ${
-                    paymentType === 'annual'
-                      ? 'bg-blue-600 text-white shadow-lg'
-                      : 'text-gray-600'
-                  }`}
-                >
-                  📅 3 Anos (Menor Mensal)
-                </button>
-              </div>
+          {/* 2. PLANO FAMILIAR (ATÉ 3 FILHOS - R$ 79,00) */}
+          <div className="bg-white rounded-3xl p-7 shadow-xl border-2 border-amber-400 flex flex-col justify-between relative hover:scale-[1.01] transition-all">
+            <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-amber-500 text-slate-950 text-[11px] font-black uppercase font-brand shadow-sm whitespace-nowrap">
+              ⭐ Mais Escolhido Mensal • Até 3 Filhos
             </div>
 
-            {/* Preço */}
-            <div className="text-center mb-8">
-              {paymentType === 'lump' ? (
-                <>
-                  <p className="text-gray-500 line-through text-xl mb-2">De R$ 1.997,00</p>
-                  <div className="flex items-baseline justify-center gap-2">
-                    <span className="text-6xl font-extrabold text-gray-900 tracking-tight">R$ 1.497</span>
-                    <span className="text-gray-600 text-xl">à vista</span>
-                  </div>
-                  <p className="text-green-600 font-bold mt-2 text-lg">
-                    ou 12x de R$ 149,70 no cartão
-                  </p>
-                  <div className="inline-block bg-green-100 text-green-800 px-4 py-2 rounded-full font-bold mt-4">
-                    🎉 Você economiza R$ 500,00!
-                  </div>
-                </>
-              ) : (
-                <>
-                  <p className="text-gray-500 text-lg mb-2">3 pagamentos anuais de</p>
-                  <div className="flex items-baseline justify-center gap-2">
-                    <span className="text-6xl font-extrabold text-gray-900 tracking-tight">R$ 665,67</span>
-                    <span className="text-gray-600 text-xl">/ano</span>
-                  </div>
-                  <p className="text-gray-600 mt-2">
-                    Total: R$ 1.997,00 em 3 anos
-                  </p>
-                  <div className="inline-block bg-blue-100 text-blue-800 px-4 py-2 rounded-full font-bold mt-4">
-                     Apenas R$ 55,47/mês
-                  </div>
-                </>
-              )}
-            </div>
-
-            {/* Benefícios */}
-            <div className="grid md:grid-cols-2 gap-6 mb-8">
+            <div className="space-y-5 pt-1">
               <div>
-                <h4 className="font-bold text-gray-900 mb-4 text-lg">✅ O QUE ESTÁ INCLUÍDO:</h4>
-                <ul className="space-y-3">
-                  {[
-                    '4 Temporadas de Áudio 3D (29 episódios)',
-                    'Livros Ilustrados em PDF (Colorido)',
-                    'Versões P&B para Colorir (ilimitado)',
-                    'LabKids em Português (30 vídeos)',
-                    'LabKids em Inglês (30 vídeos)',
-                    '5ª Temporada (em produção)',
-                    'Todas as temporadas futuras',
-                    'Todas as novidades da plataforma',
-                    'Grupo VIP no WhatsApp',
-                    '1 Livro Físico de Brinde (enviado em casa)',
-                  ].map((item, i) => (
-                    <li key={i} className="flex items-start gap-2">
-                      <Check className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-700 text-sm md:text-base">{item}</span>
-                    </li>
-                  ))}
-                </ul>
+                <span className="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-black uppercase font-brand mb-3">
+                  Até 3 Filhos • Mensal
+                </span>
+                <h3 className="text-2xl font-black text-slate-900 font-brand">Plano Familiar</h3>
+                <p className="text-xs text-slate-500 mt-1">
+                  Perfis separados para até 3 filhos com controle parental e progresso individual.
+                </p>
               </div>
 
-              <div>
-                <h4 className="font-bold text-gray-900 mb-4 text-lg">🎁 BÔNUS EXCLUSIVOS:</h4>
-                <div className="bg-yellow-50 border-2 border-yellow-300 rounded-xl p-4 space-y-3">
-                  {[
-                    { icon: '📚', text: 'Biblioteca Digital (Acesso 3 Anos)' },
-                    { icon: '🎨', text: 'Studio de Colorir 3D' },
-                    { icon: '📖', text: 'Guia dos Pais "Conectando Fé"' },
-                    { icon: '🏆', text: 'Certificado Fundador Pioneiro' },
-                    { icon: '🛡️', text: 'Garantia de 30 Dias' },
-                  ].map((bonus, i) => (
-                    <div key={i} className="flex items-center gap-3 bg-white p-3 rounded-lg shadow-sm">
-                      <span className="text-2xl">{bonus.icon}</span>
-                      <span className="font-semibold text-gray-800 text-sm md:text-base">{bonus.text}</span>
-                    </div>
-                  ))}
+              <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200">
+                <div className="flex items-baseline gap-1">
+                  <span className="text-sm font-bold text-slate-600">R$</span>
+                  <span className="text-4xl font-black text-slate-900 tracking-tight">79,00</span>
+                  <span className="text-xs font-bold text-slate-600">/ mês</span>
                 </div>
+                <p className="text-[11px] text-amber-800 font-bold mt-1">
+                  Apenas R$ 26,33 por filho • Cancele quando quiser
+                </p>
+              </div>
 
-                <div className="mt-6 bg-red-50 border-2 border-red-200 rounded-xl p-4">
-                  <div className="flex items-center gap-2 text-red-800 font-bold mb-2">
-                    <Users className="w-5 h-5" />
-                    <span>OFERTA LIMITADA</span>
-                  </div>
-                  <p className="text-sm text-gray-700">
-                    Restam apenas <strong>{spotsLeft} vagas</strong> de 100. 
-                    Quando esgotar, o plano será descontinuado permanentemente.
-                  </p>
+              <ul className="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                {[
+                  'Até 3 Perfis Simultâneos para os Filhos',
+                  '4 Temporadas Bíblicas em Áudio & Vídeo 3D (Português)',
+                  'Livros Ilustrados em PDF + Cadernos P&B para Imprimir',
+                  'Estúdio de Pintura 3D Online no App',
+                  'Painel dos Pais com PIN, Controle de Tempo e Relatórios',
+                  'Quizzes Bíblicos, Coroas de Conquista & Modo Dormir',
+                ].map((feat, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="pt-6">
+              <button
+                type="button"
+                onClick={() => onCheckout('familiar_mensal')}
+                className="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black font-brand text-sm uppercase tracking-wider shadow-lg shadow-orange-500/25 transition-all hover:scale-[1.02] active:scale-95"
+              >
+                Assinar Plano 3 Filhos (R$ 79,00)
+              </button>
+            </div>
+          </div>
+
+          {/* 3. PLANO FUNDADOR PIONEIRO (DESTAQUE MÁXIMO - 3 ANOS) */}
+          <div className="bg-gradient-to-b from-slate-950 via-slate-900 to-amber-950 text-white rounded-3xl p-7 shadow-2xl border-4 border-amber-400 flex flex-col justify-between relative">
+            <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r from-yellow-400 via-amber-400 to-orange-500 text-slate-950 text-[11px] font-black uppercase font-brand shadow-lg flex items-center gap-1 whitespace-nowrap">
+              <Crown className="w-3.5 h-3.5 fill-current" />
+              <span>👑 PLANO FUNDADOR PIONEIRO • 3 ANOS</span>
+            </div>
+
+            <div className="space-y-5 pt-2">
+              <div>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-black uppercase font-brand mb-3">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Lote Exclusivo • 100 Primeiros</span>
                 </div>
+                <h3 className="text-2xl font-black text-white font-brand">
+                  Plano Fundador Pioneiro
+                </h3>
+                <p className="text-xs text-amber-100/90 mt-1">
+                  Acesso total e irrestrito por <strong>3 anos</strong> para toda a família + Módulo Trilíngue + Temporada 5 + Todos os Bônus!
+                </p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-white/10 border border-amber-400/40">
+                <div className="text-xs text-amber-300 font-bold uppercase">12x no cartão de</div>
+                <div className="flex items-baseline gap-1 mt-0.5">
+                  <span className="text-sm font-bold text-amber-300">R$</span>
+                  <span className="text-4xl font-black text-white tracking-tight">149,70</span>
+                </div>
+                <p className="text-xs text-emerald-300 font-bold mt-1">
+                  ou R$ 1.497,00 à vista • Sem mensalidades por 3 anos!
+                </p>
+              </div>
+
+              <ul className="space-y-2.5 text-xs sm:text-sm text-slate-100">
+                {[
+                  'Até 3 Filhos + Acesso Completo por 3 Anos Sem Mensalidade',
+                  '🌎 Módulo Trilíngue Completo (Português, Inglês e Espanhol)',
+                  '⭐ Temporada 5 (Heróis da Fé) + Todos os Futuros Lançamentos',
+                  '🔬 BÔNUS: Canal LabKids Ciências (Português + Inglês)',
+                  '🎨 Kit 100 Atividades A4 + Livros Ilustrados e Colorir PDF',
+                  '🏆 Certificado Fundador Pioneiro + Grupo VIP no WhatsApp',
+                ].map((feat, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <Check className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="p-3 rounded-xl bg-red-500/20 border border-red-400/40 text-xs text-red-100 flex items-center gap-2">
+                <Users className="w-4 h-4 text-red-300 shrink-0" />
+                <span>
+                  Restam apenas <strong>{spotsLeft} de 100 vagas</strong> de Fundador Pioneiro.
+                </span>
               </div>
             </div>
 
-            {/* CTA Button */}
-            <button 
-              onClick={() => onCheckout(paymentType)}
-              className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-black font-brand text-xl md:text-2xl py-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all hover:scale-[1.02]"
-            >
-              {paymentType === 'lump' 
-                ? ' QUERO SER FUNDADOR (R$ 1.497)' 
-                : '📅 ASSINAR POR 3 ANOS (R$ 665,67/ano)'}
-            </button>
-
-            <p className="text-center text-xs md:text-sm text-gray-500 mt-4 font-semibold">
-              🔒 Pagamento 100% seguro • Garantia de 30 dias • Acesso imediato
-            </p>
+            <div className="pt-6">
+              <button
+                type="button"
+                onClick={() => onCheckout('vitalicio')}
+                className="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-white font-black font-brand text-sm uppercase tracking-wider shadow-xl shadow-emerald-500/30 transition-all hover:scale-[1.02] active:scale-95"
+              >
+                👑 Quero Ser Fundador Pioneiro
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Prova Social */}
-        <div className="mt-12 text-center">
-          <p className="text-gray-600 mb-4 font-bold">Já são fundadores:</p>
-          <div className="flex justify-center -space-x-3">
-            {[...Array(8)].map((_, i) => (
-              <div key={i} className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 border-2 md:border-4 border-white flex items-center justify-center text-white font-bold shadow-sm">
-                {String.fromCharCode(65 + i)}
-              </div>
-            ))}
-            <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-gray-200 border-2 md:border-4 border-white flex items-center justify-center text-gray-600 font-bold text-xs md:text-sm shadow-sm z-10">
-              +{100 - spotsLeft}
-            </div>
-          </div>
+        <div className="text-center text-xs sm:text-sm text-slate-600 font-bold flex items-center justify-center gap-2">
+          <ShieldCheck className="w-4 h-4 text-emerald-600" />
+          <span>Pagamento 100% Seguro via Hotmart • Acesso Imediato no Celular, Tablet e Computador</span>
         </div>
       </div>
     </section>

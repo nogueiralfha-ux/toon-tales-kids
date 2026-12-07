@@ -363,7 +363,10 @@ export const BIBLE_SEASONS: Season[] = [
         colorTheme: 'from-blue-600 to-indigo-900',
         recommendedNextIds: ['t2e4', 't3e7'],
         tags: ['Mar', 'Milagre', 'Libertação', 'Cajado'],
+        videoUrl: 'https://pub-bf22f5d21d6d4607a123c603ac5632d1.r2.dev/videos/Filme_Abertura_do_Mar_Vermelho.mp4',
         fullAudioUrl: 'https://pub-bf22f5d21d6d4607a123c603ac5632d1.r2.dev/season2/episode08/episode08-completo.mp3',
+        coloringBookUrl: 'https://pub-bf22f5d21d6d4607a123c603ac5632d1.r2.dev/ebooks/Livro_Colorir_Mar_Vermelho_Completo.pdf',
+        illustratedBookUrl: 'https://pub-bf22f5d21d6d4607a123c603ac5632d1.r2.dev/ebooks/Livro_Ilustrado_Mar_Vermelho_Completo.pdf',
         audioUrls: {
           pt: 'https://pub-bf22f5d21d6d4607a123c603ac5632d1.r2.dev/season2/episode08/episode08-completo.mp3',
           en: 'https://pub-bf22f5d21d6d4607a123c603ac5632d1.r2.dev/dubbing/t2e3/t2e3-en.mp3',

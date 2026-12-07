@@ -337,39 +337,39 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
   const getPlanDetails = (plan: PlanType) => {
     switch (plan) {
       case 'pessoal_mensal':
-        return { name: 'Plano Pessoal Mensal (1 Filho)', price: 'R$ 19,90 / mês' };
+        return { name: 'Plano Pessoal Mensal (1 Filho)', price: 'R$ 39,90 / mês' };
       case 'pessoal_anual':
-        return { name: 'Plano Pessoal Anual (1 Filho)', price: '12x R$ 9,90 (ou R$ 119,00/ano)' };
+        return { name: 'Plano Pessoal Anual (1 Filho)', price: '12x R$ 34,90 (ou R$ 349,00/ano)' };
       case 'familiar_mensal':
-        return { name: 'Plano Familiar Mensal (3 Filhos)', price: 'R$ 49,90 / mês' };
+        return { name: 'Plano Familiar Mensal (3 Filhos)', price: 'R$ 79,00 / mês' };
       case 'familiar_anual':
-        return { name: 'Plano Familiar Anual (3 Filhos)', price: '12x R$ 24,90 (ou R$ 297,00/ano)' };
+        return { name: 'Plano Familiar Anual (3 Filhos)', price: '12x R$ 69,00 (ou R$ 690,00/ano)' };
       case 'vitalicio':
       default:
-        return { name: '👑 Plano Vitalício Família (Até 3 Filhos + Temporada 5 + Módulo Trilíngue + 5 Super Bônus)', price: '12x R$ 48,50 (ou R$ 485,00 à vista)' };
+        return { name: '👑 Plano Fundador Pioneiro (Até 3 Filhos + Temporada 5 + Módulo Trilíngue + 5 Super Bônus)', price: '12x R$ 149,70 (ou R$ 1.497,00 à vista)' };
     }
   };
 
   const faqs = [
     {
       q: 'Como funciona o Módulo Multilíngue (Português, Inglês e Espanhol)?',
-      a: 'Os seus filhos poderão ouvir as histórias bíblicas em Português nativo, em Inglês (English Kids) e em Espanhol latino! É a forma mais natural e enriquecedora de desenvolver o ouvido bilíngue das crianças desde cedo com valores cristãos de alto nível. O Módulo Trilíngue completo é um Super Bônus Exclusivo do Plano Vitalício! Os planos Pessoal e Familiar possuem todas as histórias completas em Português nativo.',
+      a: 'Os seus filhos poderão ouvir as histórias bíblicas em Português nativo, em Inglês (English Kids) e em Espanhol latino! É a forma mais natural e enriquecedora de desenvolver o ouvido bilíngue das crianças desde cedo com valores cristãos de alto nível. O Módulo Trilíngue completo é um Super Bônus Exclusivo do Plano Fundador Pioneiro! Os planos Pessoal e Familiar possuem todas as histórias completas em Português nativo.',
     },
     {
       q: 'O Estúdio de Pintura e os Desenhos para Imprimir estão inclusos em todos os planos?',
-      a: 'SIM! O Estúdio de Pintura 3D online no app e a opção de baixar os cadernos em Preto e Branco (P&B) para imprimir e colorir em casa com lápis de cor estão 100% liberados tanto no Plano Pessoal quanto no Plano Familiar e no Vitalício!',
+      a: 'SIM! O Estúdio de Pintura 3D online no app e a opção de baixar os cadernos em Preto e Branco (P&B) para imprimir e colorir em casa com lápis de cor estão 100% liberados tanto no Plano Pessoal quanto no Plano Familiar e no Plano Fundador Pioneiro!',
     },
     {
       q: 'Qual a diferença entre o Plano Pessoal e o Plano Familiar?',
-      a: 'O Plano Pessoal foi feito para famílias com 1 filho (1 perfil individual em Português). O Plano Familiar permite criar até 3 perfis simultâneos em Português para que até 3 filhos possam ouvir, salvar favoritos e acompanhar seu próprio progresso de forma independente.',
+      a: 'O Plano Pessoal foi feito para famílias com 1 filho (1 perfil individual por R$ 39,90/mês). O Plano Familiar permite criar até 3 perfis simultâneos (R$ 79,00/mês) para que até 3 filhos possam ouvir, salvar favoritos e acompanhar seu próprio progresso de forma independente.',
     },
     {
-      q: 'Como funciona o acesso nos planos anuais e no vitalício?',
-      a: 'No Plano Vitalício, você garante acesso permanente para toda a família a todas as 4 temporadas prontas + a Temporada 5 (Heróis da Fé) + o Módulo Trilíngue + todos os 5 Super Bônus sem nunca mais pagar mensalidade.',
+      q: 'Como funciona o acesso nos planos anuais e no Plano Fundador Pioneiro?',
+      a: 'No Plano Fundador Pioneiro, você garante acesso completo por 3 anos para toda a família a todas as 4 temporadas prontas + a Temporada 5 (Heróis da Fé) + o Módulo Trilíngue + todos os 5 Super Bônus sem nunca mais pagar mensalidade.',
     },
     {
       q: 'Quantas temporadas estão disponíveis imediatamente após a compra?',
-      a: 'Você terá acesso imediato e completo às 4 primeiras temporadas (34 episódios superproduzidos da Criação a Paulo em Roma). A Temporada 5 (Heróis da Fé) está em fase final de produção e será liberada com prioridade máxima e sem custos adicionais para os assinantes do Plano Vitalício!',
+      a: 'Você terá acesso imediato e completo às 4 primeiras temporadas (34 episódios superproduzidos da Criação a Paulo em Roma). A Temporada 5 (Heróis da Fé) está em fase final de produção e será liberada com prioridade máxima e sem custos adicionais para os assinantes do Plano Fundador Pioneiro!',
     },
     {
       q: 'Como funciona a Garantia de 7 Dias?',
@@ -388,7 +388,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
       <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white py-2.5 px-4 text-center text-xs sm:text-sm font-black font-brand uppercase tracking-wider shadow-md flex flex-wrap items-center justify-between gap-3 rounded-2xl">
         <div className="flex items-center gap-1.5 mx-auto sm:mx-0">
           <Sparkles className="w-4 h-4 animate-spin shrink-0" />
-          <span>{t('top_announcement', '🎉 LANÇAMENTO TRILÍNGUE • ACESSO VITALÍCIO EXCLUSIVO')}</span>
+          <span>{t('top_announcement', '🎉 LANÇAMENTO TRILÍNGUE • PLANO FUNDADOR PIONEIRO EXCLUSIVO')}</span>
         </div>
         
         <div className="flex items-center gap-3 mx-auto sm:mx-0">
@@ -473,7 +473,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
         {/* Trust Highlights */}
         <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 pt-1 text-xs font-bold text-slate-700">
           <span className="px-3.5 py-1.5 rounded-2xl bg-white border border-amber-200 shadow-2xs flex items-center gap-1.5">
-            🌎 <strong>Trilíngue no Vitalício (PT • EN • ES)</strong>
+            🌎 <strong>Trilíngue no Fundador Pioneiro (PT • EN • ES)</strong>
           </span>
           <span className="px-3.5 py-1.5 rounded-2xl bg-white border border-amber-200 shadow-2xs flex items-center gap-1.5">
             ⭐ <strong>34 Episódios Bíblicos</strong>
@@ -612,20 +612,20 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
         </div>
       </section>
 
-      {/* 4. EDUCAÇÃO BÍBLICA TRILÍNGUE (EXCLUSIVA DO PLANO VITALÍCIO) */}
+      {/* 4. EDUCAÇÃO BÍBLICA TRILÍNGUE (EXCLUSIVA DO PLANO FUNDADOR PIONEIRO) */}
       <section className="bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-950 border-4 border-indigo-500/40 rounded-[36px] p-8 sm:p-12 lg:p-16 text-white shadow-2xl space-y-8 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-[radial-gradient(circle,rgba(99,102,241,0.25)_0%,transparent_70%)] pointer-events-none" />
 
         <div className="text-center space-y-3 max-w-3xl mx-auto relative z-10">
           <span className="px-3.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/40 text-xs font-black uppercase tracking-wider font-brand flex items-center gap-1.5 w-fit mx-auto">
             <Languages className="w-4 h-4 text-indigo-400" />
-            Super Bônus Exclusivo do Plano Vitalício
+            Super Bônus Exclusivo do Plano Fundador Pioneiro
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black font-brand tracking-tight text-white">
             Seu Filho Aprendendo Novos Idiomas com a Palavra de Deus
           </h2>
           <p className="text-xs sm:text-sm text-indigo-200 leading-relaxed max-w-2xl mx-auto">
-            Nos Planos Pessoal e Familiar, todas as histórias estão disponíveis no nosso impecável <strong>Português Nativo</strong>. No <strong>Plano Vitalício</strong>, você ganha como Super Bônus o Módulo Trilíngue Completo com <strong>Inglês e Espanhol</strong>!
+            Nos Planos Pessoal e Familiar, todas as histórias estão disponíveis no nosso impecável <strong>Português Nativo</strong>. No <strong>Plano Fundador Pioneiro</strong>, você ganha como Super Bônus o Módulo Trilíngue Completo com <strong>Inglês e Espanhol</strong>!
           </p>
         </div>
 
@@ -664,7 +664,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
             }`}
           >
             <div className="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-sky-500 text-slate-950 text-[10px] font-black uppercase font-brand">
-              Exclusivo Vitalício
+              Exclusivo Fundador Pioneiro
             </div>
             <div className="space-y-3">
               <div className="flex items-center justify-between">
@@ -692,7 +692,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
             }`}
           >
             <div className="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black uppercase font-brand">
-              Exclusivo Vitalício
+              Exclusivo Fundador Pioneiro
             </div>
             <div className="space-y-3">
               <div className="flex items-center justify-between">
@@ -720,7 +720,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
             className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm font-brand uppercase tracking-wider shadow-xl hover:scale-105 active:scale-95 transition-all"
           >
             <Crown className="w-4 h-4 fill-current" />
-            <span>Garantir o Módulo Trilíngue Completo no Plano Vitalício</span>
+            <span>Garantir o Módulo Trilíngue Completo no Plano Fundador Pioneiro</span>
           </a>
         </div>
       </section>
@@ -888,10 +888,10 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
 
             <div className="p-4 rounded-2xl bg-amber-900/50 border border-amber-400/40 text-xs text-amber-100 font-bold space-y-1">
               <p className="flex items-center gap-2 text-white font-black font-brand text-sm">
-                <Crown className="w-4 h-4 text-amber-400" /> BÔNUS EXCLUSIVO DO PLANO VITALÍCIO:
+                <Crown className="w-4 h-4 text-amber-400" /> BÔNUS EXCLUSIVO DO PLANO FUNDADOR PIONEIRO:
               </p>
               <p>
-                Quem garantir o <strong>Plano Família Vitalício</strong> hoje terá acesso prioritário e vitalício a todos os episódios da Temporada 5 assim que forem lançados, sem pagar um único centavo a mais!
+                Quem garantir o <strong>Plano Família Fundador Pioneiro</strong> hoje terá acesso prioritário a todos os episódios da Temporada 5 assim que forem lançados, sem pagar um único centavo a mais!
               </p>
             </div>
 
@@ -901,7 +901,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm font-brand uppercase tracking-wider shadow-lg shadow-orange-500/40 hover:scale-105 active:scale-95 transition-all"
               >
                 <Crown className="w-4 h-4 fill-current" />
-                <span>Garantir Acesso Vitalício + Temporada 5</span>
+                <span>Garantir Plano Fundador Pioneiro + Temporada 5</span>
               </a>
             </div>
           </div>
@@ -954,11 +954,11 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
                 </h3>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Acesso prioritário vitalício a todos os episódios da nova temporada com Daniel, Enoque, Jacó, Josué, Elias e a Rainha Ester.
+                Acesso prioritário no Plano Fundador Pioneiro a todos os episódios da nova temporada com Daniel, Enoque, Jacó, Josué, Elias e a Rainha Ester.
               </p>
             </div>
             <div className="pt-3 border-t border-slate-100 text-[11px] font-bold text-emerald-600 flex items-center gap-1">
-              <CheckCircle2 className="w-4 h-4" /> 100% Grátis no Vitalício
+              <CheckCircle2 className="w-4 h-4" /> 100% Grátis no Fundador Pioneiro
             </div>
           </div>
 
@@ -981,7 +981,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
               </p>
             </div>
             <div className="pt-3 border-t border-slate-100 text-[11px] font-bold text-emerald-600 flex items-center gap-1">
-              <CheckCircle2 className="w-4 h-4" /> 100% Grátis no Vitalício
+              <CheckCircle2 className="w-4 h-4" /> 100% Grátis no Fundador Pioneiro
             </div>
           </div>
 
@@ -1058,7 +1058,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
               </p>
             </div>
             <div className="pt-3 border-t border-slate-100 text-[11px] font-bold text-emerald-600 flex items-center gap-1">
-              <CheckCircle2 className="w-4 h-4" /> 100% Grátis no Vitalício
+              <CheckCircle2 className="w-4 h-4" /> 100% Grátis no Fundador Pioneiro
             </div>
           </div>
         </div>
@@ -1359,7 +1359,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
       </section>
 
       {/* 11. PRICING & PLANS TABLE (HUB 3 EM 1) */}
-      <FoundersPlan onCheckout={(type) => handleCheckout(type === 'lump' ? 'vitalicio' : 'familiar_anual')} />
+      <FoundersPlan onCheckout={(plan) => handleCheckout(plan)} />
 
       {/* 12. TABELA COMPARATIVA LADO A LADO DE RECURSOS */}
       <section className="bg-white border-2 border-slate-200 rounded-[36px] p-6 sm:p-10 shadow-md space-y-6 max-w-5xl mx-auto overflow-hidden">
@@ -1377,9 +1377,9 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
             <thead>
               <tr className="border-b-2 border-slate-200 text-slate-900 font-brand">
                 <th className="py-3 px-3 sm:px-4 font-black">Recursos & Benefícios</th>
-                <th className="py-3 px-3 sm:px-4 text-center font-bold text-slate-600">Pessoal</th>
-                <th className="py-3 px-3 sm:px-4 text-center font-bold text-amber-700">Familiar</th>
-                <th className="py-3 px-3 sm:px-4 text-center font-black bg-amber-50 text-amber-900 rounded-t-2xl">👑 Vitalício</th>
+                <th className="py-3 px-3 sm:px-4 text-center font-bold text-slate-600">Pessoal (R$ 39,90)</th>
+                <th className="py-3 px-3 sm:px-4 text-center font-bold text-amber-700">Familiar (R$ 79,00)</th>
+                <th className="py-3 px-3 sm:px-4 text-center font-black bg-amber-50 text-amber-900 rounded-t-2xl">👑 Fundador Pioneiro</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
@@ -1427,9 +1427,9 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
               </tr>
               <tr>
                 <td className="py-3.5 px-3 sm:px-4 font-bold text-slate-900">Mensalidades Futuras</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center text-slate-600">Mensal ou Anual</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center text-slate-600">Mensal ou Anual</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center font-black text-emerald-700 bg-amber-50/70">🎉 NUNCA MAIS (Taxa Única)</td>
+                <td className="py-3.5 px-3 sm:px-4 text-center text-slate-600">R$ 39,90 / mês</td>
+                <td className="py-3.5 px-3 sm:px-4 text-center text-slate-600">R$ 79,00 / mês</td>
+                <td className="py-3.5 px-3 sm:px-4 text-center font-black text-emerald-700 bg-amber-50/70">🎉 SEM MENSALIDADE (3 Anos Inclusos)</td>
               </tr>
               <tr>
                 <td className="py-3.5 px-3 sm:px-4 font-bold text-slate-900">Garantia Incondicional de Devolução</td>

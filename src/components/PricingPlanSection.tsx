@@ -155,7 +155,7 @@ export const PricingPlanSection: React.FC<PricingPlanSectionProps> = ({ onPlanSe
                     </>
                   ) : isHighlight ? (
                     <>
-                      Garantir Acesso Vitalício <ArrowRight className="w-4 h-4" />
+                      Garantir Plano Fundador Pioneiro <ArrowRight className="w-4 h-4" />
                     </>
                   ) : (
                     <>

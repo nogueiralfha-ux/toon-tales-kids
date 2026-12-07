@@ -91,7 +91,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
         </div>
         <h3 className="text-2xl font-black text-white mb-2">Módulo Não Incluído no Seu Plano</h3>
         <p className="text-slate-300 text-sm mb-6">
-          O módulo <strong className="text-amber-400 uppercase">{requiredModule}</strong> está disponível no plano Vitalício ou como expansão na sua assinatura.
+          O módulo <strong className="text-amber-400 uppercase">{requiredModule}</strong> está disponível no Plano Fundador Pioneiro ou como expansão na sua assinatura.
         </p>
 
         {onNavigateToPlans && (
