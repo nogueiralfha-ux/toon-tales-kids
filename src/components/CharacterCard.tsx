@@ -14,28 +14,25 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
   return (
     <article
       onClick={() => onOpenCharacter(character)}
-      className="group rounded-[var(--radius-card)] overflow-hidden bg-surface border border-line hover:border-amber/60 p-3 cursor-pointer flex flex-col gap-3 select-none transition-transform duration-200 lg:hover:scale-[1.03]"
+      className="group relative rounded-[var(--radius-card)] overflow-hidden bg-surface shadow-[0_12px_28px_rgba(0,0,0,0.55)] ring-1 ring-white/[0.06] hover:ring-2 hover:ring-white/80 cursor-pointer select-none transition-all duration-200"
     >
-      <div className="relative w-full aspect-square rounded-[8px] overflow-hidden bg-ink">
+      <div className="relative w-full aspect-[3/4] overflow-hidden bg-ink">
         <ToonTalesArtwork
           type="character"
           name={character.svgType}
           alt={`${character.name} — ${character.title}`}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent pointer-events-none" />
-      </div>
+        <div className="absolute inset-0 bg-gradient-to-t from-[#09090D] via-[#09090D]/25 to-transparent pointer-events-none" />
 
-      <div className="space-y-1">
-        <h3 className="text-sm sm:text-base font-extrabold text-text font-brand leading-tight group-hover:text-amber transition-colors line-clamp-1">
-          {character.name}
-        </h3>
-        <p className="text-xs font-semibold text-coral line-clamp-1">
-          {character.title}
-        </p>
-        <p className="text-xs text-muted line-clamp-2 leading-relaxed">
-          {character.shortBio}
-        </p>
+        <div className="absolute inset-x-0 bottom-0 p-3 space-y-0.5">
+          <h3 className="text-sm sm:text-base font-extrabold text-white font-brand leading-tight group-hover:text-amber transition-colors line-clamp-1">
+            {character.name}
+          </h3>
+          <p className="text-[11px] font-semibold text-white/70 line-clamp-1">
+            {character.title}
+          </p>
+        </div>
       </div>
     </article>
   );

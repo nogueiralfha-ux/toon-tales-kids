@@ -189,7 +189,7 @@ export const ToonTalesArtwork: React.FC<ToonTalesArtworkProps> = ({
             alt={alt || `Ilustração de ${name || 'personagem bíblico'}`}
             priority={priority}
             sizes={sizes}
-            className="w-full h-full object-cover object-center transition-transform duration-500"
+            className="w-full h-full object-cover object-[50%_18%] transition-transform duration-500"
           />
         </div>
       );
@@ -229,7 +229,7 @@ export const ToonTalesArtwork: React.FC<ToonTalesArtworkProps> = ({
           alt={alt || `Capa da história ${name || theme}`}
           priority={priority}
           sizes={sizes}
-          className="w-full h-full object-cover object-center transition-transform duration-500"
+          className="w-full h-full object-cover object-[50%_18%] transition-transform duration-500"
         />
       </div>
     );
@@ -554,7 +554,7 @@ function renderHeroArtwork(bgType: string, alt?: string, priority = false) {
         alt={alt || defaultAlt}
         priority={priority}
         sizes="100vw"
-        className="w-full h-full object-cover object-center opacity-85"
+        className="w-full h-full object-cover object-[65%_16%] opacity-100"
       />
     </div>
   );

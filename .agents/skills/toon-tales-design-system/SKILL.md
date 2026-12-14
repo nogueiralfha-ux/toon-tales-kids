@@ -1,61 +1,35 @@
 ---
 name: toon-tales-design-system
-description: Sistema de design anti-vibecoding e padrões de engenharia frontend para o Toon Tales Kids (estética streaming escuro + 3% de identidade editorial infantil, componentes Rail/PosterCard, SEO técnico e performance). Use sempre que criar, revisar ou editar componentes de interface, rotas ou páginas públicas do projeto.
+description: Sistema de design cinematográfico anti-IA-slop e padrões frontend para o Toon Tales Kids (baseado em ui-ux-pro-max Video Streaming/OTT + identidade infantil, edge-to-edge full-bleed hero, trilhos com setas sobrepostas, SEO técnico e performance). Use sempre que criar, revisar ou editar componentes de interface, rotas ou páginas públicas do projeto.
 ---
 
-# Toon Tales Kids — Design System & Regras Anti-Vibecoding
+# Toon Tales Kids — Design System Streaming Cinema (V2)
 
-Inspirado nas referências de engenharia de design da comunidade (`anthropics/skills/frontend-design`, `nextlevelbuilder/ui-ux-pro-max-skill` e `yasircs4/anti-vibecoded-ui`), adaptado para a identidade própria do **Toon Tales Kids**.
+Consolidado a partir de `.agent/skills/ui-ux-pro-max` (`Video Streaming/OTT` + `Dark Mode OLED` + `Geometric Modern Outfit / Plus Jakarta Sans`) e regras anti-vibecoding / anti-IA-slop.
 
-## 1. Direção Estética (Streaming + 3% Autoral)
-- **Base editorial streaming:** fundo escuro de alta legibilidade (`#0B0B0F`), superfícies elevadas (`#16161D`, `#1E1E27`) e linhas finas de separação (`#2A2A35`). O foco é 100% nas capas e ilustrações das histórias.
-- **3% de transformação autoral:** cantos de leitura/cartilha (`10px`, `--radius-card`), tipografia editorial expressiva nos títulos (`Fraunces`) combinada com corpo altamente legível para crianças e pais (`Nunito Sans`), e acento cromático quente:
-  - Primário: **Coral editorial** (`#FF5A4E`) para ações principais (Assistir agora, CTAs).
-  - Secundário / foco: **Âmbar quente** (`#FFB547`) para selos de temporada e anéis de foco (`:focus-visible`).
+## 1. Direção Estética (Streaming Cinema + 3% Autoral)
+- **Minimize chrome:** eliminar caixas cinzas com bordas pesadas em volta de botões, cards e seções. Deixar a arte 3D respirar com sombras reais (`shadow-[0_12px_32px_rgba(0,0,0,0.6)]`) e divisores quase imperceptíveis (`rgba(255,255,255,0.08)`).
+- **Hero Full-Bleed Edge-to-Edge:** sem margens nem container encaixotado na home; a arte vai até o topo por trás da navbar flutuante transparente e desvanece na esquerda e na base (`#09090D`), com a primeira fileira de trilhos subindo suavemente sobre a base (`-mt-14`).
+- **Enquadramento de personagens:** usar `object-[center_18%]` em retratos, pôsteres e hero para nunca cortar a cabeça ou olhos dos personagens 3D.
+- **Tipografia streaming moderna:** `Outfit` (700/800/900, `tracking-[-0.03em]`) para títulos de exibição + `Plus Jakarta Sans` (400/500/600/700) para interface e leitura infantil.
+- **3% de identidade autoral:** acento coral cinematográfico `#FF4D42` e dourado quente `#F5B749`, com CTA principal do hero em branco sólido (`#FFFFFF` sobre `#09090D`) estilo streaming e ritmo variado entre trilhos (Continue Ouvindo widescreen com barra inferior, Top 5 numerado vazado, Temporadas 16:9, Heróis da Fé 2:3, Personagens).
 
 ## 2. Tokens CSS (`src/index.css` `@theme`)
-- `--color-ink`: `#0B0B0F` (fundo principal)
-- `--color-surface`: `#16161D` (superfícies e modais)
-- `--color-raised`: `#1E1E27` (hover e cartões elevados)
-- `--color-line`: `#2A2A35` (bordas 1px)
-- `--color-text`: `#F4F1EA` (texto principal cor papel)
-- `--color-muted`: `#A8A6B3` (metadados e textos secundários)
-- `--color-coral`: `#FF5A4E`
-- `--color-amber`: `#FFB547`
-- `--font-display`: `'Fraunces', Georgia, serif` (mantido também na classe `.font-brand`)
-- `--font-sans`: `'Nunito Sans', system-ui, sans-serif`
-- `--radius-card`: `10px`
+- `--color-ink`: `#09090D` (fundo cinema OLED)
+- `--color-surface`: `#13131A` (superfícies elevadas e modais)
+- `--color-raised`: `#1C1C26` (hover e estados elevados)
+- `--color-line`: `rgba(255, 255, 255, 0.08)` (divisores sutis)
+- `--color-text`: `#F8FAFC`
+- `--color-muted`: `#9CA3AF`
+- `--color-coral`: `#FF4D42`
+- `--color-amber`: `#F5B749`
+- `--font-display`: `'Outfit', system-ui, sans-serif` (também aplicado em `.font-brand`)
+- `--font-sans`: `'Plus Jakarta Sans', system-ui, sans-serif`
+- `--radius-card`: `8px`
 
-## 3. Regras Anti-Vibecoding (Proibições Estritas)
-1. **Zero emojis decorativos como ícones de UI:** nunca renderizar emojis soltos em títulos, chips ou botões. Usar `cleanLabel()` de `src/components/ui/label.ts` na exibição de rótulos do catálogo e ícones `lucide-react` quando necessário.
-2. **Zero glassmorphism / gradientes decorativos / sombras coloridas:** proibido `backdrop-blur` em selos/cards, proibido texto em gradiente (`bg-clip-text text-transparent`), proibido `shadow-orange-*` ou `border-4` colorida. Gradiente só é permitido em overlay escuro sobre imagem para garantir contraste WCAG >= 4.5:1 do texto.
-3. **Zero clichês de copy:** proibido texto genérico de IA ("Descubra um mundo mágico de possibilidades...", "Bem-vindo ao futuro..."). Usar português natural, direto e concreto sobre cada episódio, temporada e referência bíblica.
-4. **Zero elementos de gamificação falsa no cabeçalho:** não exibir XP artificial fixo no navbar.
-5. **Acessibilidade e movimento:** toda imagem informativa exige `alt` descritivo (decorativas `alt="" aria-hidden="true"`); respeitar `@media (prefers-reduced-motion: reduce)`; todo controle interativo precisa de `:focus-visible` visível em âmbar (`2px`).
-
-## 4. Primitivas de Interface (`src/components/ui/`)
-- **`Rail`**: trilho horizontal semântico (`<section aria-labelledby>` + `<h2>`), container `.rail` com `scroll-snap-type: x mandatory`, setas laterais `‹` / `›` apenas em telas `lg:` (rolagem por toque fluida no mobile).
-- **`PosterCard`**: card de episódio (`16:9` para trilhos de temporada e `2:3` para pôsteres/Heróis da Fé), cantos `10px`, no máximo **um** selo discreto (`T{s} · E{n}`), hover suave via CSS (`scale-[1.04]`, sem `motion` no caminho crítico) revelando ações rápidas no desktop e mantendo legibilidade no mobile.
-- **`Button`**: variantes `primary` (coral sólido), `secondary` (branco 12% translúcido), `ghost`.
-
-## 5. Checklist Técnico Obrigatório (20 Itens)
-1. Domínio centralizado via `VITE_SITE_URL` em `src/config/site.ts` (zero `.vercel.app` espalhado).
-2. HTML inicial populado via pré-renderização estática por rota (`scripts/prerender.mjs`).
-3. Página 404 dedicada (`NotFoundView` + `dist/404.html` sem rewrite catch-all).
-4. Zero boilerplate (`package.json` nomeado, sem textos padrão de template).
-5. `<title>` único por rota.
-6. `<meta name="description">` único (120–160 caracteres) por rota.
-7. Open Graph completo (`og:title`, `og:description`, `og:type`, `og:url`, `og:image` `1200x630` absoluta).
-8. Schema.org JSON-LD (`WebSite`, `Organization`, `TVSeries`/`TVSeason`, `TVEpisode` + `AudioObject`/`VideoObject` reais).
-9. Estritamente **1 `<h1>`** por rota (navbar usa `<span>`; trilhos `<h2>`; cards `<h3>`; modais `<h2>`).
-10. Toda rota possui `<h1>` semanticamente relevante.
-11. `<link rel="canonical">` absoluto por rota.
-12. `/llms.txt` na raiz pública em Markdown limpo.
-13. `robots.txt` permitindo buscadores e crawlers de IA (`GPTBot`, `ClaudeBot`, `PerplexityBot`, `Google-Extended`).
-14. Favicons próprios (`favicon.ico`, `favicon.svg`, `apple-touch-icon.png`).
-15. `sitemap.xml` atualizado com as rotas públicas indexáveis.
-16. `<html lang="pt-BR">`.
-17. `alt` descritivo em todas as imagens de conteúdo.
-18. `build.sourcemap: false` no Vite.
-19. Zero erros ou avisos no console.
-20. Code splitting (`episodeRegistry.ts` dinâmico para os 31 roteiros, `React.lazy` para views/modais secundários, imagens WebP otimizadas + `<picture>`).
+## 3. Regras Anti-IA-Slop
+1. **Zero emojis como ícones de UI:** usar `lucide-react` e `cleanLabel()`.
+2. **Hover estável (regra ui-ux-pro-max):** aplicar zoom suave (`scale-105`) na **imagem interna** + `ring-white/80` no card, evitando shifts de layout entre cards vizinhos.
+3. **Sem bordas cinzas em tudo:** cards de pôster/temporada/personagem usam contraste de sombra e superfície, não caixas cinzas com `border-slate-700`.
+4. **Zero clichês de copy ou XP falso:** texto direto em português natural.
+5. **Acessibilidade & SEO:** `1 <h1>` por rota, `alt` descritivo em todas as imagens de conteúdo, `:focus-visible` em âmbar, `prefers-reduced-motion`, prerender + `404.html` + `sitemap.xml` + `robots.txt` + `/llms.txt`, `sourcemap: false`, bundle inicial `< 250 KB gzip`.

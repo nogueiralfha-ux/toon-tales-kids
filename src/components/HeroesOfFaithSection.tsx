@@ -18,7 +18,7 @@ export const HeroesOfFaithSection: React.FC<HeroesOfFaithSectionProps> = ({
   onOpenSeason,
 }) => {
   return (
-    <section className="rounded-[var(--radius-card)] bg-surface border border-line p-6 sm:p-8 space-y-6 select-none">
+    <section className="space-y-8 select-none">
       <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-4 border-b border-line pb-5">
         <div className="space-y-2">
           <p className="text-xs font-bold uppercase tracking-wider text-amber">
@@ -48,10 +48,10 @@ export const HeroesOfFaithSection: React.FC<HeroesOfFaithSectionProps> = ({
             <article
               key={ep.id}
               onClick={() => isAvailable && onOpenDetails(ep)}
-              className={`group rounded-[var(--radius-card)] overflow-hidden border border-line bg-raised flex flex-col justify-between transition-transform duration-200 ${
+              className={`group rounded-[var(--radius-card)] overflow-hidden bg-surface shadow-[0_12px_28px_rgba(0,0,0,0.55)] ring-1 ring-white/[0.06] flex flex-col justify-between transition-all duration-200 ${
                 isAvailable
-                  ? 'lg:hover:scale-[1.03] hover:border-amber/60 cursor-pointer'
-                  : 'opacity-60 cursor-not-allowed'
+                  ? 'hover:ring-2 hover:ring-white/80 cursor-pointer'
+                  : 'opacity-55 cursor-not-allowed'
               }`}
             >
               <div className="relative w-full aspect-[2/3] overflow-hidden bg-ink">

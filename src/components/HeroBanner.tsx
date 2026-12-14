@@ -55,9 +55,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       aria-label="História em destaque"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="relative w-full rounded-[var(--radius-card)] overflow-hidden bg-surface border border-line min-h-[440px] sm:min-h-[500px] lg:min-h-[560px] flex items-end select-none"
+      className="relative w-full min-h-[76vh] sm:min-h-[82vh] lg:min-h-[86vh] flex items-end bg-ink overflow-hidden select-none"
     >
-      {/* Arte em destaque com gradiente escuro apenas para legibilidade */}
+      {/* Arte full-bleed sem bordas ou cantos arredondados */}
       <div className="absolute inset-0 z-0">
         <ToonTalesArtwork
           key={currentItem.id}
@@ -67,22 +67,25 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           priority={currentIndex === 0}
           className="w-full h-full"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/80 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/35 to-ink/20" />
+        {/* Gradiente esquerdo e base para contraste WCAG sem apagar o rosto à direita */}
+        <div className="absolute inset-y-0 left-0 w-full lg:w-[68%] bg-gradient-to-r from-[#09090D] via-[#09090D]/75 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#09090D] via-[#09090D]/60 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#09090D]/75 to-transparent" />
       </div>
 
-      {/* Conteúdo principal */}
-      <div className="relative z-10 w-full p-6 sm:p-10 lg:p-14 flex flex-col justify-end gap-5">
-        <div className="max-w-2xl space-y-3">
-          <p className="text-xs sm:text-sm font-bold uppercase tracking-wider text-amber">
-            {metaLine}
-          </p>
+      {/* Conteúdo cinematográfico alinhado à grade dos trilhos */}
+      <div className="relative z-10 w-full px-4 sm:px-8 lg:px-14 pt-28 pb-24 sm:pb-28 flex flex-col gap-5">
+        <div className="max-w-xl lg:max-w-2xl space-y-3">
+          <div className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-amber">
+            <span className="w-5 h-0.5 bg-coral inline-block" aria-hidden="true" />
+            <span>{metaLine}</span>
+          </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-text font-brand tracking-tight leading-[1.05]">
+          <h1 className="text-4xl sm:text-6xl lg:text-[4.25rem] font-black text-white font-brand tracking-[-0.03em] leading-[1.02] drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)]">
             {currentItem.title}
           </h1>
 
-          <p className="text-sm sm:text-base text-muted leading-relaxed line-clamp-3 max-w-xl">
+          <p className="text-sm sm:text-base lg:text-lg text-white/85 leading-relaxed line-clamp-3 max-w-xl font-normal">
             {currentItem.description}
           </p>
         </div>
@@ -90,7 +93,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
           <div className="flex flex-wrap items-center gap-3">
             <Button
-              variant="primary"
+              variant="cinema"
               size="lg"
               onClick={() => episode && onPlayEpisode(episode)}
               disabled={!episode}
@@ -114,18 +117,18 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               type="button"
               onClick={() => onToggleFavorite(currentItem.episodeId)}
               aria-label={isFavorite ? 'Remover da minha lista' : 'Adicionar à minha lista'}
-              className={`h-11 px-4 rounded-[var(--radius-card)] border text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${
+              title={isFavorite ? 'Na minha lista' : 'Adicionar à minha lista'}
+              className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                 isFavorite
-                  ? 'bg-coral/15 border-coral text-coral'
-                  : 'bg-surface/80 border-line text-text hover:bg-raised'
+                  ? 'bg-coral text-white'
+                  : 'bg-white/15 hover:bg-white/25 text-white backdrop-blur-sm'
               }`}
             >
-              {isFavorite ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-              <span className="hidden sm:inline">{isFavorite ? 'Na lista' : 'Minha lista'}</span>
+              {isFavorite ? <Check className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
             </button>
           </div>
 
-          {/* Controles discretos de carrossel */}
+          {/* Navegação discreta do destaque */}
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5">
               {HERO_BANNER_ITEMS.map((item, idx) => (
@@ -134,19 +137,19 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   type="button"
                   onClick={() => setCurrentIndex(idx)}
                   aria-label={`Destaque ${idx + 1}: ${item.title}`}
-                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                    idx === currentIndex ? 'w-6 bg-coral' : 'w-2 bg-white/30 hover:bg-white/55'
+                  className={`h-1 rounded-full transition-all cursor-pointer ${
+                    idx === currentIndex ? 'w-7 bg-coral' : 'w-3.5 bg-white/30 hover:bg-white/60'
                   }`}
                 />
               ))}
             </div>
 
-            <div className="hidden sm:flex items-center gap-1.5">
+            <div className="hidden sm:flex items-center gap-1">
               <button
                 type="button"
                 onClick={handlePrev}
                 aria-label="Destaque anterior"
-                className="w-9 h-9 rounded-[var(--radius-card)] bg-surface/90 hover:bg-raised border border-line text-text flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -154,7 +157,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 type="button"
                 onClick={handleNext}
                 aria-label="Próximo destaque"
-                className="w-9 h-9 rounded-[var(--radius-card)] bg-surface/90 hover:bg-raised border border-line text-text flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>

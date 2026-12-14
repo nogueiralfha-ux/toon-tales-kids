@@ -7,6 +7,7 @@ interface RailProps {
   action?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
+  padded?: boolean;
 }
 
 export const Rail: React.FC<RailProps> = ({
@@ -15,6 +16,7 @@ export const Rail: React.FC<RailProps> = ({
   action,
   children,
   className = '',
+  padded = true,
 }) => {
   const headingId = useId();
   const trackRef = useRef<HTMLDivElement>(null);
@@ -22,55 +24,57 @@ export const Rail: React.FC<RailProps> = ({
   const scrollTrack = (direction: 'prev' | 'next') => {
     const el = trackRef.current;
     if (!el) return;
-    const distance = Math.max(300, Math.round(el.clientWidth * 0.78));
+    const distance = Math.max(320, Math.round(el.clientWidth * 0.8));
     el.scrollBy({
       left: direction === 'next' ? distance : -distance,
       behavior: 'smooth',
     });
   };
 
+  const padClass = padded ? 'px-4 sm:px-8 lg:px-14' : '';
+
   return (
-    <section aria-labelledby={headingId} className={`space-y-3.5 ${className}`}>
-      <div className="flex items-end justify-between gap-4">
-        <div className="min-w-0">
+    <section aria-labelledby={headingId} className={`space-y-3 ${className}`}>
+      <div className={`flex items-baseline justify-between gap-4 ${padClass}`}>
+        <div className="min-w-0 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
           <h2
             id={headingId}
-            className="text-lg sm:text-xl md:text-2xl font-extrabold text-text font-brand tracking-tight truncate"
+            className="text-base sm:text-xl font-extrabold text-text font-brand tracking-tight"
           >
             {title}
           </h2>
           {subtitle && (
-            <p className="text-xs sm:text-sm text-muted mt-0.5 line-clamp-1">
+            <p className="text-xs text-muted hidden sm:block line-clamp-1">
               {subtitle}
             </p>
           )}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          {action}
-          <div className="hidden lg:flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => scrollTrack('prev')}
-              aria-label={`Rolar ${title} para a esquerda`}
-              className="w-8 h-8 rounded-[var(--radius-card)] bg-surface hover:bg-raised border border-line text-text flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollTrack('next')}
-              aria-label={`Rolar ${title} para a direita`}
-              className="w-8 h-8 rounded-[var(--radius-card)] bg-surface hover:bg-raised border border-line text-text flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
+        {action && <div className="shrink-0">{action}</div>}
       </div>
 
-      <div ref={trackRef} className="rail pb-2">
-        {children}
+      <div className="relative group/rail">
+        <button
+          type="button"
+          onClick={() => scrollTrack('prev')}
+          aria-label={`Rolar ${title} para a esquerda`}
+          className="hidden lg:flex absolute left-0 top-0 bottom-2 z-20 w-12 items-center justify-center bg-gradient-to-r from-[#09090D]/90 to-transparent text-white/80 hover:text-white opacity-0 group-hover/rail:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
+        >
+          <ChevronLeft className="w-7 h-7" />
+        </button>
+
+        <div ref={trackRef} className={`rail pb-2 ${padClass}`}>
+          {children}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => scrollTrack('next')}
+          aria-label={`Rolar ${title} para a direita`}
+          className="hidden lg:flex absolute right-0 top-0 bottom-2 z-20 w-12 items-center justify-center bg-gradient-to-l from-[#09090D]/90 to-transparent text-white/80 hover:text-white opacity-0 group-hover/rail:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
+        >
+          <ChevronRight className="w-7 h-7" />
+        </button>
       </div>
     </section>
   );

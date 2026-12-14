@@ -39,15 +39,15 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[var(--radius-card)] bg-surface hover:bg-raised text-text text-xs font-bold uppercase tracking-wider border border-line transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-full hover:bg-white/10 text-white/85 hover:text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
           aria-label="Selecionar idioma"
           aria-expanded={isOpen}
         >
           <Globe className="w-3.5 h-3.5 text-amber" />
           <span>{currentOption.code.toUpperCase()}</span>
           <ChevronDown
-            className={`w-3.5 h-3.5 text-muted transition-transform duration-200 ${
-              isOpen ? 'rotate-180 text-text' : ''
+            className={`w-3.5 h-3.5 text-white/60 transition-transform duration-200 ${
+              isOpen ? 'rotate-180 text-white' : ''
             }`}
           />
         </button>

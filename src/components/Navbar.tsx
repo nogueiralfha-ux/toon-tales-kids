@@ -82,7 +82,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 16);
+      setScrolled(window.scrollY > 24);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -93,12 +93,10 @@ export const Navbar: React.FC<NavbarProps> = ({
     currentUser?.role === 'admin' ||
     currentUser?.email?.toLowerCase() === 'nogueiralfha@gmail.com';
 
-  // Sales pages have dedicated headers
   if (activeTab === 'labkids-sales' || activeTab === 'labkids-en') {
     return null;
   }
 
-  // Dedicated landing page navbar (keeps light landing compatibility without duplicate H1)
   if (activeTab === 'landing') {
     return (
       <>
@@ -209,7 +207,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               <a
                 href="#planos"
-                className="px-5 py-2 rounded-[var(--radius-card)] bg-coral hover:bg-[#ff6d62] text-white font-bold text-xs uppercase tracking-wider transition-colors"
+                className="px-5 py-2 rounded-[var(--radius-card)] bg-coral hover:bg-[#ff6258] text-white font-bold text-xs uppercase tracking-wider transition-colors"
               >
                 {t('nav_subscribe', 'Assinar')}
               </a>
@@ -238,14 +236,13 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
       <header
-        className={`w-full sticky top-0 z-40 select-none transition-colors duration-200 ${
+        className={`fixed top-0 inset-x-0 z-40 select-none transition-all duration-300 ${
           scrolled
-            ? 'bg-ink/95 border-b border-line'
-            : 'bg-gradient-to-b from-ink/90 to-transparent border-b border-transparent'
+            ? 'bg-[#09090D]/92 backdrop-blur-md border-b border-white/[0.06]'
+            : 'bg-gradient-to-b from-[#09090D]/90 via-[#09090D]/45 to-transparent'
         }`}
       >
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
-          {/* Logo (sempre span, nunca h1) */}
+        <div className="px-4 sm:px-8 lg:px-14 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-8 min-w-0">
             <a
               href="/"
@@ -253,22 +250,21 @@ export const Navbar: React.FC<NavbarProps> = ({
                 e.preventDefault();
                 onSelectTab('dashboard');
               }}
-              className="flex items-center gap-2.5 shrink-0 group"
+              className="flex items-center gap-2.5 shrink-0"
             >
               <img
                 src="/pwa-icon-192.png"
                 alt="Toon Tales Kids"
-                width={34}
-                height={34}
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-[8px] object-cover"
+                width={32}
+                height={32}
+                className="w-8 h-8 rounded-[6px] object-cover"
               />
-              <span className="text-lg sm:text-xl font-extrabold tracking-tight text-text font-brand leading-none">
+              <span className="text-base sm:text-lg font-extrabold tracking-tight text-white font-brand leading-none">
                 Toon Tales <span className="text-coral">Kids</span>
               </span>
             </a>
 
-            {/* Links desktop estilo streaming */}
-            <nav aria-label="Navegação principal" className="hidden lg:flex items-center gap-1">
+            <nav aria-label="Navegação principal" className="hidden lg:flex items-center gap-5">
               {navItems.map((item) => {
                 const active = activeTab === item.tab;
                 return (
@@ -280,21 +276,24 @@ export const Navbar: React.FC<NavbarProps> = ({
                       onSelectTab(item.tab);
                     }}
                     aria-current={active ? 'page' : undefined}
-                    className={`px-3 py-1.5 rounded-[var(--radius-card)] text-sm font-semibold transition-colors ${
+                    className={`relative py-1 text-sm transition-colors ${
                       active
-                        ? 'text-text font-bold bg-white/10'
-                        : 'text-muted hover:text-text'
+                        ? 'text-white font-bold'
+                        : 'text-white/65 hover:text-white font-medium'
                     }`}
                   >
                     {item.label}
+                    {active && (
+                      <span className="absolute inset-x-0 -bottom-0.5 h-0.5 bg-coral rounded-full" />
+                    )}
                   </a>
                 );
               })}
             </nav>
           </div>
 
-          {/* Ações à direita */}
-          <div className="flex items-center gap-2">
+          {/* Ações leves sem caixas cinzas com bordas */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <div className="hidden sm:block">
               <LanguageSelector variant="pill" />
             </div>
@@ -303,22 +302,22 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={onOpenSearch}
               aria-label="Buscar histórias e personagens"
-              className="w-9 h-9 rounded-[var(--radius-card)] bg-surface hover:bg-raised border border-line text-text flex items-center justify-center transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-full hover:bg-white/10 text-white/85 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             >
-              <Search className="w-4 h-4" />
+              <Search className="w-[18px] h-[18px]" />
             </button>
 
             <button
               type="button"
               onClick={onOpenBedtime}
               aria-label={bedtimeActive ? 'Modo dormir ativo' : 'Modo hora de dormir'}
-              className={`hidden sm:flex w-9 h-9 rounded-[var(--radius-card)] border items-center justify-center transition-colors cursor-pointer ${
+              className={`hidden sm:flex w-9 h-9 rounded-full items-center justify-center transition-colors cursor-pointer ${
                 bedtimeActive
-                  ? 'bg-amber text-ink border-amber'
-                  : 'bg-surface hover:bg-raised text-muted hover:text-text border-line'
+                  ? 'bg-amber text-[#09090D]'
+                  : 'hover:bg-white/10 text-white/80 hover:text-white'
               }`}
             >
-              <Moon className="w-4 h-4" />
+              <Moon className="w-[18px] h-[18px]" />
             </button>
 
             <div className="relative">
@@ -327,19 +326,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => setIsProfileOpen((v) => !v)}
                 aria-expanded={isProfileOpen}
                 aria-label="Menu do perfil"
-                className="flex items-center gap-2 h-9 px-2.5 rounded-[var(--radius-card)] bg-surface hover:bg-raised border border-line text-text text-xs font-bold transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 h-9 pl-1.5 pr-2 rounded-full hover:bg-white/10 text-white text-xs font-semibold transition-colors cursor-pointer"
               >
-                <span className="w-6 h-6 rounded bg-coral text-white flex items-center justify-center text-xs font-extrabold">
+                <span className="w-7 h-7 rounded-full bg-coral text-white flex items-center justify-center text-xs font-extrabold">
                   {userInitial}
                 </span>
-                <span className="hidden md:inline max-w-[96px] truncate">
-                  {currentUser?.name?.split(' ')[0] || 'Família'}
-                </span>
-                <ChevronDown className="w-3.5 h-3.5 text-muted" />
+                <ChevronDown className="w-3.5 h-3.5 text-white/70" />
               </button>
 
               {isProfileOpen && (
-                <div className="absolute right-0 mt-2 w-60 rounded-[var(--radius-card)] bg-surface border border-line p-2 shadow-2xl z-50 space-y-1">
+                <div className="absolute right-0 mt-2 w-60 rounded-[var(--radius-card)] bg-surface border border-white/10 p-2 shadow-2xl z-50 space-y-1">
                   {isAdmin && onOpenAdmin && (
                     <button
                       type="button"
@@ -347,7 +343,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         onOpenAdmin();
                         setIsProfileOpen(false);
                       }}
-                      className="w-full text-left px-3 py-2 rounded-[8px] hover:bg-raised text-xs font-bold text-amber flex items-center gap-2.5 cursor-pointer"
+                      className="w-full text-left px-3 py-2 rounded-[6px] hover:bg-white/10 text-xs font-bold text-amber flex items-center gap-2.5 cursor-pointer"
                     >
                       <Crown className="w-4 h-4" />
                       <span>Painel Admin</span>
@@ -360,7 +356,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       onSelectTab('favorites');
                       setIsProfileOpen(false);
                     }}
-                    className="w-full text-left px-3 py-2 rounded-[8px] hover:bg-raised text-xs font-semibold text-text flex items-center justify-between cursor-pointer"
+                    className="w-full text-left px-3 py-2 rounded-[6px] hover:bg-white/10 text-xs font-semibold text-text flex items-center justify-between cursor-pointer"
                   >
                     <span className="flex items-center gap-2.5">
                       <Heart className="w-4 h-4 text-coral" />
@@ -377,7 +373,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       onSelectTab('heroes');
                       setIsProfileOpen(false);
                     }}
-                    className="w-full text-left px-3 py-2 rounded-[8px] hover:bg-raised text-xs font-semibold text-text flex items-center gap-2.5 cursor-pointer"
+                    className="w-full text-left px-3 py-2 rounded-[6px] hover:bg-white/10 text-xs font-semibold text-text flex items-center gap-2.5 cursor-pointer"
                   >
                     <Shield className="w-4 h-4 text-amber" />
                     <span>Heróis da Fé</span>
@@ -390,7 +386,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         onOpenColoring();
                         setIsProfileOpen(false);
                       }}
-                      className="w-full text-left px-3 py-2 rounded-[8px] hover:bg-raised text-xs font-semibold text-text flex items-center gap-2.5 cursor-pointer"
+                      className="w-full text-left px-3 py-2 rounded-[6px] hover:bg-white/10 text-xs font-semibold text-text flex items-center gap-2.5 cursor-pointer"
                     >
                       <Palette className="w-4 h-4 text-muted" />
                       <span>Estúdio de Pintura</span>
@@ -403,7 +399,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       onOpenMixer();
                       setIsProfileOpen(false);
                     }}
-                    className="w-full text-left px-3 py-2 rounded-[8px] hover:bg-raised text-xs font-semibold text-text flex items-center gap-2.5 cursor-pointer"
+                    className="w-full text-left px-3 py-2 rounded-[6px] hover:bg-white/10 text-xs font-semibold text-text flex items-center gap-2.5 cursor-pointer"
                   >
                     <Sliders className="w-4 h-4 text-muted" />
                     <span>Mesa de Mixagem</span>
@@ -415,7 +411,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setIsInstallModalOpen(true);
                       setIsProfileOpen(false);
                     }}
-                    className="w-full text-left px-3 py-2 rounded-[8px] hover:bg-raised text-xs font-semibold text-text flex items-center gap-2.5 cursor-pointer"
+                    className="w-full text-left px-3 py-2 rounded-[6px] hover:bg-white/10 text-xs font-semibold text-text flex items-center gap-2.5 cursor-pointer"
                   >
                     <Smartphone className="w-4 h-4 text-muted" />
                     <span>{t('nav_install_app', 'Instalar app')}</span>
@@ -427,7 +423,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       onSelectTab('profile');
                       setIsProfileOpen(false);
                     }}
-                    className="w-full text-left px-3 py-2 rounded-[8px] hover:bg-raised text-xs font-semibold text-text flex items-center gap-2.5 cursor-pointer"
+                    className="w-full text-left px-3 py-2 rounded-[6px] hover:bg-white/10 text-xs font-semibold text-text flex items-center gap-2.5 cursor-pointer"
                   >
                     <User className="w-4 h-4 text-muted" />
                     <span>Meu Perfil</span>
@@ -439,13 +435,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                       onSelectTab('parents');
                       setIsProfileOpen(false);
                     }}
-                    className="w-full text-left px-3 py-2 rounded-[8px] hover:bg-raised text-xs font-semibold text-text flex items-center gap-2.5 cursor-pointer"
+                    className="w-full text-left px-3 py-2 rounded-[6px] hover:bg-white/10 text-xs font-semibold text-text flex items-center gap-2.5 cursor-pointer"
                   >
                     <Shield className="w-4 h-4 text-muted" />
                     <span>Área dos Pais</span>
                   </button>
 
-                  <div className="border-t border-line pt-1 mt-1">
+                  <div className="border-t border-white/10 pt-1 mt-1">
                     {currentUser && onLogout ? (
                       <button
                         type="button"
@@ -453,7 +449,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           onLogout();
                           setIsProfileOpen(false);
                         }}
-                        className="w-full text-left px-3 py-2 rounded-[8px] hover:bg-raised text-xs font-semibold text-coral flex items-center gap-2.5 cursor-pointer"
+                        className="w-full text-left px-3 py-2 rounded-[6px] hover:bg-white/10 text-xs font-semibold text-coral flex items-center gap-2.5 cursor-pointer"
                       >
                         <LogOut className="w-4 h-4" />
                         <span>Sair da Conta</span>
@@ -465,7 +461,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           onOpenAuth('login');
                           setIsProfileOpen(false);
                         }}
-                        className="w-full text-left px-3 py-2 rounded-[8px] bg-coral/15 hover:bg-coral/25 text-xs font-bold text-coral flex items-center gap-2.5 cursor-pointer"
+                        className="w-full text-left px-3 py-2 rounded-[6px] bg-coral/15 hover:bg-coral/25 text-xs font-bold text-coral flex items-center gap-2.5 cursor-pointer"
                       >
                         <LogIn className="w-4 h-4" />
                         <span>Entrar na Conta</span>
@@ -478,10 +474,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
 
-        {/* Barra inferior mobile (4 ícones) */}
+        {/* Barra inferior mobile */}
         <nav
           aria-label="Navegação móvel"
-          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-ink/95 border-t border-line px-2 py-2 flex items-center justify-around"
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#09090D]/95 backdrop-blur-md border-t border-white/[0.08] px-2 py-2 flex items-center justify-around"
         >
           <a
             href="/"
@@ -490,10 +486,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               onSelectTab('dashboard');
             }}
             className={`flex flex-col items-center gap-1 text-[11px] font-semibold px-3 py-1 ${
-              activeTab === 'dashboard' ? 'text-coral' : 'text-muted'
+              activeTab === 'dashboard' ? 'text-white' : 'text-white/55'
             }`}
           >
-            <Home className="w-5 h-5" />
+            <Home className={`w-5 h-5 ${activeTab === 'dashboard' ? 'text-coral' : ''}`} />
             <span>Início</span>
           </a>
 
@@ -504,10 +500,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               onSelectTab('catalog');
             }}
             className={`flex flex-col items-center gap-1 text-[11px] font-semibold px-3 py-1 ${
-              activeTab === 'catalog' ? 'text-coral' : 'text-muted'
+              activeTab === 'catalog' ? 'text-white' : 'text-white/55'
             }`}
           >
-            <BookOpen className="w-5 h-5" />
+            <BookOpen className={`w-5 h-5 ${activeTab === 'catalog' ? 'text-coral' : ''}`} />
             <span>Catálogo</span>
           </a>
 
@@ -518,10 +514,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               onSelectTab('seasons');
             }}
             className={`flex flex-col items-center gap-1 text-[11px] font-semibold px-3 py-1 ${
-              activeTab === 'seasons' ? 'text-coral' : 'text-muted'
+              activeTab === 'seasons' ? 'text-white' : 'text-white/55'
             }`}
           >
-            <Layers className="w-5 h-5" />
+            <Layers className={`w-5 h-5 ${activeTab === 'seasons' ? 'text-coral' : ''}`} />
             <span>Temporadas</span>
           </a>
 
@@ -532,10 +528,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               onSelectTab('characters');
             }}
             className={`flex flex-col items-center gap-1 text-[11px] font-semibold px-3 py-1 ${
-              activeTab === 'characters' ? 'text-coral' : 'text-muted'
+              activeTab === 'characters' ? 'text-white' : 'text-white/55'
             }`}
           >
-            <Users className="w-5 h-5" />
+            <Users className={`w-5 h-5 ${activeTab === 'characters' ? 'text-coral' : ''}`} />
             <span>Personagens</span>
           </a>
         </nav>

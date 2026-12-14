@@ -17,7 +17,7 @@ export const SeasonCard: React.FC<SeasonCardProps> = ({
   return (
     <article
       onClick={() => onSelectSeason(season)}
-      className="group relative rounded-[var(--radius-card)] overflow-hidden border border-line hover:border-amber/60 bg-surface cursor-pointer flex flex-col justify-between min-h-[240px] select-none transition-transform duration-200 lg:hover:scale-[1.02]"
+      className="group relative rounded-[var(--radius-card)] overflow-hidden shadow-[0_12px_28px_rgba(0,0,0,0.55)] ring-1 ring-white/[0.08] hover:ring-2 hover:ring-white/80 bg-surface cursor-pointer flex flex-col justify-between min-h-[240px] select-none transition-all duration-200"
     >
       <div className="absolute inset-0 z-0 overflow-hidden">
         <ToonTalesArtwork
@@ -25,31 +25,31 @@ export const SeasonCard: React.FC<SeasonCardProps> = ({
           theme={season.visualTheme}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/65 to-ink/25" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#09090D] via-[#09090D]/55 to-[#09090D]/20" />
       </div>
 
       <div className="relative z-10 p-4 flex items-center justify-between gap-2">
-        <span className="px-2.5 py-0.5 rounded bg-ink/85 text-amber text-[11px] font-bold uppercase tracking-wider border border-white/10">
+        <span className="px-2 py-0.5 rounded bg-[#09090D]/80 text-amber text-[11px] font-bold uppercase tracking-wider">
           Temporada {season.seasonNumber}
         </span>
 
-        <span className="text-xs font-semibold text-text/90">
+        <span className="text-xs font-semibold text-white/85">
           {season.totalEpisodes} episódios
         </span>
       </div>
 
-      <div className="relative z-10 p-4 pt-12 space-y-2">
-        <h3 className="text-lg sm:text-xl font-extrabold text-text font-brand leading-tight">
+      <div className="relative z-10 p-4 pt-12 space-y-1.5">
+        <h3 className="text-lg sm:text-xl font-extrabold text-white font-brand leading-tight">
           {cleanTitle}
         </h3>
 
-        <p className="text-xs text-muted line-clamp-2 leading-relaxed">
+        <p className="text-xs text-white/75 line-clamp-2 leading-relaxed">
           {season.subtitle || season.description}
         </p>
 
         <div className="pt-2 flex items-center justify-between">
           <span className="text-xs font-bold text-amber">Explorar temporada</span>
-          <span className="w-8 h-8 rounded-full bg-coral text-white flex items-center justify-center">
+          <span className="w-8 h-8 rounded-full bg-white group-hover:bg-coral text-[#09090D] group-hover:text-white flex items-center justify-center transition-colors">
             <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
           </span>
         </div>

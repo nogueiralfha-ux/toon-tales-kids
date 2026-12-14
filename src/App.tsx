@@ -389,6 +389,8 @@ export default function App() {
 
   const isSalesPage = ['landing', 'labkids-sales', 'labkids-en'].includes(activeTab);
 
+  const isFullBleed = isSalesPage || activeTab === 'dashboard';
+
   return (
     <div className={`min-h-screen ${isSalesPage ? 'bg-white text-slate-800' : 'bg-ink text-text pb-20 lg:pb-0'} flex flex-col selection:bg-coral selection:text-white font-sans antialiased`}>
       {/* Top Navbar */}
@@ -414,7 +416,7 @@ export default function App() {
       />
 
       {/* Main Content Viewport */}
-      <main className={`flex-1 w-full ${isSalesPage ? 'p-0 max-w-none' : 'max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8'}`}>
+      <main className={`flex-1 w-full ${isFullBleed ? 'p-0 max-w-none' : 'max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14 pt-24 pb-12'}`}>
         
         {/* 1. DASHBOARD PRINCIPAL */}
         {activeTab === 'dashboard' && (
@@ -454,6 +456,7 @@ export default function App() {
             {BIBLE_SEASONS.map((season) => (
               <Rail
                 key={season.id}
+                padded={false}
                 title={cleanLabel(season.title)}
                 subtitle={season.subtitle}
                 action={

@@ -113,7 +113,7 @@ export const EpisodeModal: React.FC<EpisodeModalProps> = ({
         <div className="px-6 sm:px-8 py-4 bg-raised border-y border-line flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <Button
-              variant="primary"
+              variant="cinema"
               size="md"
               onClick={() => {
                 onPlayEpisode(episode);

@@ -27,15 +27,15 @@ export const PosterCard: React.FC<PosterCardProps> = ({
   const widthClass =
     className ||
     (aspect === '2:3'
-      ? 'w-[152px] sm:w-[176px] md:w-[196px]'
-      : 'w-[248px] sm:w-[276px] md:w-[296px]');
+      ? 'w-[148px] sm:w-[172px] md:w-[192px]'
+      : 'w-[244px] sm:w-[276px] md:w-[300px]');
 
   return (
     <article
-      className={`group relative rounded-[var(--radius-card)] overflow-hidden bg-surface border border-line transition-transform duration-200 ease-out select-none ${
+      className={`group relative rounded-[var(--radius-card)] overflow-hidden bg-surface shadow-[0_12px_28px_rgba(0,0,0,0.55)] ring-1 ring-white/[0.06] transition-all duration-200 select-none ${
         isAvailable
-          ? 'lg:hover:scale-[1.04] hover:border-amber/60 cursor-pointer'
-          : 'opacity-60 cursor-not-allowed'
+          ? 'hover:ring-2 hover:ring-white/80 cursor-pointer'
+          : 'opacity-55 cursor-not-allowed'
       } ${widthClass}`}
     >
       <div
@@ -50,11 +50,10 @@ export const PosterCard: React.FC<PosterCardProps> = ({
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
 
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/35 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#09090D] via-[#09090D]/25 to-transparent pointer-events-none" />
 
-        {/* Unico selo no card */}
-        <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-ink/85 text-amber text-[11px] font-bold tracking-wide border border-white/10">
-          T{episode.seasonNumber} · E{episode.episodeNumber}
+        <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-[#09090D]/75 text-amber text-[10px] font-bold tracking-wider">
+          T{episode.seasonNumber}·E{episode.episodeNumber}
         </span>
 
         {isAvailable ? (
@@ -69,30 +68,29 @@ export const PosterCard: React.FC<PosterCardProps> = ({
                 ? `Remover ${episode.title} da minha lista`
                 : `Adicionar ${episode.title} à minha lista`
             }
-            className={`absolute top-2.5 right-2.5 w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+            className={`absolute top-2 right-2 w-7 h-7 rounded-full flex items-center justify-center transition-opacity cursor-pointer ${
               isFavorite
-                ? 'bg-coral text-white'
-                : 'bg-ink/80 text-text/80 hover:text-white hover:bg-ink'
+                ? 'bg-coral text-white opacity-100'
+                : 'bg-[#09090D]/75 text-white/80 hover:text-white opacity-100 lg:opacity-0 lg:group-hover:opacity-100'
             }`}
           >
-            <Heart className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} />
+            <Heart className={`w-3.5 h-3.5 ${isFavorite ? 'fill-current' : ''}`} />
           </button>
         ) : (
           <span
             aria-label="Episódio em breve"
-            className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-ink/85 text-muted flex items-center justify-center"
+            className="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#09090D]/75 text-muted flex items-center justify-center"
           >
             <Lock className="w-3.5 h-3.5" />
           </span>
         )}
 
-        {/* Faixa inferior visivel no mobile e revelada com acao no desktop */}
         <div className="absolute inset-x-0 bottom-0 p-3 flex items-end justify-between gap-2">
           <div className="min-w-0">
-            <h3 className="text-sm font-bold text-text font-brand leading-tight line-clamp-1">
+            <h3 className="text-sm font-bold text-white font-brand leading-tight line-clamp-1">
               {episode.title}
             </h3>
-            <p className="text-[11px] text-muted mt-0.5 line-clamp-1">
+            <p className="text-[11px] text-white/70 mt-0.5 line-clamp-1">
               {episode.durationLabel || episode.biblicalRef}
             </p>
           </div>
@@ -105,7 +103,7 @@ export const PosterCard: React.FC<PosterCardProps> = ({
                 onPlay(episode);
               }}
               aria-label={`Assistir ou ouvir ${episode.title}`}
-              className="w-8 h-8 rounded-full bg-coral hover:bg-[#ff6d62] text-white flex items-center justify-center shrink-0 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity cursor-pointer"
+              className="w-8 h-8 rounded-full bg-white hover:bg-coral text-[#09090D] hover:text-white flex items-center justify-center shrink-0 lg:opacity-0 lg:group-hover:opacity-100 transition-all cursor-pointer shadow-lg"
             >
               <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
             </button>
