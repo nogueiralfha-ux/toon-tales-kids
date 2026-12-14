@@ -72,6 +72,9 @@ import { Rail } from './components/ui/Rail';
 import { PosterCard } from './components/ui/PosterCard';
 import { cleanLabel } from './components/ui/label';
 import { NotFoundView } from './components/NotFoundView';
+import { matchRoute } from './routes';
+import { navigate, useRoute } from './lib/router';
+import { useDocumentHead } from './lib/useDocumentHead';
 import { Heart, BookOpen, ShieldCheck, Star, ArrowLeft, Headphones, Palette, Film, Languages } from 'lucide-react';
 
 interface EpisodeData {
@@ -114,139 +117,53 @@ const EPISODE_REGISTRY: Record<string, EpisodeData> = {
   t5e1: { scenes: ENOCH_SCENES, meta: EPISODE_META_T5E1, quiz: ENOCH_QUIZ },
 };
 
+const TAB_TO_PATH: Partial<Record<NavTab, string>> = {
+  dashboard: '/',
+  catalog: '/catalogo',
+  seasons: '/temporadas',
+  characters: '/personagens',
+  heroes: '/herois-da-fe',
+  labkids: '/labkids',
+  landing: '/vendas',
+  'labkids-sales': '/labkids-vendas',
+  'labkids-en': '/labkids-en',
+  thankyou: '/obrigado',
+};
+
 export default function App() {
-  // Navigation: Default directly to Sales Landing Page for all public visitors & Meta/Facebook ads traffic
-  const [activeTab, setActiveTab] = useState<NavTab>(() => {
-    if (typeof window !== 'undefined') {
-      const path = window.location.pathname.toLowerCase();
-      const search = window.location.search.toLowerCase();
-      const hash = window.location.hash.toLowerCase();
+  const location = useRoute();
+  const route = matchRoute(location.pathname, location.search, location.hash);
+  const [internalTab, setInternalTab] = useState<NavTab | null>(null);
 
-      if (
-        path.includes('obrigado') ||
-        path.includes('thank-you') ||
-        search.includes('status=approved') ||
-        search.includes('obrigado') ||
-        search.includes('sucesso') ||
-        hash.includes('obrigado')
-      ) {
-        return 'thankyou';
-      }
+  const activeTab: NavTab = internalTab || route.view;
 
-      if (
-        path.includes('labkids-en') ||
-        path.includes('labkids-ingles') ||
-        path.includes('labkids-english') ||
-        search.includes('lang=en') ||
-        search.includes('tab=labkids-en') ||
-        hash.includes('labkids-en') ||
-        hash.includes('labkids-ingles')
-      ) {
-        return 'labkids-en';
-      }
-
-      if (
-        path.includes('labkids-vendas') ||
-        path.includes('labkids-sales') ||
-        hash.includes('labkids-vendas') ||
-        hash.includes('labkids-sales') ||
-        hash.includes('oferta-labkids')
-      ) {
-        return 'labkids-sales';
-      }
-
-      if (
-        path.includes('app') ||
-        path.includes('dashboard') ||
-        path.includes('plataforma') ||
-        hash.includes('app') ||
-        hash.includes('dashboard') ||
-        hash.includes('plataforma') ||
-        search.includes('app=true')
-      ) {
-        return 'dashboard';
+  const setActiveTab = (tab: NavTab) => {
+    const targetPath = TAB_TO_PATH[tab];
+    if (targetPath) {
+      setInternalTab(null);
+      navigate(targetPath);
+    } else {
+      setInternalTab(tab);
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'auto' });
       }
     }
-    // Default is always the app for free access
-    return 'dashboard';
-  });
+  };
 
-  // URL route detection for hash / navigation changes
+  useDocumentHead(route);
+
+  // Sincroniza troca de rota externa (popstate / navigate) limpando internalTab e abrindo modal de episodio/temporada se houver
   useEffect(() => {
-    const handleLocationChange = () => {
-      if (typeof window !== 'undefined') {
-        const path = window.location.pathname.toLowerCase();
-        const search = window.location.search.toLowerCase();
-        const hash = window.location.hash.toLowerCase();
-
-        if (
-          path.includes('obrigado') ||
-          path.includes('thank-you') ||
-          search.includes('status=approved') ||
-          search.includes('obrigado') ||
-          search.includes('sucesso') ||
-          hash.includes('obrigado')
-        ) {
-          setActiveTab('thankyou');
-        } else if (
-          hash.includes('labkids-sales') ||
-          hash.includes('labkids-vendas') ||
-          path.includes('labkids-vendas') ||
-          path.includes('labkids-sales')
-        ) {
-          setActiveTab('labkids-sales');
-        } else if (
-          path.includes('labkids-en') ||
-          path.includes('labkids-ingles') ||
-          path.includes('labkids-english') ||
-          search.includes('lang=en') ||
-          search.includes('tab=labkids-en') ||
-          hash.includes('labkids-en') ||
-          hash.includes('labkids-ingles')
-        ) {
-          setActiveTab('labkids-en');
-        } else if (
-          hash.includes('oferta-labkids') ||
-          hash.includes('oferta')
-        ) {
-          setActiveTab((prev) => (prev === 'labkids-en' ? 'labkids-en' : 'labkids-sales'));
-        } else if (
-          path.includes('labkids') ||
-          hash.includes('labkids')
-        ) {
-          setActiveTab('labkids');
-        } else if (
-          path.includes('app') ||
-          path.includes('dashboard') ||
-          path.includes('plataforma') ||
-          hash.includes('app') ||
-          hash.includes('dashboard') ||
-          hash.includes('plataforma') ||
-          search.includes('app=true')
-        ) {
-          setActiveTab('dashboard');
-        } else if (
-          path.includes('vendas') ||
-          hash.includes('vendas') ||
-          hash.includes('planos')
-        ) {
-          setActiveTab('landing');
-        } else if (
-          path === '/' ||
-          hash === ''
-        ) {
-          setActiveTab('dashboard');
-        }
-      }
-    };
-
-    window.addEventListener('popstate', handleLocationChange);
-    window.addEventListener('hashchange', handleLocationChange);
-    return () => {
-      window.removeEventListener('popstate', handleLocationChange);
-      window.removeEventListener('hashchange', handleLocationChange);
-    };
-  }, []);
+    setInternalTab(null);
+    if (route.episodeId) {
+      const ep = getEpisodeById(route.episodeId);
+      if (ep) setSelectedEpisodeModal(ep);
+    }
+    if (route.seasonId) {
+      const season = BIBLE_SEASONS.find((s) => s.id === route.seasonId);
+      if (season) setSelectedSeasonModal(season);
+    }
+  }, [location.pathname, location.search, location.hash, route.episodeId, route.seasonId]);
 
   // Currently loaded audio episode (Default: Episódio 1 - A Criação)
   const { language, t } = useLanguage();
@@ -714,10 +631,7 @@ export default function App() {
             }}
             onOpenBiblicalSales={() => setActiveTab('landing')}
             onOpenEnglishVersion={() => {
-              if (typeof window !== 'undefined') {
-                window.history.pushState(null, '', window.location.pathname + '?lang=en#offer');
-              }
-              setActiveTab('labkids-en');
+              navigate('/labkids-en');
             }}
           />
         )}
@@ -734,10 +648,7 @@ export default function App() {
               setIsAuthModalOpen(true);
             }}
             onOpenPortugueseVersion={() => {
-              if (typeof window !== 'undefined') {
-                window.history.pushState(null, '', window.location.pathname + '#labkids-sales');
-              }
-              setActiveTab('labkids-sales');
+              navigate('/labkids-vendas');
             }}
           />
         )}

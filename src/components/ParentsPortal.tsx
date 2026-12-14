@@ -84,9 +84,9 @@ export const ParentsPortal: React.FC<ParentsPortalProps> = ({
         </div>
 
         <div className="space-y-2">
-          <h2 className="text-2xl font-bold text-slate-800 font-brand">
+          <h1 className="text-2xl font-bold text-slate-800 font-brand">
             Área dos Pais & Administração
-          </h2>
+          </h1>
           <p className="text-xs text-slate-500 leading-relaxed">
             Para garantir um ambiente seguro e gerenciar assinaturas e leads, confirme o PIN parental de 4 dígitos.
           </p>
@@ -139,9 +139,9 @@ export const ParentsPortal: React.FC<ParentsPortalProps> = ({
                 <CheckCircle2 className="w-3.5 h-3.5" /> Autenticado
               </span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 font-brand">
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 font-brand">
               Painel de Gestão & Relatórios
-            </h2>
+            </h1>
             <p className="text-xs sm:text-sm text-slate-500">
               Gerencie o tempo de escuta, acompanhe carrinhos abandonados e configure o Asaas.
             </p>
