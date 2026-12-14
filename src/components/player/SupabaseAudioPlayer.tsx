@@ -19,7 +19,6 @@ import { useAuth } from '../../contexts/AuthContext';
 import { progressService } from '../../services/progressService';
 import { audioEngine } from '../../services/audioEngine';
 import { Episode, getEpisodeById } from '../../data/catalog';
-import confetti from 'canvas-confetti';
 
 interface SupabaseAudioPlayerProps {
   episodeId: string;
@@ -121,14 +120,16 @@ export const SupabaseAudioPlayer: React.FC<SupabaseAudioPlayerProps> = ({
     markEpisodeCompletedForActiveChild(episodeId);
 
     // Confetti effect
-    try {
-      confetti({
-        particleCount: 80,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ['#f59e0b', '#ec4899', '#3b82f6', '#10b981'],
-      });
-    } catch {}
+    import('canvas-confetti')
+      .then((m) =>
+        m.default({
+          particleCount: 80,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ['#f59e0b', '#ec4899', '#3b82f6', '#10b981'],
+        })
+      )
+      .catch(() => {});
 
     if (onEpisodeCompleted) {
       onEpisodeCompleted(episodeId);

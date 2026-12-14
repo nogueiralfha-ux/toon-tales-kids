@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { QuizQuestion } from '../types';
 import { audioEngine } from '../services/audioEngine';
-import confetti from 'canvas-confetti';
 import { Award, CheckCircle2, XCircle, RotateCcw, Sparkles, ArrowRight, ShieldCheck, BookOpen } from 'lucide-react';
 
 interface CreationQuizProps {
@@ -48,12 +47,16 @@ export const CreationQuiz: React.FC<CreationQuizProps> = ({
       setIsAnswered(false);
     } else {
       setIsFinished(true);
-      confetti({
-        particleCount: 120,
-        spread: 80,
-        origin: { y: 0.6 },
-        colors: ['#F59E0B', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899'],
-      });
+      import('canvas-confetti')
+        .then((m) =>
+          m.default({
+            particleCount: 120,
+            spread: 80,
+            origin: { y: 0.6 },
+            colors: ['#F59E0B', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899'],
+          })
+        )
+        .catch(() => {});
       audioEngine.playToonTalesOutroFanfare();
     }
   };

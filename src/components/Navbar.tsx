@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import {
   Search,
   Heart,
@@ -22,7 +22,9 @@ import {
 import { UserAccount } from '../services/authService';
 import { useLanguage } from '../contexts/LanguageContext';
 import { LanguageSelector } from './LanguageSelector';
-import { InstallAppModal } from './InstallAppModal';
+const InstallAppModal = lazy(() =>
+  import('./InstallAppModal').then((m) => ({ default: m.InstallAppModal }))
+);
 
 export type NavTab =
   | 'dashboard'
@@ -214,7 +216,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </div>
         </header>
-        <InstallAppModal isOpen={isInstallModalOpen} onClose={() => setIsInstallModalOpen(false)} />
+        <Suspense fallback={null}>
+          {isInstallModalOpen && (
+            <InstallAppModal isOpen={isInstallModalOpen} onClose={() => setIsInstallModalOpen(false)} />
+          )}
+        </Suspense>
       </>
     );
   }
@@ -535,7 +541,11 @@ export const Navbar: React.FC<NavbarProps> = ({
         </nav>
       </header>
 
-      <InstallAppModal isOpen={isInstallModalOpen} onClose={() => setIsInstallModalOpen(false)} />
+      <Suspense fallback={null}>
+        {isInstallModalOpen && (
+          <InstallAppModal isOpen={isInstallModalOpen} onClose={() => setIsInstallModalOpen(false)} />
+        )}
+      </Suspense>
     </>
   );
 };
