@@ -34,7 +34,6 @@ import { audioEngine } from './services/audioEngine';
 import { AudioMixSettings, ScriptLine, Scene, QuizQuestion } from './types';
 import { Navbar, NavTab } from './components/Navbar';
 import { DashboardView } from './components/DashboardView';
-import { EpisodeCard } from './components/EpisodeCard';
 import { SeasonCard } from './components/SeasonCard';
 import { CharacterCard } from './components/CharacterCard';
 import { HeroesOfFaithSection } from './components/HeroesOfFaithSection';
@@ -69,8 +68,11 @@ import { BIBLE_SEASONS, ALL_EPISODES, Episode, Season, getEpisodeById } from './
 import { CHARACTERS_DATA, BiblicalCharacter } from './data/charactersData';
 import { CATEGORIES_DATA } from './data/categoriesData';
 import { ListeningProgressItem } from './components/ContinueListening';
-import { Sparkles, Heart, BookOpen, Volume2, ShieldCheck, Sun, Star, ArrowLeft, Layers, Users, Shield, Headphones, Palette, Film, Languages, Globe } from 'lucide-react';
-import { AnimatePresence } from 'motion/react';
+import { Rail } from './components/ui/Rail';
+import { PosterCard } from './components/ui/PosterCard';
+import { cleanLabel } from './components/ui/label';
+import { NotFoundView } from './components/NotFoundView';
+import { Heart, BookOpen, ShieldCheck, Star, ArrowLeft, Headphones, Palette, Film, Languages } from 'lucide-react';
 
 interface EpisodeData {
   scenes: Scene[];
@@ -457,8 +459,10 @@ export default function App() {
 
   const showFloatingPlayer = isPlaying && !['player', 'script', 'quiz', 'soundboard'].includes(activeTab);
 
+  const isSalesPage = ['landing', 'labkids-sales', 'labkids-en'].includes(activeTab);
+
   return (
-    <div className={`min-h-screen ${['landing', 'labkids-sales', 'labkids-en'].includes(activeTab) ? 'bg-white' : 'bg-[#FFFBEB] pb-20 lg:pb-0'} text-slate-800 flex flex-col selection:bg-orange-500 selection:text-white font-sans antialiased`}>
+    <div className={`min-h-screen ${isSalesPage ? 'bg-white text-slate-800' : 'bg-ink text-text pb-20 lg:pb-0'} flex flex-col selection:bg-coral selection:text-white font-sans antialiased`}>
       {/* Top Navbar */}
       <Navbar
         activeTab={activeTab}
@@ -479,11 +483,10 @@ export default function App() {
         currentUser={currentUser}
         bedtimeActive={bedtimeMinutesLeft !== null}
         favoritesCount={favorites.length}
-        userXp={850 + favorites.length * 40 + bonusXp}
       />
 
       {/* Main Content Viewport */}
-      <main className={`flex-1 w-full ${['landing', 'labkids-sales', 'labkids-en'].includes(activeTab) ? 'p-0 max-w-none' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8'}`}>
+      <main className={`flex-1 w-full ${isSalesPage ? 'p-0 max-w-none' : 'max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8'}`}>
         
         {/* 1. DASHBOARD PRINCIPAL */}
         {activeTab === 'dashboard' && (
@@ -502,55 +505,91 @@ export default function App() {
 
         {/* 2. CATÁLOGO COMPLETO DE HISTÓRIAS */}
         {activeTab === 'catalog' && (
-          <div className="space-y-8 animate-fade-in">
-            <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 rounded-[28px] p-6 sm:p-8 text-white shadow-md border-4 border-amber-300 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <span className="px-3 py-0.5 rounded-full bg-white/20 text-white text-xs font-black uppercase font-brand">
-                  Catálogo Oficial
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-black font-brand">
-                  A Bíblia em Áudio • Todas as Histórias
-                </h2>
-                <p className="text-xs sm:text-sm text-amber-100 max-w-2xl">
-                  Explore todas as aventuras bíblicas em formato de audiolivro cinematográfico.
+          <div className="space-y-10">
+            <div className="border-b border-line pb-6 flex flex-col md:flex-row items-start md:items-end justify-between gap-4">
+              <div className="space-y-1.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-amber">
+                  Catálogo completo
+                </p>
+                <h1 className="text-2xl sm:text-4xl font-extrabold font-brand text-text tracking-tight">
+                  A Bíblia em Áudio e Vídeo
+                </h1>
+                <p className="text-sm text-muted max-w-2xl">
+                  Explore as cinco temporadas por trilhos ou navegue por todos os {ALL_EPISODES.length} episódios disponíveis.
                 </p>
               </div>
+              <span className="px-3.5 py-1.5 rounded-[var(--radius-card)] bg-surface border border-line text-text font-bold text-xs">
+                {ALL_EPISODES.length} episódios
+              </span>
+            </div>
 
-              <div className="px-4 py-2 rounded-2xl bg-white/20 text-white font-brand font-black text-xs">
-                {ALL_EPISODES.length} Episódios Disponíveis
+            {BIBLE_SEASONS.map((season) => (
+              <Rail
+                key={season.id}
+                title={cleanLabel(season.title)}
+                subtitle={season.subtitle}
+                action={
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSeasonModal(season)}
+                    className="text-xs font-bold text-amber hover:text-text transition-colors cursor-pointer"
+                  >
+                    Ver temporada
+                  </button>
+                }
+              >
+                {season.episodes.map((ep) => (
+                  <PosterCard
+                    key={ep.id}
+                    episode={ep}
+                    aspect={season.id === 's5' ? '2:3' : '16:9'}
+                    isFavorite={favorites.includes(ep.id)}
+                    onOpen={(e) => setSelectedEpisodeModal(e)}
+                    onPlay={handlePlayEpisodeDirectly}
+                    onToggleFavorite={handleToggleFavorite}
+                  />
+                ))}
+              </Rail>
+            ))}
+
+            <section className="space-y-4 pt-4 border-t border-line">
+              <h2 className="text-xl sm:text-2xl font-extrabold font-brand text-text">
+                Todos os episódios
+              </h2>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                {ALL_EPISODES.map((ep) => (
+                  <PosterCard
+                    key={`all-${ep.id}`}
+                    episode={ep}
+                    aspect="2:3"
+                    className="w-full"
+                    isFavorite={favorites.includes(ep.id)}
+                    onOpen={(e) => setSelectedEpisodeModal(e)}
+                    onPlay={handlePlayEpisodeDirectly}
+                    onToggleFavorite={handleToggleFavorite}
+                  />
+                ))}
               </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-              {ALL_EPISODES.map((ep) => (
-                <EpisodeCard
-                  key={ep.id}
-                  episode={ep}
-                  isFavorite={favorites.includes(ep.id)}
-                  onPlay={handlePlayEpisodeDirectly}
-                  onOpenDetails={(e) => setSelectedEpisodeModal(e)}
-                  onToggleFavorite={handleToggleFavorite}
-                  aspect="3:4"
-                />
-              ))}
-            </div>
+            </section>
           </div>
         )}
 
         {/* 3. EXPLORE AS TEMPORADAS */}
         {activeTab === 'seasons' && (
-          <div className="space-y-8 animate-fade-in">
-            <div className="bg-white border-2 border-orange-200 rounded-[28px] p-6 sm:p-8 shadow-sm space-y-2">
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 font-brand flex items-center gap-2">
-                <Layers className="w-8 h-8 text-orange-500" />
-                Explore as 5 Grandes Temporadas
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-500 max-w-3xl leading-relaxed">
-                Do jardim do Éden até a Roma Imperial e a galeria eterna dos Heróis da Fé. Escolha uma temporada para ver todos os episódios!
+          <div className="space-y-8">
+            <div className="border-b border-line pb-6 space-y-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-amber">
+                5 Temporadas
+              </p>
+              <h1 className="text-2xl sm:text-4xl font-extrabold text-text font-brand tracking-tight">
+                Temporadas da Bíblia em Áudio
+              </h1>
+              <p className="text-sm text-muted max-w-3xl leading-relaxed">
+                Do jardim do Éden até a Roma Imperial e a galeria dos Heróis da Fé. Escolha uma temporada para ver todos os episódios.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {BIBLE_SEASONS.map((season) => (
                 <SeasonCard
                   key={season.id}
@@ -564,24 +603,23 @@ export default function App() {
 
         {/* 4. UNIVERSO 3D DE PERSONAGENS */}
         {activeTab === 'characters' && (
-          <div className="space-y-8 animate-fade-in">
-            <div className="bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-600 rounded-[28px] p-6 sm:p-8 text-white shadow-md border-4 border-sky-300 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <span className="px-3 py-0.5 rounded-full bg-white/20 text-white text-xs font-black uppercase font-brand">
-                  Universo 3D Toon Tales
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-black font-brand flex items-center gap-2">
-                  <Users className="w-7 h-7" />
-                  Galeria de Personagens Bíblicos
-                </h2>
-                <p className="text-xs sm:text-sm text-sky-100 max-w-xl">
-                  Clique em um personagem para ler sua biografia bíblica infantil e ouvir suas histórias!
+          <div className="space-y-8">
+            <div className="border-b border-line pb-6 flex flex-col md:flex-row items-start md:items-end justify-between gap-4">
+              <div className="space-y-1.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-amber">
+                  Personagens
+                </p>
+                <h1 className="text-2xl sm:text-4xl font-extrabold text-text font-brand tracking-tight">
+                  Personagens Bíblicos
+                </h1>
+                <p className="text-sm text-muted max-w-xl">
+                  Selecione um personagem para ler sua história, versículo-chave e ouvir os episódios relacionados.
                 </p>
               </div>
 
-              <div className="px-4 py-2 rounded-2xl bg-white/20 text-white font-brand font-black text-xs">
-                {CHARACTERS_DATA.length} Heróis Catalogados
-              </div>
+              <span className="px-3.5 py-1.5 rounded-[var(--radius-card)] bg-surface border border-line text-text font-bold text-xs">
+                {CHARACTERS_DATA.length} personagens
+              </span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
@@ -712,22 +750,22 @@ export default function App() {
           />
         )}
 
-        {/* 10. PLAYER CINEMATOGRÁFICO DE ÁUDIO (ESTÚDIO DEDICADO) */}
+        {/* 10. PLAYER DE ÁUDIO E VÍDEO */}
         {activeTab === 'player' && (
-          <div className="space-y-6 animate-fade-in">
-            {/* Top Navigation Back to Dashboard & Episode Actions */}
+          <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
+                  type="button"
                   onClick={() => setActiveTab('dashboard')}
-                  className="px-4 py-2 rounded-xl bg-white hover:bg-orange-50 text-slate-700 hover:text-orange-600 font-bold text-xs border border-slate-200 transition-colors flex items-center gap-1.5 shadow-xs"
+                  className="px-3.5 py-2 rounded-[var(--radius-card)] bg-surface hover:bg-raised text-text font-bold text-xs border border-line transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4" />
-                  <span>Voltar ao Dashboard</span>
+                  <span>Voltar ao início</span>
                 </button>
 
-                {/* Seletor rápido de episódio */}
                 <select
+                  aria-label="Selecionar episódio"
                   value={currentEpisodeId}
                   onChange={(e) => {
                     const ep = getEpisodeById(e.target.value);
@@ -736,26 +774,20 @@ export default function App() {
                       audioEngine.stopEpisode();
                       setIsPlaying(false);
                       setCurrentSceneIndex(0);
-                      if (ep.videoUrl) {
-                        setPlayerMode('video');
-                      } else {
-                        setPlayerMode('audio');
-                      }
+                      setPlayerMode(ep.videoUrl ? 'video' : 'audio');
                     }
                   }}
-                  className="px-3 py-2 rounded-xl bg-white text-slate-800 font-black text-xs font-brand border border-slate-200 shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-400"
+                  className="px-3 py-2 rounded-[var(--radius-card)] bg-surface text-text font-bold text-xs border border-line cursor-pointer"
                 >
-                  <option value="t1e1">🎬 Ep. 1: A Criação (Filme em Vídeo HD)</option>
-                  <option value="t1e2">🍎 Ep. 2: Adão e Eva</option>
-                  <option value="t1e3">🌈 Ep. 3: A Arca de Noé</option>
-                  <option value="t1e4">🧱 Ep. 4: A Torre de Babel</option>
-                  <option value="t1e5">⭐ Ep. 5: Abraão</option>
-                  <option value="t2e5">⚔️ Ep. 10: Davi e Golias</option>
+                  {ALL_EPISODES.filter((ep) => ep.isAvailable).map((ep) => (
+                    <option key={ep.id} value={ep.id}>
+                      T{ep.seasonNumber} · E{ep.episodeNumber}: {ep.title}
+                    </option>
+                  ))}
                 </select>
 
-                {/* Seletor de Modo quando o episódio possui vídeo */}
                 {currentEpisode?.videoUrl && (
-                  <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200 shadow-xs">
+                  <div className="flex items-center gap-1 bg-surface p-1 rounded-[var(--radius-card)] border border-line">
                     <button
                       type="button"
                       onClick={() => {
@@ -763,10 +795,8 @@ export default function App() {
                         audioEngine.stopEpisode();
                         setIsPlaying(false);
                       }}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-black font-brand uppercase tracking-wider transition-all flex items-center gap-1.5 ${
-                        playerMode === 'video'
-                          ? 'bg-orange-500 text-white shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                      className={`px-3 py-1.5 rounded-[8px] text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
+                        playerMode === 'video' ? 'bg-coral text-white' : 'text-muted hover:text-text'
                       }`}
                     >
                       <Film className="w-3.5 h-3.5" />
@@ -778,10 +808,8 @@ export default function App() {
                         setPlayerMode('audio');
                         setIsPlaying(true);
                       }}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-black font-brand uppercase tracking-wider transition-all flex items-center gap-1.5 ${
-                        playerMode === 'audio'
-                          ? 'bg-orange-500 text-white shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                      className={`px-3 py-1.5 rounded-[8px] text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
+                        playerMode === 'audio' ? 'bg-coral text-white' : 'text-muted hover:text-text'
                       }`}
                     >
                       <Headphones className="w-3.5 h-3.5" />
@@ -790,150 +818,99 @@ export default function App() {
                   </div>
                 )}
 
-                {/* Seletor de Faixa de Dublagem do Player (PT • EN • ES) */}
-                <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200 shadow-xs">
-                  <span className="text-[10px] font-black uppercase text-slate-500 font-brand px-1.5 flex items-center gap-1 hidden sm:inline-flex">
-                    <Languages className="w-3.5 h-3.5 text-orange-500" />
-                    Dublagem:
+                <div className="flex items-center gap-1 bg-surface p-1 rounded-[var(--radius-card)] border border-line">
+                  <span className="text-[11px] font-bold text-muted px-2 hidden sm:inline-flex items-center gap-1">
+                    <Languages className="w-3.5 h-3.5 text-amber" />
+                    Idioma:
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => setAudioDubLang('pt')}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-black font-brand transition-all flex items-center gap-1 ${
-                      audioDubLang === 'pt'
-                        ? 'bg-amber-500 text-white shadow-xs scale-105'
-                        : 'text-slate-600 hover:bg-slate-100'
-                    }`}
-                    title="Dublagem em Português"
-                  >
-                    <span>🇧🇷</span>
-                    <span className="hidden md:inline">PT</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAudioDubLang('en')}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-black font-brand transition-all flex items-center gap-1 ${
-                      audioDubLang === 'en'
-                        ? 'bg-sky-500 text-white shadow-xs scale-105'
-                        : 'text-slate-600 hover:bg-slate-100'
-                    }`}
-                    title="Dublagem em Inglês (English Kids)"
-                  >
-                    <span>🇺🇸</span>
-                    <span className="hidden md:inline">EN</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAudioDubLang('es')}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-black font-brand transition-all flex items-center gap-1 ${
-                      audioDubLang === 'es'
-                        ? 'bg-rose-500 text-white shadow-xs scale-105'
-                        : 'text-slate-600 hover:bg-slate-100'
-                    }`}
-                    title="Dublagem em Espanhol Latino"
-                  >
-                    <span>🇪🇸</span>
-                    <span className="hidden md:inline">ES</span>
-                  </button>
+                  {(['pt', 'en', 'es'] as const).map((langCode) => (
+                    <button
+                      key={langCode}
+                      type="button"
+                      onClick={() => setAudioDubLang(langCode)}
+                      className={`px-2.5 py-1 rounded-[8px] text-xs font-bold uppercase cursor-pointer ${
+                        audioDubLang === langCode ? 'bg-amber text-ink' : 'text-muted hover:text-text'
+                      }`}
+                    >
+                      {langCode}
+                    </button>
+                  ))}
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                {/* BOTÃO AZUL: LIVRO ILUSTRADO */}
                 {currentEpisode?.illustratedBookUrl && (
                   <a
                     href={currentEpisode.illustratedBookUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-black font-brand uppercase tracking-wider transition-colors flex items-center gap-1.5 shadow-sm"
-                    title="Abrir Livro Ilustrado em Cores"
+                    className="px-3.5 py-2 rounded-[var(--radius-card)] bg-surface hover:bg-raised text-text text-xs font-bold border border-line flex items-center gap-1.5"
                   >
-                    <BookOpen className="w-3.5 h-3.5 fill-current" />
-                    <span>Livro Ilustrado</span>
+                    <BookOpen className="w-3.5 h-3.5 text-amber" />
+                    <span>Livro PDF</span>
                   </a>
                 )}
 
-                {/* BOTÃO VERDE: LIVRO PARA COLORIR */}
                 {currentEpisode?.coloringBookUrl ? (
                   <a
                     href={currentEpisode.coloringBookUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black font-brand uppercase tracking-wider transition-colors flex items-center gap-1.5 shadow-sm"
-                    title="Baixar Livro de Colorir"
+                    className="px-3.5 py-2 rounded-[var(--radius-card)] bg-surface hover:bg-raised text-text text-xs font-bold border border-line flex items-center gap-1.5"
                   >
-                    <Palette className="w-3.5 h-3.5 fill-current" />
-                    <span>Para Colorir</span>
+                    <Palette className="w-3.5 h-3.5 text-coral" />
+                    <span>Colorir PDF</span>
                   </a>
                 ) : (
                   <button
+                    type="button"
                     onClick={() => setIsColoringModalOpen(true)}
-                    className="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black font-brand uppercase tracking-wider transition-colors flex items-center gap-1.5 shadow-sm"
-                    title="Abrir Estúdio de Pintura"
+                    className="px-3.5 py-2 rounded-[var(--radius-card)] bg-surface hover:bg-raised text-text text-xs font-bold border border-line flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Palette className="w-3.5 h-3.5 fill-current" />
-                    <span>Para Colorir</span>
+                    <Palette className="w-3.5 h-3.5 text-coral" />
+                    <span>Estúdio de Pintura</span>
                   </button>
                 )}
 
                 <button
+                  type="button"
                   onClick={() => setActiveTab('script')}
-                  className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200 transition-colors flex items-center gap-1"
+                  className="px-3.5 py-2 rounded-[var(--radius-card)] bg-surface hover:bg-raised text-text text-xs font-bold border border-line flex items-center gap-1.5 cursor-pointer"
                 >
-                  <BookOpen className="w-3.5 h-3.5 text-orange-500" />
+                  <BookOpen className="w-3.5 h-3.5 text-amber" />
                   <span>Roteiro</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => setActiveTab('quiz')}
-                  className="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-black font-brand uppercase tracking-wider transition-colors flex items-center gap-1 shadow-sm"
+                  className="px-3.5 py-2 rounded-[var(--radius-card)] bg-coral hover:bg-[#ff6d62] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Star className="w-3.5 h-3.5 fill-current" />
-                  <span>Fazer Quiz</span>
+                  <span>Quiz</span>
                 </button>
               </div>
             </div>
 
-            {/* Episode Hero Meta Banner */}
-            <div className="bg-white border-2 border-orange-200 rounded-[28px] p-5 sm:p-6 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-3.5 py-1 rounded-full bg-orange-500 text-white text-xs font-black font-brand uppercase tracking-wider shadow-sm flex items-center gap-1.5">
-                    {currentEpisode?.videoUrl && playerMode === 'video' ? (
-                      <>
-                        <Film className="w-3.5 h-3.5" />
-                        <span>Filme em Vídeo HD</span>
-                      </>
-                    ) : (
-                      <>
-                        <Headphones className="w-3.5 h-3.5" />
-                        <span>Audiolivro Cinematográfico</span>
-                      </>
-                    )}
-                  </span>
-                  <span className="text-xs font-bold text-sky-800 bg-sky-100 px-3 py-1 rounded-full border border-sky-200">
-                    Público-Alvo: 6 a 12 anos
-                  </span>
-                  <span className="text-xs font-bold text-amber-900 bg-amber-100 px-3 py-1 rounded-full border border-amber-200">
-                    {currentMeta.biblicalText}
-                  </span>
-                </div>
-
-                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-brand">
-                  {currentMeta.title} — <span className="text-orange-500">{currentMeta.subtitle}</span>
-                </h2>
-
-                <p className="text-xs sm:text-sm text-slate-600 max-w-3xl leading-relaxed">
-                  {currentEpisode?.videoUrl && playerMode === 'video'
-                    ? 'Assista à animação completa com som cinematográfico, efeitos imersivos e a narrativa sagrada dos sete dias da Criação.'
-                    : 'Superprodução de áudio com a voz majestosa de Deus, narrador envolvente, efeitos sonoros imersivos e trilha orquestral original.'}
-                </p>
+            <div className="bg-surface border border-line rounded-[var(--radius-card)] p-5 sm:p-6 space-y-2">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+                <span className="text-amber">
+                  {currentEpisode?.videoUrl && playerMode === 'video' ? 'Filme HD' : 'Audiolivro'}
+                </span>
+                <span className="text-muted">· 6 a 12 anos · {currentMeta.biblicalText}</span>
               </div>
+
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-text tracking-tight font-brand">
+                {currentMeta.title} — {currentMeta.subtitle}
+              </h1>
+
+              <p className="text-xs sm:text-sm text-muted max-w-3xl leading-relaxed">
+                {currentEpisode?.description}
+              </p>
             </div>
 
-            {/* Visual Stage: Video Player or 3D Audio Scene */}
             {currentEpisode?.videoUrl && playerMode === 'video' ? (
               <div className="space-y-4">
-                <div className="relative w-full rounded-[32px] sm:rounded-[36px] overflow-hidden bg-black border-4 sm:border-8 border-white shadow-2xl aspect-[16/9] min-h-[380px] flex items-center justify-center">
+                <div className="relative w-full rounded-[var(--radius-card)] overflow-hidden bg-black border border-line aspect-[16/9] min-h-[320px] flex items-center justify-center">
                   <video
                     key={currentEpisode.videoUrl}
                     src={currentEpisode.videoUrl}
@@ -946,91 +923,9 @@ export default function App() {
                     }}
                   />
                 </div>
-
-                {/* Video Sub-bar */}
-                <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-orange-100 shadow-sm">
-                  <div className="flex items-center gap-2">
-                    <span className="px-3 py-1 rounded-full bg-emerald-500 text-white text-xs font-black font-brand uppercase tracking-wider flex items-center gap-1.5 shadow-xs">
-                      <Film className="w-3.5 h-3.5" />
-                      <span>Filme Oficial Toon Tales Kids</span>
-                    </span>
-                    <span className="text-xs text-slate-500 font-bold hidden sm:inline">
-                      Qualidade Full HD • Áudio Estéreo Masterizado
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    {currentEpisode?.illustratedBookUrl && (
-                      <a
-                        href={currentEpisode.illustratedBookUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-black font-brand uppercase tracking-wider transition-colors flex items-center gap-1.5 shadow-xs"
-                        title="Baixar ou Ler o Livro Ilustrado em Cores (PDF A4)"
-                      >
-                        <BookOpen className="w-3.5 h-3.5 fill-current" />
-                        <span>Livro Ilustrado</span>
-                      </a>
-                    )}
-
-                    {currentEpisode?.coloringBookUrl && (
-                      <a
-                        href={currentEpisode.coloringBookUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black font-brand uppercase tracking-wider transition-colors flex items-center gap-1.5 shadow-xs"
-                        title="Baixar o Livro de Colorir em PDF"
-                      >
-                        <Palette className="w-3.5 h-3.5 fill-current" />
-                        <span>Para Colorir</span>
-                      </a>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('script')}
-                      className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-black font-brand uppercase tracking-wider transition-colors flex items-center gap-1.5 shadow-xs"
-                      title="Abrir Teleprompter com todo o Roteiro Teatral"
-                    >
-                      <BookOpen className="w-3.5 h-3.5 text-orange-600" />
-                      <span>Roteiro</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPlayerMode('audio');
-                        setIsPlaying(true);
-                      }}
-                      className="px-3.5 py-1.5 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-800 text-xs font-black font-brand uppercase tracking-wider transition-colors flex items-center gap-1.5 shadow-xs"
-                      title="Alternar para Audiolivro com Vozes e Efeitos"
-                    >
-                      <Headphones className="w-3.5 h-3.5 text-orange-600" />
-                      <span>Ouvir Audiolivro</span>
-                    </button>
-                  </div>
-                </div>
               </div>
             ) : (
               <>
-                {currentEpisode?.videoUrl && (
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPlayerMode('video');
-                        audioEngine.stopEpisode();
-                        setIsPlaying(false);
-                      }}
-                      className="px-4 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-black font-brand uppercase tracking-wider transition-all flex items-center gap-2 shadow-md hover:scale-[1.02] active:scale-95 cursor-pointer"
-                    >
-                      <Film className="w-4 h-4" />
-                      <span>Assistir ao Filme em Vídeo (Full HD)</span>
-                    </button>
-                  </div>
-                )}
-
-                {/* Visual 3D Stage */}
                 <CinematicSceneView
                   scene={currentScene}
                   currentLine={currentLine}
@@ -1039,11 +934,10 @@ export default function App() {
                   onSelectScene={handleSelectScene}
                 />
 
-                {/* Audio Player Controls */}
                 <AudioPlayerControls
                   audioUrl={
-                    ALL_EPISODES.find(e => e.id === currentEpisodeId)?.audioUrls?.[audioDubLang] ||
-                    ALL_EPISODES.find(e => e.id === currentEpisodeId)?.fullAudioUrl
+                    ALL_EPISODES.find((e) => e.id === currentEpisodeId)?.audioUrls?.[audioDubLang] ||
+                    ALL_EPISODES.find((e) => e.id === currentEpisodeId)?.fullAudioUrl
                   }
                   isPlaying={isPlaying}
                   currentScene={currentScene}
@@ -1063,57 +957,49 @@ export default function App() {
               </>
             )}
 
-            {/* Moral Lesson & Values Card */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="bg-white border-2 border-slate-100 rounded-3xl p-5 shadow-sm flex items-start gap-3.5">
-                <div className="p-3 rounded-2xl bg-rose-100 text-rose-600 border border-rose-200 shrink-0">
-                  <Heart className="w-6 h-6 fill-rose-500 text-rose-500" />
-                </div>
+              <div className="bg-surface border border-line rounded-[var(--radius-card)] p-5 flex items-start gap-3.5">
+                <Heart className="w-5 h-5 text-coral shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="font-bold text-slate-900 text-base font-brand">A Lição Central da Aventura</h4>
-                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                  <h2 className="font-bold text-text text-sm font-brand">Lição central</h2>
+                  <p className="text-xs text-muted mt-1 leading-relaxed">
                     {currentMeta.moralLesson}
                   </p>
                 </div>
               </div>
 
-              <div className="bg-white border-2 border-slate-100 rounded-3xl p-5 shadow-sm flex items-start gap-3.5">
-                <div className="p-3 rounded-2xl bg-sky-100 text-sky-600 border border-sky-200 shrink-0">
-                  <ShieldCheck className="w-6 h-6 text-sky-600" />
-                </div>
+              <div className="bg-surface border border-line rounded-[var(--radius-card)] p-5 flex items-start gap-3.5">
+                <ShieldCheck className="w-5 h-5 text-amber shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="font-bold text-slate-900 text-base font-brand">Direção Artística & Reverência</h4>
-                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                    Produção pensada para inspirar maravilhamento, paz e amor pela Palavra, sem sons assustadores ou dramatizações exageradas.
+                  <h2 className="font-bold text-text text-sm font-brand">Adequado para crianças</h2>
+                  <p className="text-xs text-muted mt-1 leading-relaxed">
+                    Narração cuidadosa, ambientação equilibrada e fidelidade ao texto bíblico.
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Scene Explorer Grid */}
-            <div className="bg-white border-2 border-slate-100 rounded-3xl p-6 shadow-sm">
-              <h3 className="text-base font-bold text-slate-900 mb-3.5 flex items-center gap-2 font-brand">
-                <BookOpen className="w-4 h-4 text-orange-500" />
-                Jornada das Cenas • {currentMeta.title}
-              </h3>
+            <div className="bg-surface border border-line rounded-[var(--radius-card)] p-6">
+              <h2 className="text-base font-bold text-text mb-3.5 font-brand">
+                Cenas de {currentMeta.title}
+              </h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
                 {currentScenes.map((scene, idx) => {
                   const isCurrent = idx === currentSceneIndex;
                   return (
                     <button
                       key={scene.id}
+                      type="button"
                       onClick={() => handleSelectScene(idx)}
-                      className={`p-3 rounded-2xl border-2 text-left transition-all duration-200 ${
+                      className={`p-3 rounded-[var(--radius-card)] border text-left transition-colors cursor-pointer ${
                         isCurrent
-                          ? 'bg-orange-500 text-white border-orange-500 shadow-md shadow-orange-200 ring-2 ring-orange-200 font-bold'
-                          : 'bg-slate-50 border-slate-100 text-slate-700 hover:border-orange-200 hover:bg-orange-50/50'
+                          ? 'bg-coral text-white border-coral font-bold'
+                          : 'bg-raised border-line text-text hover:border-amber/60'
                       }`}
                     >
-                      <div className={`flex items-center justify-between text-[10px] font-bold mb-1 ${isCurrent ? 'text-orange-100' : 'text-slate-400'}`}>
+                      <div className={`flex items-center justify-between text-[10px] font-bold mb-1 ${isCurrent ? 'text-white/90' : 'text-muted'}`}>
                         <span>Cena {scene.sceneNumber}</span>
-                        {scene.biblicalDay && (
-                          <span className={isCurrent ? 'text-yellow-200' : 'text-orange-600'}>{scene.biblicalDay}</span>
-                        )}
+                        {scene.biblicalDay && <span>{scene.biblicalDay}</span>}
                       </div>
                       <div className="font-bold text-xs line-clamp-1 font-brand">
                         {scene.title}
@@ -1128,14 +1014,20 @@ export default function App() {
 
         {/* 11. TELEPROMPTER DE ROTEIRO */}
         {activeTab === 'script' && (
-          <div className="space-y-6 animate-fade-in">
-            <button
-              onClick={() => setActiveTab('player')}
-              className="px-4 py-2 rounded-xl bg-white hover:bg-orange-50 text-slate-700 hover:text-orange-600 font-bold text-xs border border-slate-200 transition-colors flex items-center gap-1.5 shadow-xs"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Voltar ao Player</span>
-            </button>
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h1 className="text-2xl sm:text-3xl font-extrabold font-brand text-text">
+                Roteiro — {currentMeta.title}
+              </h1>
+              <button
+                type="button"
+                onClick={() => setActiveTab('player')}
+                className="px-4 py-2 rounded-[var(--radius-card)] bg-surface hover:bg-raised text-text font-bold text-xs border border-line flex items-center gap-1.5 cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Voltar ao player</span>
+              </button>
+            </div>
             <ScriptTeleprompter
               scenes={currentScenes}
               currentSceneId={currentScene.id}
@@ -1147,28 +1039,40 @@ export default function App() {
 
         {/* 12. SOUNDBOARD DE EFEITOS FOLEY */}
         {activeTab === 'soundboard' && (
-          <div className="space-y-6 animate-fade-in">
-            <button
-              onClick={() => setActiveTab('dashboard')}
-              className="px-4 py-2 rounded-xl bg-white hover:bg-orange-50 text-slate-700 hover:text-orange-600 font-bold text-xs border border-slate-200 transition-colors flex items-center gap-1.5 shadow-xs"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Voltar ao Dashboard</span>
-            </button>
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h1 className="text-2xl sm:text-3xl font-extrabold font-brand text-text">
+                Mesa de Efeitos Sonoros
+              </h1>
+              <button
+                type="button"
+                onClick={() => setActiveTab('dashboard')}
+                className="px-4 py-2 rounded-[var(--radius-card)] bg-surface hover:bg-raised text-text font-bold text-xs border border-line flex items-center gap-1.5 cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Voltar ao início</span>
+              </button>
+            </div>
             <SoundBoardConsole />
           </div>
         )}
 
         {/* 13. QUIZ BÍBLICO INTERATIVO */}
         {activeTab === 'quiz' && (
-          <div className="space-y-6 animate-fade-in">
-            <button
-              onClick={() => setActiveTab('player')}
-              className="px-4 py-2 rounded-xl bg-white hover:bg-orange-50 text-slate-700 hover:text-orange-600 font-bold text-xs border border-slate-200 transition-colors flex items-center gap-1.5 shadow-xs"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Voltar ao Episódio</span>
-            </button>
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h1 className="text-2xl sm:text-3xl font-extrabold font-brand text-text">
+                Quiz — {currentEpisode?.title || currentMeta?.title}
+              </h1>
+              <button
+                type="button"
+                onClick={() => setActiveTab('player')}
+                className="px-4 py-2 rounded-[var(--radius-card)] bg-surface hover:bg-raised text-text font-bold text-xs border border-line flex items-center gap-1.5 cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Voltar ao episódio</span>
+              </button>
+            </div>
             <CreationQuiz
               quizData={currentQuiz}
               episodeTitle={currentEpisode?.title || currentMeta?.title}
@@ -1179,70 +1083,60 @@ export default function App() {
             />
           </div>
         )}
-      </main>
 
-      {/* Floating Mini Player Docked on Bottom */}
-      <AnimatePresence>
-        {showFloatingPlayer && (
-          <FloatingMiniPlayer
-            currentEpisode={currentEpisode}
-            currentScene={currentScene}
-            currentSceneIndex={currentSceneIndex}
-            totalScenes={currentScenes.length}
-            isPlaying={isPlaying}
-            onPlay={handlePlay}
-            onPause={handlePause}
-            onExpandPlayer={() => setActiveTab('player')}
-            onNextScene={handleNextScene}
-            onPrevScene={handlePrevScene}
+        {/* 14. PÁGINA 404 */}
+        {activeTab === 'notfound' && (
+          <NotFoundView
+            onGoHome={() => setActiveTab('dashboard')}
+            onGoCatalog={() => setActiveTab('catalog')}
           />
         )}
-      </AnimatePresence>
+      </main>
+
+      {/* Floating Mini Player */}
+      {showFloatingPlayer && (
+        <FloatingMiniPlayer
+          currentEpisode={currentEpisode}
+          currentScene={currentScene}
+          currentSceneIndex={currentSceneIndex}
+          totalScenes={currentScenes.length}
+          isPlaying={isPlaying}
+          onPlay={handlePlay}
+          onPause={handlePause}
+          onExpandPlayer={() => setActiveTab('player')}
+          onNextScene={handleNextScene}
+          onPrevScene={handlePrevScene}
+        />
+      )}
 
       {/* Footer */}
-      <footer className="w-full bg-white border-t-4 border-amber-400 py-10 mt-16 text-center text-xs text-slate-500 shadow-inner select-none">
-        <div className="max-w-7xl mx-auto px-4 space-y-4">
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <div className="w-3 h-3 rounded-full bg-amber-500 shadow-sm"></div>
-            <div className="w-3 h-3 rounded-full bg-orange-500 shadow-sm"></div>
-            <div className="w-3 h-3 rounded-full bg-sky-500 shadow-sm"></div>
-            <div className="w-3 h-3 rounded-full bg-emerald-500 shadow-sm"></div>
+      {!isSalesPage && (
+        <footer className="w-full bg-surface border-t border-line py-10 mt-16 text-xs text-muted select-none">
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-lg">
+              <p className="font-extrabold text-text font-brand text-base">
+                Toon Tales Kids · A Bíblia em Áudio e Animação
+              </p>
+              <p className="leading-relaxed">
+                Histórias bíblicas narradas para crianças de 6 a 12 anos e suas famílias, em Português, Inglês e Espanhol.
+              </p>
+              <p>
+                Contato: <a href="mailto:alssolucoesltda@gmail.com" className="text-amber hover:underline">alssolucoesltda@gmail.com</a>
+              </p>
+            </div>
+
+            <nav aria-label="Links do rodapé" className="flex flex-wrap items-center gap-4 font-semibold text-muted">
+              <button type="button" onClick={() => setActiveTab('dashboard')} className="hover:text-text cursor-pointer">Início</button>
+              <button type="button" onClick={() => setActiveTab('catalog')} className="hover:text-text cursor-pointer">Catálogo</button>
+              <button type="button" onClick={() => setActiveTab('seasons')} className="hover:text-text cursor-pointer">Temporadas</button>
+              <button type="button" onClick={() => setActiveTab('characters')} className="hover:text-text cursor-pointer">Personagens</button>
+              <button type="button" onClick={() => setActiveTab('heroes')} className="hover:text-text cursor-pointer">Heróis da Fé</button>
+              <button type="button" onClick={() => setActiveTab('parents')} className="hover:text-text cursor-pointer">Área dos Pais</button>
+              <button type="button" onClick={() => setActiveTab('landing')} className="hover:text-text cursor-pointer">Planos</button>
+            </nav>
           </div>
-
-          <p className="font-black text-slate-800 font-brand text-base">
-            TOON TALES KIDS • A Bíblia em Áudio Infantil
-          </p>
-
-          <p className="text-slate-500 text-xs max-w-xl mx-auto">
-            "Histórias que ensinam, aventuras que transformam!" — Baseado fielmente nos textos bíblicos. Desenvolvido para crianças de 6 a 12 anos e suas famílias em Português Brasileiro (PT-BR).
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-bold text-slate-400 pt-2">
-            <button onClick={() => setActiveTab('dashboard')} className="hover:text-orange-600">Início</button>
-            <span>•</span>
-            <button onClick={() => setActiveTab('catalog')} className="hover:text-orange-600">Histórias</button>
-            <span>•</span>
-            <button onClick={() => setActiveTab('seasons')} className="hover:text-orange-600">Temporadas</button>
-            <span>•</span>
-            <button onClick={() => setActiveTab('characters')} className="hover:text-orange-600">Personagens</button>
-            <span>•</span>
-            <button onClick={() => setActiveTab('heroes')} className="hover:text-orange-600">Heróis da Fé</button>
-            <span>•</span>
-            <button onClick={() => setActiveTab('parents')} className="hover:text-indigo-600">Área dos Pais</button>
-            <span>•</span>
-            <button onClick={() => setActiveTab('landing')} className="hover:text-orange-600">Vitrine</button>
-          </div>
-
-          <div className="pt-6 mt-6 border-t border-slate-200/60 max-w-3xl mx-auto space-y-3">
-            <p className="text-[10px] text-slate-400 leading-relaxed text-center">
-              Este site não é afiliado ao Facebook ou a qualquer entidade do Facebook. Depois que você sair do Facebook, a responsabilidade não é deles e sim do nosso site.
-            </p>
-            <p className="text-[11px] text-slate-500 font-medium">
-              Suporte: <a href="mailto:alssolucoesltda@gmail.com" className="text-amber-600 hover:underline">alssolucoesltda@gmail.com</a>
-            </p>
-          </div>
-        </div>
-      </footer>
+        </footer>
+      )}
 
       {/* Global Modals & Overlays */}
       <EpisodeModal
@@ -1253,6 +1147,7 @@ export default function App() {
         onOpenQuiz={handleOpenQuiz}
         favorites={favorites}
         onToggleFavorite={handleToggleFavorite}
+        onSelectEpisode={(ep) => setSelectedEpisodeModal(ep)}
       />
 
       <CharacterModal

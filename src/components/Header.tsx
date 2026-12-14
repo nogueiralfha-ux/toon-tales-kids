@@ -29,9 +29,9 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-orange-600 uppercase font-brand">
-                TOON TALES <span className="text-sky-500">KIDS</span>
-              </h1>
+              <span className="text-xl sm:text-2xl font-black tracking-tight text-coral uppercase font-brand">
+                TOON TALES <span className="text-amber">KIDS</span>
+              </span>
               <span className="bg-sky-100 text-sky-700 px-3 py-0.5 rounded-full font-bold text-[11px] uppercase tracking-wider border border-sky-200 hidden sm:inline-block">
                 A Bíblia em Áudio
               </span>

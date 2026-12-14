@@ -4,9 +4,44 @@ interface ToonTalesArtworkProps {
   type: 'character' | 'season' | 'episode' | 'hero';
   name?: string;
   theme?: string;
+  alt?: string;
+  priority?: boolean;
+  sizes?: string;
   className?: string;
   aspect?: '3:4' | '16:9' | '1:1' | 'banner';
 }
+
+function getWebpSrcSet(src: string): string | null {
+  const match = src.match(/^\/characters\/([a-z0-9_-]+)\.jpg$/i);
+  if (!match) return null;
+  const slug = match[1];
+  return `/characters/${slug}-640.webp 640w, /characters/${slug}-1600.webp 1600w`;
+}
+
+const ArtworkPicture: React.FC<{
+  src: string;
+  alt: string;
+  priority?: boolean;
+  sizes?: string;
+  className?: string;
+}> = ({ src, alt, priority = false, sizes = '(max-width: 768px) 80vw, 480px', className = '' }) => {
+  const webpSet = getWebpSrcSet(src);
+  return (
+    <picture className="block w-full h-full">
+      {webpSet && <source type="image/webp" srcSet={webpSet} sizes={sizes} />}
+      <img
+        src={src}
+        alt={alt}
+        width={1600}
+        height={900}
+        loading={priority ? 'eager' : 'lazy'}
+        decoding="async"
+        fetchPriority={priority ? 'high' : undefined}
+        className={className}
+      />
+    </picture>
+  );
+};
 
 const CHARACTER_IMAGE_MAP: Record<string, string> = {
   david: '/characters/david.jpg',
@@ -135,8 +170,10 @@ export const ToonTalesArtwork: React.FC<ToonTalesArtworkProps> = ({
   type,
   name = '',
   theme = 'creation',
+  alt,
+  priority = false,
+  sizes,
   className = '',
-  aspect = '3:4',
 }) => {
   const normName = (name || '').toLowerCase();
   const normTheme = (theme || '').toLowerCase();
@@ -146,18 +183,19 @@ export const ToonTalesArtwork: React.FC<ToonTalesArtworkProps> = ({
     const imgSrc = CHARACTER_IMAGE_MAP[normName];
     if (imgSrc) {
       return (
-        <div className={`relative overflow-hidden rounded-2xl flex items-center justify-center select-none bg-slate-900 ${className}`}>
-          <img
+        <div className={`relative overflow-hidden rounded-[var(--radius-card)] flex items-center justify-center select-none bg-ink ${className}`}>
+          <ArtworkPicture
             src={imgSrc}
-            alt={name}
-            className="w-full h-full object-cover object-center transform hover:scale-105 transition-transform duration-500"
-            loading="lazy"
+            alt={alt || `Ilustração de ${name || 'personagem bíblico'}`}
+            priority={priority}
+            sizes={sizes}
+            className="w-full h-full object-cover object-center transition-transform duration-500"
           />
         </div>
       );
     }
     return (
-      <div className={`relative overflow-hidden rounded-2xl flex items-center justify-center select-none bg-slate-900 ${className}`}>
+      <div className={`relative overflow-hidden rounded-[var(--radius-card)] flex items-center justify-center select-none bg-ink ${className}`}>
         {renderCharacterArtwork(normName)}
       </div>
     );
@@ -166,7 +204,7 @@ export const ToonTalesArtwork: React.FC<ToonTalesArtworkProps> = ({
   // Season
   if (type === 'season') {
     return (
-      <div className={`relative overflow-hidden rounded-2xl flex items-center justify-center select-none ${className}`}>
+      <div className={`relative overflow-hidden rounded-[var(--radius-card)] flex items-center justify-center select-none ${className}`}>
         {renderSeasonArtwork(theme)}
       </div>
     );
@@ -176,7 +214,7 @@ export const ToonTalesArtwork: React.FC<ToonTalesArtworkProps> = ({
   if (type === 'hero') {
     return (
       <div className={`relative overflow-hidden w-full h-full flex items-center justify-center select-none ${className}`}>
-        {renderHeroArtwork(theme)}
+        {renderHeroArtwork(theme, alt, priority)}
       </div>
     );
   }
@@ -185,20 +223,21 @@ export const ToonTalesArtwork: React.FC<ToonTalesArtworkProps> = ({
   const episodeImg = THEME_IMAGE_MAP[normTheme] || (normName && CHARACTER_IMAGE_MAP[normName]);
   if (episodeImg) {
     return (
-      <div className={`relative overflow-hidden rounded-2xl flex items-center justify-center select-none bg-slate-900 ${className}`}>
-        <img
+      <div className={`relative overflow-hidden rounded-[var(--radius-card)] flex items-center justify-center select-none bg-ink ${className}`}>
+        <ArtworkPicture
           src={episodeImg}
-          alt={name || theme}
-          className="w-full h-full object-cover object-center transform hover:scale-105 transition-transform duration-500"
-          loading="lazy"
+          alt={alt || `Capa da história ${name || theme}`}
+          priority={priority}
+          sizes={sizes}
+          className="w-full h-full object-cover object-center transition-transform duration-500"
         />
       </div>
     );
   }
 
   return (
-    <div className={`relative overflow-hidden rounded-2xl flex items-center justify-center select-none bg-slate-900 ${className}`}>
-      {renderEpisodeArtwork(theme, normName)}
+    <div className={`relative overflow-hidden rounded-[var(--radius-card)] flex items-center justify-center select-none bg-ink ${className}`}>
+      {renderEpisodeArtwork(theme, normName, alt)}
     </div>
   );
 };
@@ -483,31 +522,50 @@ function renderSeasonArtwork(seasonTheme: string) {
   }
 }
 
-function renderHeroArtwork(bgType: string) {
+function renderHeroArtwork(bgType: string, alt?: string, priority = false) {
   const norm = (bgType || '').toLowerCase();
   let imgSrc = '/characters/david.jpg';
-  if (norm.includes('rome') || norm.includes('paul')) imgSrc = '/characters/paul.jpg';
-  if (norm.includes('sea') || norm.includes('moses')) imgSrc = '/characters/moses.jpg';
-  if (norm.includes('jesus')) imgSrc = '/characters/jesus.jpg';
-  if (norm.includes('noah')) imgSrc = '/characters/noah.jpg';
+  let defaultAlt = 'Davi pastor de ovelhas em cena do catálogo Toon Tales Kids';
+  if (norm.includes('rome') || norm.includes('paul')) {
+    imgSrc = '/characters/paul.jpg';
+    defaultAlt = 'Apóstolo Paulo em viagem missionária rumo a Roma';
+  }
+  if (norm.includes('sea') || norm.includes('moses')) {
+    imgSrc = '/characters/moses.jpg';
+    defaultAlt = 'Moisés conduzindo o povo diante do Mar Vermelho';
+  }
+  if (norm.includes('jesus')) {
+    imgSrc = '/characters/jesus.jpg';
+    defaultAlt = 'Jesus em cena da série Bíblia em Áudio';
+  }
+  if (norm.includes('noah')) {
+    imgSrc = '/characters/noah.jpg';
+    defaultAlt = 'Noé construindo a arca na Temporada 1';
+  }
+  if (norm.includes('enoch')) {
+    imgSrc = '/characters/enoch.jpg';
+    defaultAlt = 'Enoque caminhando sob o céu estrelado em Heróis da Fé';
+  }
 
   return (
-    <div className="w-full h-full relative overflow-hidden bg-slate-950 flex items-center justify-end">
-      <img
+    <div className="w-full h-full relative overflow-hidden bg-ink flex items-center justify-end">
+      <ArtworkPicture
         src={imgSrc}
-        alt="Hero Banner"
-        className="w-full h-full object-cover object-center opacity-80"
+        alt={alt || defaultAlt}
+        priority={priority}
+        sizes="100vw"
+        className="w-full h-full object-cover object-center opacity-85"
       />
     </div>
   );
 }
 
-function renderEpisodeArtwork(theme: string, name?: string) {
+function renderEpisodeArtwork(theme: string, name?: string, alt?: string) {
   if (name && CHARACTER_IMAGE_MAP[name]) {
     return (
-      <img
+      <ArtworkPicture
         src={CHARACTER_IMAGE_MAP[name]}
-        alt={name}
+        alt={alt || `Capa da história ${name}`}
         className="w-full h-full object-cover"
       />
     );

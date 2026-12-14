@@ -1,9 +1,9 @@
 import React from 'react';
 import { Episode, getSeasonById } from '../data/catalog';
-import { CHARACTERS_DATA } from '../data/charactersData';
 import { ToonTalesArtwork } from './ToonTalesArtwork';
-import { X, Play, Heart, Star, Sparkles, BookOpen, Clock, ShieldCheck, Check, Plus, Palette, Film, Globe, Languages } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { Button } from './ui/Button';
+import { cleanLabel } from './ui/label';
+import { X, Play, Heart, Star, BookOpen, Clock, ShieldCheck, Check, Plus, Palette, Film } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 
 interface EpisodeModalProps {
@@ -14,6 +14,7 @@ interface EpisodeModalProps {
   onOpenQuiz: (episode: Episode) => void;
   favorites: string[];
   onToggleFavorite: (episodeId: string) => void;
+  onSelectEpisode?: (episode: Episode) => void;
 }
 
 export const EpisodeModal: React.FC<EpisodeModalProps> = ({
@@ -24,229 +25,259 @@ export const EpisodeModal: React.FC<EpisodeModalProps> = ({
   onOpenQuiz,
   favorites,
   onToggleFavorite,
+  onSelectEpisode,
 }) => {
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
   if (!episode) return null;
 
   const isFavorite = favorites.includes(episode.id);
   const season = getSeasonById(episode.seasonId);
-  const character = CHARACTERS_DATA.find((c) => c.id === episode.characterId);
 
-  // Localized strings
-  const displayTitle = (language === 'en' && episode.titleEn) ? episode.titleEn : (language === 'es' && episode.titleEs) ? episode.titleEs : episode.title;
-  const displayDesc = (language === 'en' && episode.descriptionEn) ? episode.descriptionEn : (language === 'es' && episode.descriptionEs) ? episode.descriptionEs : episode.description;
-  const displayMoralLesson = (language === 'en' && episode.moralLessonEn) ? episode.moralLessonEn : (language === 'es' && episode.moralLessonEs) ? episode.moralLessonEs : episode.moralLesson;
+  const displayTitle =
+    language === 'en' && episode.titleEn
+      ? episode.titleEn
+      : language === 'es' && episode.titleEs
+      ? episode.titleEs
+      : episode.title;
+  const displayDesc =
+    language === 'en' && episode.descriptionEn
+      ? episode.descriptionEn
+      : language === 'es' && episode.descriptionEs
+      ? episode.descriptionEs
+      : episode.description;
+  const displayMoralLesson =
+    language === 'en' && episode.moralLessonEn
+      ? episode.moralLessonEn
+      : language === 'es' && episode.moralLessonEs
+      ? episode.moralLessonEs
+      : episode.moralLesson;
 
   const activeIllustratedBook = episode.illustratedBookUrls?.[language] || episode.illustratedBookUrl;
   const activeColoringBook = episode.coloringBookUrls?.[language] || episode.coloringBookUrl;
+  const siblingEpisodes = season ? season.episodes.filter((ep) => ep.id !== episode.id && ep.isAvailable).slice(0, 4) : [];
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-        {/* Backdrop */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          className="fixed inset-0 bg-slate-950/80 backdrop-blur-md"
-        />
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="episode-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+    >
+      <div onClick={onClose} className="fixed inset-0 bg-ink/85" />
 
-        {/* Modal Container */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.92, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.92, y: 20 }}
-          transition={{ duration: 0.3, ease: 'easeOut' }}
-          className="relative z-10 w-full max-w-3xl rounded-[32px] overflow-hidden bg-white border-4 border-amber-300 shadow-2xl shadow-slate-950/50 max-h-[92vh] flex flex-col"
-        >
-          {/* Hero Banner with 3D Artwork */}
-          <div className="relative aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden bg-slate-950 flex items-end p-6 sm:p-8 select-none">
-            <ToonTalesArtwork
-              type="episode"
-              name={episode.characterId || episode.cardImageTheme}
-              theme={episode.cardImageTheme}
-              className="absolute inset-0 w-full h-full object-cover"
-            />
+      <div className="relative z-10 w-full max-w-3xl rounded-[var(--radius-card)] overflow-hidden bg-surface border border-line shadow-2xl max-h-[92vh] flex flex-col">
+        {/* Topo estilo página de título */}
+        <div className="relative aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden bg-ink flex items-end p-6 sm:p-8 select-none">
+          <ToonTalesArtwork
+            type="episode"
+            name={episode.characterId || episode.cardImageTheme}
+            theme={episode.cardImageTheme}
+            alt={`Capa de ${displayTitle}`}
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-transparent z-10" />
 
-            {/* Gradient Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent z-10" />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar detalhes"
+            className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-ink/85 hover:bg-raised text-text flex items-center justify-center border border-line cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
 
-            {/* Close Button */}
-            <button
-              onClick={onClose}
-              className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-md transition-colors"
+          <div className="relative z-20 space-y-2 text-text">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+              <span className="px-2.5 py-0.5 rounded bg-coral text-white">
+                {language === 'en' ? 'Season' : 'Temporada'} {episode.seasonNumber} · E{episode.episodeNumber}
+              </span>
+              {episode.durationLabel && (
+                <span className="text-amber flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5" />
+                  {episode.durationLabel}
+                </span>
+              )}
+              <span className="text-muted">· {episode.biblicalRef}</span>
+            </div>
+
+            <h2
+              id="episode-modal-title"
+              className="text-2xl sm:text-3xl md:text-4xl font-extrabold font-brand tracking-tight"
             >
-              <X className="w-5 h-5" />
-            </button>
+              {displayTitle}
+            </h2>
+          </div>
+        </div>
 
-            {/* Banner Meta & Title */}
-            <div className="relative z-20 space-y-1 text-white">
-              <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="px-3 py-1 rounded-full bg-orange-500 text-white text-xs font-black uppercase tracking-wider shadow-sm font-brand">
-                  {language === 'en' ? 'Season' : language === 'es' ? 'Temporada' : 'Temporada'} {episode.seasonNumber} • EP {episode.episodeNumber}
-                </span>
+        {/* Barra de ações */}
+        <div className="px-6 sm:px-8 py-4 bg-raised border-y border-line flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => {
+                onPlayEpisode(episode);
+                onClose();
+              }}
+            >
+              {episode.videoUrl ? <Film className="w-4 h-4" /> : <Play className="w-4 h-4 fill-current" />}
+              <span>
+                {episode.videoUrl
+                  ? language === 'en'
+                    ? 'Watch Movie'
+                    : language === 'es'
+                    ? 'Ver Película'
+                    : 'Assistir Filme'
+                  : language === 'en'
+                  ? 'Listen Now'
+                  : language === 'es'
+                  ? 'Escuchar Ahora'
+                  : 'Ouvir Agora'}
+              </span>
+            </Button>
 
-                {episode.durationLabel && (
-                  <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-amber-200 text-xs font-bold border border-white/20 flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-amber-300" />
-                    {episode.durationLabel}
-                  </span>
-                )}
-
-                <span className="px-3 py-1 rounded-full bg-sky-900/80 backdrop-blur-md text-sky-200 text-xs font-bold border border-sky-400/30">
-                  {episode.biblicalRef}
-                </span>
-              </div>
-
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-black font-brand tracking-tight">
-                {displayTitle}
-              </h2>
-
-              <p className="text-amber-300 font-bold text-sm sm:text-base font-brand">
-                {displayDesc}
-              </p>
-            </div>
+            <Button variant="secondary" size="md" onClick={() => onToggleFavorite(episode.id)}>
+              {isFavorite ? <Check className="w-4 h-4 text-coral" /> : <Plus className="w-4 h-4" />}
+              <span>
+                {isFavorite
+                  ? language === 'en'
+                    ? 'Saved'
+                    : language === 'es'
+                    ? 'Guardado'
+                    : 'Na Lista'
+                  : language === 'en'
+                  ? 'My List'
+                  : language === 'es'
+                  ? 'Mi Lista'
+                  : 'Minha Lista'}
+              </span>
+            </Button>
           </div>
 
-          {/* Action Toolbar */}
-          <div className="px-6 sm:px-8 py-4 bg-amber-50/80 border-b border-amber-200 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => {
-                  onPlayEpisode(episode);
-                  onClose();
-                }}
-                className="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white font-black text-sm font-brand uppercase tracking-wider shadow-md shadow-orange-300 transition-all flex items-center gap-2 active:scale-95 ring-2 ring-white"
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                onOpenScript(episode);
+                onClose();
+              }}
+              className="border border-line text-text"
+            >
+              <BookOpen className="w-4 h-4 text-amber" />
+              <span>{language === 'en' ? 'Script' : language === 'es' ? 'Guion' : 'Roteiro'}</span>
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                onOpenQuiz(episode);
+                onClose();
+              }}
+              className="border border-line text-text"
+            >
+              <Star className="w-4 h-4 text-amber fill-current" />
+              <span>Quiz</span>
+            </Button>
+
+            {activeIllustratedBook && (
+              <a
+                href={activeIllustratedBook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2 rounded-[var(--radius-card)] bg-surface hover:bg-ink text-text font-semibold text-xs border border-line inline-flex items-center gap-1.5"
               >
-                {episode.videoUrl ? <Film className="w-4 h-4 ml-0.5" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
-                <span>
-                  {episode.videoUrl
-                    ? (language === 'en' ? 'Watch Movie' : language === 'es' ? 'Ver Película' : 'Assistir Filme')
-                    : (language === 'en' ? 'Listen Now' : language === 'es' ? 'Escuchar Ahora' : 'Ouvir Agora')}
-                </span>
-              </button>
+                <BookOpen className="w-3.5 h-3.5 text-amber" />
+                <span>{language === 'en' ? 'Book' : language === 'es' ? 'Libro' : 'Livro PDF'}</span>
+              </a>
+            )}
 
-              <button
-                onClick={() => onToggleFavorite(episode.id)}
-                className={`px-4 py-3 rounded-2xl border-2 font-black text-xs font-brand uppercase tracking-wider transition-all flex items-center gap-1.5 active:scale-95 ${
-                  isFavorite
-                    ? 'bg-rose-500 text-white border-rose-500 shadow-md shadow-rose-200'
-                    : 'bg-white hover:bg-orange-50 text-slate-700 border-slate-200'
-                }`}
+            {activeColoringBook && (
+              <a
+                href={activeColoringBook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2 rounded-[var(--radius-card)] bg-surface hover:bg-ink text-text font-semibold text-xs border border-line inline-flex items-center gap-1.5"
               >
-                {isFavorite ? (
-                  <>
-                    <Check className="w-4 h-4" />
-                    <span>{language === 'en' ? 'Saved' : language === 'es' ? 'Guardado' : 'Salvo'}</span>
-                  </>
-                ) : (
-                  <>
-                    <Plus className="w-4 h-4" />
-                    <span>{language === 'en' ? 'My List' : language === 'es' ? 'Mi Lista' : 'Minha Lista'}</span>
-                  </>
-                )}
-              </button>
-            </div>
+                <Palette className="w-3.5 h-3.5 text-coral" />
+                <span>{language === 'en' ? 'Coloring' : language === 'es' ? 'Colorear' : 'Colorir'}</span>
+              </a>
+            )}
+          </div>
+        </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => {
-                  onOpenScript(episode);
-                  onClose();
-                }}
-                className="px-4 py-3 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs border border-slate-200 transition-colors flex items-center gap-1.5"
-              >
-                <BookOpen className="w-4 h-4 text-orange-500" />
-                <span>{language === 'en' ? 'Script' : language === 'es' ? 'Guion' : 'Roteiro'}</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  onOpenQuiz(episode);
-                  onClose();
-                }}
-                className="px-4 py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs font-brand uppercase tracking-wider shadow-sm transition-colors flex items-center gap-1.5"
-              >
-                <Star className="w-4 h-4 fill-current" />
-                <span>Quiz</span>
-              </button>
-
-              {activeIllustratedBook && (
-                <a
-                  href={activeIllustratedBook}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-4 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black text-xs font-brand uppercase tracking-wider shadow-sm transition-colors flex items-center gap-1.5 ml-2"
-                >
-                  <BookOpen className="w-4 h-4 fill-current" />
-                  <span>{language === 'en' ? 'Book' : language === 'es' ? 'Libro' : 'Livro'}</span>
-                </a>
-              )}
-
-              {activeColoringBook && (
-                <a
-                  href={activeColoringBook}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-4 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs font-brand uppercase tracking-wider shadow-sm transition-colors flex items-center gap-1.5 ml-2"
-                >
-                  <Palette className="w-4 h-4 fill-current" />
-                  <span>{language === 'en' ? 'Coloring' : language === 'es' ? 'Colorear' : 'Colorir'}</span>
-                </a>
-              )}
-            </div>
+        {/* Corpo */}
+        <div className="p-6 sm:p-8 space-y-6 overflow-y-auto flex-1">
+          <div className="space-y-2">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-muted">
+              {language === 'en' ? 'Synopsis' : language === 'es' ? 'Sinopsis' : 'Sinopse'}
+            </h3>
+            <p className="text-sm text-text leading-relaxed">{displayDesc}</p>
           </div>
 
-          {/* Modal Body */}
-          <div className="p-6 sm:p-8 space-y-6 overflow-y-auto flex-1">
-            {/* Synopsis */}
-            <div className="space-y-2">
-              <h3 className="text-base font-black text-slate-900 font-brand">
-                {language === 'en' ? 'About this Adventure' : language === 'es' ? 'Sobre esta Aventura' : 'Sobre esta Aventura'}
+          <div className="bg-raised border border-line rounded-[var(--radius-card)] p-4 flex items-start gap-3">
+            <ShieldCheck className="w-5 h-5 text-amber shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <h3 className="text-xs font-bold text-amber uppercase tracking-wider">
+                {language === 'en'
+                  ? 'Moral Lesson'
+                  : language === 'es'
+                  ? 'Lección que Transforma'
+                  : 'Lição da História'}
               </h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                {displayDesc}
-              </p>
+              <p className="text-sm text-text leading-relaxed">{displayMoralLesson}</p>
             </div>
+          </div>
 
-            {/* Moral Lesson Card */}
-            <div className="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 shadow-sm">
-              <div className="p-2.5 rounded-xl bg-emerald-500 text-white shrink-0 shadow-md">
-                <ShieldCheck className="w-5 h-5" />
-              </div>
-              <div className="space-y-1">
-                <h4 className="text-xs font-black text-emerald-900 font-brand uppercase tracking-wider">
-                  {language === 'en' ? 'Transforming Lesson' : language === 'es' ? 'Lección que Transforma' : 'Lição que Transforma'}
-                </h4>
-                <p className="text-slate-700 text-xs sm:text-sm font-semibold leading-relaxed">
-                  {displayMoralLesson}
-                </p>
-              </div>
-            </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="px-2.5 py-1 rounded bg-raised text-amber text-xs font-semibold border border-line">
+              {cleanLabel(episode.categoryLabel)}
+            </span>
+            {episode.tags.map((tag) => (
+              <span
+                key={tag}
+                className="px-2.5 py-1 rounded bg-ink text-muted text-xs border border-line"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
 
-            {/* Characters & Theme Tags */}
-            <div className="space-y-2">
-              <h4 className="text-xs font-black text-slate-500 uppercase tracking-wider">
-                Temas & Palavras-chave
-              </h4>
-              <div className="flex flex-wrap gap-2">
-                <span className="px-3 py-1 rounded-xl bg-orange-100 text-orange-700 text-xs font-bold">
-                  {episode.categoryLabel}
-                </span>
-                {episode.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-3 py-1 rounded-xl bg-slate-100 text-slate-600 text-xs font-medium"
+          {siblingEpisodes.length > 0 && (
+            <div className="space-y-3 pt-2 border-t border-line">
+              <h3 className="text-sm font-bold text-text">
+                Mais da Temporada {episode.seasonNumber}
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {siblingEpisodes.map((sib) => (
+                  <button
+                    key={sib.id}
+                    type="button"
+                    onClick={() => {
+                      if (onSelectEpisode) {
+                        onSelectEpisode(sib);
+                      } else {
+                        onPlayEpisode(sib);
+                        onClose();
+                      }
+                    }}
+                    className="text-left p-3 rounded-[var(--radius-card)] bg-raised hover:bg-ink border border-line flex items-center justify-between gap-3 transition-colors cursor-pointer"
                   >
-                    #{tag}
-                  </span>
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-bold text-amber">
+                        Episódio {sib.episodeNumber}
+                      </p>
+                      <p className="text-sm font-bold text-text truncate">{sib.title}</p>
+                    </div>
+                    <Play className="w-4 h-4 text-coral shrink-0" />
+                  </button>
                 ))}
               </div>
             </div>
-          </div>
-        </motion.div>
+          )}
+        </div>
       </div>
-    </AnimatePresence>
+    </div>
   );
 };
