@@ -388,11 +388,11 @@ export default function App() {
     isPlaying && Boolean(currentScene) && !['player', 'script', 'quiz', 'soundboard'].includes(activeTab);
 
   const isSalesPage = ['landing', 'labkids-sales', 'labkids-en'].includes(activeTab);
-
+  const isLightSalesPage = ['labkids-sales', 'labkids-en'].includes(activeTab);
   const isFullBleed = isSalesPage || activeTab === 'dashboard';
 
   return (
-    <div className={`min-h-screen ${isSalesPage ? 'bg-white text-slate-800' : 'bg-ink text-text pb-20 lg:pb-0'} flex flex-col selection:bg-coral selection:text-white font-sans antialiased`}>
+    <div className={`min-h-screen ${isLightSalesPage ? 'bg-white text-slate-800' : 'bg-ink text-text pb-20 lg:pb-0'} flex flex-col selection:bg-coral selection:text-white font-sans antialiased`}>
       {/* Top Navbar */}
       <Navbar
         activeTab={activeTab}

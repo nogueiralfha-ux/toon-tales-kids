@@ -1,1716 +1,710 @@
-import React, { useState, useEffect } from 'react';
-import { BIBLE_SEASONS, ALL_EPISODES } from '../data/catalog';
+import React, { useState, lazy, Suspense } from 'react';
+import { BIBLE_SEASONS, ALL_EPISODES, Episode, getEpisodeById } from '../data/catalog';
 import { CHARACTERS_DATA } from '../data/charactersData';
 import { ToonTalesArtwork } from './ToonTalesArtwork';
-import { PlatformVideoTour } from './PlatformVideoTour';
-import { ColoringStudioModal } from './ColoringStudioModal';
-import { CheckoutLeadModal } from './CheckoutLeadModal';
-import { AmbassadorModal } from './AmbassadorModal';
-import { audioEngine } from '../services/audioEngine';
-import { SupportedCurrency, CHECKOUT_PLANS_CONFIG } from '../config/checkoutConfig';
-import {
-  Sparkles,
-  Play,
-  Pause,
-  ShieldCheck,
-  Heart,
-  BookOpen,
-  Star,
-  Trophy,
-  Users,
-  CheckCircle2,
-  ChevronRight,
-  ChevronLeft,
-  Moon,
-  Award,
-  Check,
-  HelpCircle,
-  Volume2,
-  Lock,
-  Smartphone,
-  Flame,
-  ArrowRight,
-  Shield,
-  Zap,
-  MessageCircle,
-  Clock,
-  ThumbsUp,
-  Headphones,
-  Film,
-  Layers,
-  Crown,
-  User,
-  UserCheck,
-  Video,
-  Eye,
-  X,
-  Globe,
-  Languages,
-  Gift,
-  Download,
-  FileText,
-  Timer,
-  CheckCheck,
-  Palette,
-} from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
-import { SocialProofNotification } from './SocialProofNotification';
+import { Rail } from './ui/Rail';
+import { PosterCard } from './ui/PosterCard';
+import { SeasonCard } from './SeasonCard';
+import { CharacterCard } from './CharacterCard';
+import { Button } from './ui/Button';
 import { FoundersPlan } from './FoundersPlan';
 import { SocialProofSection } from './SocialProofSection';
-import { useLanguage } from '../contexts/LanguageContext';
-import { LanguageSelector } from './LanguageSelector';
+import { SupportedCurrency } from '../config/checkoutConfig';
+import {
+  Play,
+  Compass,
+  Video,
+  Headphones,
+  Languages,
+  BookOpen,
+  Palette,
+  Moon,
+  FlaskConical,
+  ShieldCheck,
+  Crown,
+  ChevronDown,
+  MessageCircle,
+  X,
+  ArrowRight,
+  Film,
+  Sparkles,
+} from 'lucide-react';
+
+const CheckoutLeadModal = lazy(() =>
+  import('./CheckoutLeadModal').then((m) => ({ default: m.CheckoutLeadModal }))
+);
+const AmbassadorModal = lazy(() =>
+  import('./AmbassadorModal').then((m) => ({ default: m.AmbassadorModal }))
+);
 
 interface SalesLandingPageProps {
   onEnterPlatform?: () => void;
 }
 
-export type PlanType = 'pessoal_mensal' | 'pessoal_anual' | 'familiar_mensal' | 'familiar_anual' | 'vitalicio';
+export type PlanType =
+  | 'pessoal_mensal'
+  | 'pessoal_anual'
+  | 'familiar_mensal'
+  | 'familiar_anual'
+  | 'vitalicio';
 export type LangType = 'pt' | 'en' | 'es';
 
+interface HeroSlide {
+  id: string;
+  episodeId: string;
+  bgType: 'david' | 'jesus_birth' | 'redsea';
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  description: string;
+}
+
+const HERO_SLIDES: HeroSlide[] = [
+  {
+    id: 'david',
+    episodeId: 't2e5',
+    bgType: 'david',
+    eyebrow: 'Temporada 2 · Episódio 10 · 1 Samuel 17',
+    title: 'Histórias da Bíblia em áudio e animação para toda a família',
+    subtitle: 'Davi e Golias — O pastor que enfrentou um gigante com fé',
+    description:
+      'Acesse 5 temporadas narradas com trilha cinematográfica, filmes em vídeo HD, livros ilustrados em PDF e dublagem em Português, Inglês e Espanhol.',
+  },
+  {
+    id: 'jesus',
+    episodeId: 't3e1',
+    bgType: 'jesus_birth',
+    eyebrow: 'Temporada 3 · Episódio 11 · Lucas 2',
+    title: 'Uma experiência segura para substituir telas agitadas',
+    subtitle: 'O Nascimento de Jesus — A noite de Belém contada para crianças',
+    description:
+      'Ambiente fechado, zero anúncios, modo hora de dormir com timer, roteiro interativo e controle parental com PIN para pais tranquilos.',
+  },
+  {
+    id: 'moses',
+    episodeId: 't2e3',
+    bgType: 'redsea',
+    eyebrow: 'Temporada 2 · Episódio 8 · Êxodo 14',
+    title: 'Conteúdo fiel às Escrituras com livros e atividades',
+    subtitle: 'O Mar Vermelho — A travessia que marcou gerações',
+    description:
+      'Cada episódio acompanha livro ilustrado colorido, caderno para imprimir e colorir, quiz bíblico e o canal LabKids Ciências como bônus.',
+  },
+];
+
+const SAMPLE_EPISODE_IDS = ['t2e5', 't1e1', 't3e1'];
+
+const LANDING_FAQS = [
+  {
+    q: 'O que vem dentro da plataforma assim que eu assino?',
+    a: 'Você recebe acesso imediato ao streaming do Toon Tales Kids com os episódios das Temporadas 1 a 5 (conforme o plano escolhido), filmes em vídeo HD, livros ilustrados em PDF, cadernos para colorir, estúdio de pintura online, roteiros interativos, quizzes bíblicos e modo hora de dormir.',
+  },
+  {
+    q: 'Como funciona o Módulo Trilíngue (Português, Inglês e Espanhol)?',
+    a: 'Os episódios possuem faixas de áudio narradas em Português, Inglês e Espanhol, além de livros digitais nos 3 idiomas. Os planos Pessoal e Familiar incluem o catálogo completo em Português; o Plano Fundador Pioneiro libera o módulo trilíngue completo e a Temporada 5.',
+  },
+  {
+    q: 'Os livros para colorir e atividades são impressos em casa?',
+    a: 'Sim. Todos os livros ilustrados e cadernos de atividades em PDF ficam disponíveis dentro da plataforma para baixar e imprimir quantas vezes quiser para seus filhos, além do Estúdio de Pintura online direto no navegador.',
+  },
+  {
+    q: 'Em quais dispositivos funciona e como é a segurança?',
+    a: 'Funciona no celular, tablet, computador e navegador da Smart TV, sem anúncios, sem links externos e sem compras dentro do app. No Plano Familiar e Fundador Pioneiro você configura perfis individuais e acessa a Área dos Pais protegida por PIN.',
+  },
+  {
+    q: 'Como funciona o cancelamento ou garantia?',
+    a: 'Nos planos mensais você pode cancelar quando quiser sem fidelidade. O pagamento é processado com segurança pela Hotmart e conta com garantia incondicional para testar com sua família.',
+  },
+];
+
 export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatform }) => {
-  const { language, setLanguage, t } = useLanguage();
-  const [isPlayingDemo, setIsPlayingDemo] = useState<boolean>(false);
-  const [activeFaq, setActiveFaq] = useState<number | null>(null);
-  const [billingCycle, setBillingCycle] = useState<'annual' | 'monthly'>('annual');
-  const [selectedCurrency, setSelectedCurrency] = useState<SupportedCurrency>('BRL');
+  const [heroIdx, setHeroIdx] = useState(0);
+  const [sampleEpId, setSampleEpId] = useState<string>('t2e5');
+  const [sampleLang, setSampleLang] = useState<LangType>('pt');
   const [selectedPlan, setSelectedPlan] = useState<PlanType>('vitalicio');
-  const [modularPlanMode, setModularPlanMode] = useState<'pessoal' | 'familiar'>('pessoal');
-  const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState<boolean>(false);
-  const [checkoutSuccess, setCheckoutSuccess] = useState<boolean>(false);
-  const [isVideoModalOpen, setIsVideoModalOpen] = useState<boolean>(false);
-  const [isColoringModalOpen, setIsColoringModalOpen] = useState<boolean>(false);
-  const [isAmbassadorModalOpen, setIsAmbassadorModalOpen] = useState<boolean>(false);
-  const [videoModalTab, setVideoModalTab] = useState<'video' | 'tour'>('video');
-  const [selectedDemoLang, setSelectedDemoLang] = useState<LangType>(language);
+  const [selectedCurrency] = useState<SupportedCurrency>('BRL');
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [isVideoOpen, setIsVideoOpen] = useState(false);
+  const [isAmbassadorOpen, setIsAmbassadorOpen] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  // Sincroniza o idioma do demo com a seleção global
-  useEffect(() => {
-    setSelectedDemoLang(language);
-  }, [language]);
-  const [showStickyCta, setShowStickyCta] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      return window.scrollY > 500;
-    }
-    return false;
-  });
-
-  // Countdown timer state (Offer urgency)
-  const [timeLeft, setTimeLeft] = useState({
-    hours: 3,
-    minutes: 47,
-    seconds: 32,
-  });
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev.seconds > 0) {
-          return { ...prev, seconds: prev.seconds - 1 };
-        } else if (prev.minutes > 0) {
-          return { ...prev, minutes: prev.minutes - 1, seconds: 59 };
-        } else if (prev.hours > 0) {
-          return { hours: prev.hours - 1, minutes: 59, seconds: 59 };
-        }
-        return { hours: 3, minutes: 59, seconds: 59 };
-      });
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  // Sticky CTA scroll detection (executa imediatamente no mount)
-  useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 500) {
-        setShowStickyCta(true);
-      } else {
-        setShowStickyCta(false);
-      }
-    };
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  // Cinematic Hero Slider State
-  const [heroSlideIndex, setHeroSlideIndex] = useState<number>(0);
-
-  const heroSlides = [
-    {
-      id: 'jesus_birth',
-      tag: 'Superprodução em Áudio • Temporada 3',
-      title: 'O Nascimento de Jesus',
-      subtitle: 'Uma Estrela Brilhante e o Maior Presente do Céu',
-      desc: 'Uma noite serena em Belém, pastores no campo ouvindo o coral de anjos e uma estrela mágica que guiou os sábios do oriente até o Salvador da humanidade.',
-      lesson: 'Jesus é o maior presente de amor e paz que Deus deu ao mundo.',
-      image: '/characters/jesus.jpg',
-      verse: 'Lucas 2 • Mateus 1',
-    },
-    {
-      id: 'david_goliath',
-      tag: 'Grandes Aventuras • Temporada 2',
-      title: 'Davi e o Gigante Golias',
-      subtitle: 'Coragem, Fé e a Pequena Pedra que Derrubou um Gigante',
-      desc: 'Enquanto todo o exército tremia de medo, um jovem pastorzinho de ovelhas armado apenas de uma funda e de uma fé inabalável em Deus enfrentou o maior guerreiro dos filisteus.',
-      lesson: 'Quando confiamos no Senhor dos Exércitos, nenhum gigante pode nos deter.',
-      image: '/characters/david.jpg',
-      verse: '1 Samuel 17',
-    },
-    {
-      id: 'moses_redsea',
-      tag: 'Milagres e Maravilhas • Temporada 2',
-      title: 'A Travessia do Mar Vermelho',
-      subtitle: 'O Libertador e as Águas que se Abriram',
-      desc: 'Com o exército de Faraó marchando atrás e o mar profundo à frente, Moisés ergueu seu cajado e o poder de Deus abriu um caminho seco no meio das águas cristalinas.',
-      lesson: 'Deus abre caminhos onde não há caminho para cuidar de seus filhos.',
-      image: '/characters/moses.jpg',
-      verse: 'Êxodo 14',
-    },
-    {
-      id: 'joshua_jericho',
-      tag: 'Conquistas da Fé • Temporada 2',
-      title: 'Josué e as Muralhas de Jericó',
-      subtitle: 'Sete Trombetas, Marchas de Louvor e a Queda dos Muros',
-      desc: 'Ao toque das trombetas e ao brado de fé do povo de Deus, as impenetráveis muralhas de Jericó ruíram por terra demonstrando a glória do Todo-Poderoso.',
-      lesson: 'A obediência com louvor derruba qualquer muralha em nossas vidas.',
-      image: '/characters/jericho.jpg',
-      verse: 'Josué 6',
-    },
-    {
-      id: 'paul_rome',
-      tag: 'Igreja e Apóstolos • Temporada 4',
-      title: 'A Grande Viagem de Paulo a Roma',
-      subtitle: 'Tempestades, Naufrágios e uma Fé que Nunca Desiste',
-      desc: 'Ventos violentos, mares revoltos e a picada de uma víbora venenosa na ilha de Malta não conseguiram parar a missão de Paulo de levar o amor de Deus até a capital do império.',
-      lesson: 'Tudo podemos Naquele que nos fortalece em todas as circunstâncias.',
-      image: '/characters/paul.jpg',
-      verse: 'Atos 27-28',
-    },
-    {
-      id: 'noah_ark',
-      tag: 'O Começo de Tudo • Temporada 1',
-      title: 'A Grande Arca de Noé',
-      subtitle: 'O Arco-Íris da Aliança e a Fé que Salvou a Família',
-      desc: 'Construindo um barco gigante no meio da terra seca sob a promessa de Deus, Noé protegeu os animais e viu o primeiro arco-íris de esperança brilhar no céu.',
-      lesson: 'A obediência paciente a Deus sempre traz segurança e paz.',
-      image: '/characters/noah.jpg',
-      verse: 'Gênesis 6-9',
-    },
-  ];
-
-  // Auto slide
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setHeroSlideIndex((prev) => (prev + 1) % heroSlides.length);
-    }, 6500);
-    return () => clearInterval(timer);
-  }, [heroSlides.length]);
-
-  const currentHero = heroSlides[heroSlideIndex];
-
-  // Multilingual lines
-  const getDemoLinesByLang = (lang: LangType) => {
-    if (lang === 'en') {
-      return [
-        {
-          id: 'demo-en-1',
-          character: 'narrator' as const,
-          characterLabel: 'Narrator (English)',
-          text: 'Welcome to Toon Tales Kids! Immersive Bible audio stories teaching eternal faith and courage for your children!',
-          emotionGuide: 'Warm and enthusiastic',
-        },
-        {
-          id: 'demo-en-2',
-          character: 'god' as const,
-          characterLabel: 'Voice of God',
-          text: 'Fear not, My child. Be strong and courageous, for the Lord your God is with you wherever you go!',
-          emotionGuide: 'Majestic with sacred echo',
-        },
-        {
-          id: 'demo-en-3',
-          character: 'davi' as const,
-          characterLabel: 'David',
-          text: 'You come against me with sword and spear, but I come against you in the name of the Lord of Hosts!',
-          emotionGuide: 'Brave and bold',
-        },
-      ];
-    } else if (lang === 'es') {
-      return [
-        {
-          id: 'demo-es-1',
-          character: 'narrator' as const,
-          characterLabel: 'Narrador (Español)',
-          text: '¡Bienvenidos a Toon Tales Kids! ¡Historias bíblicas en audio inmersivo que enseñan valores eternos para tus hijos!',
-          emotionGuide: 'Cálido y entusiasta',
-        },
-        {
-          id: 'demo-es-2',
-          character: 'god' as const,
-          characterLabel: 'Voz de Dios',
-          text: '¡No temas, hijo mío. Sé fuerte y valiente, porque Yo el Señor tu Dios estoy contigo dondequiera que vayas!',
-          emotionGuide: 'Majestuoso con eco sagrado',
-        },
-        {
-          id: 'demo-es-3',
-          character: 'davi' as const,
-          characterLabel: 'David',
-          text: '¡Tú vienes contra mí con espada y lanza, pero yo voy contra ti en el nombre del Señor de los Ejércitos!',
-          emotionGuide: 'Valiente y lleno de fe',
-        },
-      ];
-    }
-
-    // Default: PT-BR
-    return [
-      {
-        id: 'demo-pt-1',
-        character: 'narrator' as const,
-        characterLabel: 'Narrador',
-        text: 'Bem-vindo ao Toon Tales Kids! Histórias bíblicas em áudio que ensinam valores eternos para os seus filhos!',
-        emotionGuide: 'Entusiasmado e caloroso',
-      },
-      {
-        id: 'demo-pt-2',
-        character: 'god' as const,
-        characterLabel: 'Voz de Deus',
-        text: 'Não temas, meu filho. Sê forte e corajoso, pois Eu sou contigo por onde quer que andares!',
-        emotionGuide: 'Majestoso com eco sagrado',
-      },
-      {
-        id: 'demo-pt-3',
-        character: 'davi' as const,
-        characterLabel: 'Davi',
-        text: 'Você vem contra mim com espada e lança, mas eu vou contra você em nome do Senhor dos Exércitos!',
-        emotionGuide: 'Corajoso e cheio de fé',
-      },
-    ];
-  };
-
-  // Audio preview toggle
-  const handleToggleDemoAudio = () => {
-    audioEngine.initContext();
-    if (isPlayingDemo) {
-      audioEngine.stopEpisode();
-      setIsPlayingDemo(false);
-    } else {
-      setIsPlayingDemo(true);
-      const demoScenes = [
-        {
-          id: 999,
-          sceneNumber: 1,
-          title: `Demonstração Oficial (${selectedDemoLang.toUpperCase()})`,
-          subtitle: currentHero.title,
-          biblicalRef: currentHero.verse,
-          durationLabel: '30 seg',
-          estimatedDurationSec: 30,
-          ambientType: 'desert_camp' as const,
-          musicTheme: 'david_theme' as const,
-          visualKey: 's2e5_01_shepherd' as const,
-          environmentSummary: 'Cenário Bíblico Cinematográfico',
-          musicDescription: 'Trilha orquestral heroica e cinematográfica',
-          soundEffects: ['star_chimes'],
-          lines: getDemoLinesByLang(selectedDemoLang),
-          directorLesson: currentHero.lesson,
-        },
-      ];
-
-      audioEngine.startEpisode(demoScenes, undefined, 0, 0, {
-        onPlaybackStateChange: (playing) => setIsPlayingDemo(playing),
-        onEpisodeComplete: () => setIsPlayingDemo(false),
-      });
-    }
-  };
+  const currentHero = HERO_SLIDES[heroIdx];
+  const sampleEpisode: Episode =
+    getEpisodeById(sampleEpId) || ALL_EPISODES.find((ep) => ep.id === 't2e5') || ALL_EPISODES[0];
+  const sampleAudioUrl =
+    sampleEpisode.audioUrls?.[sampleLang] || sampleEpisode.fullAudioUrl || '';
 
   const handleCheckout = (plan: PlanType) => {
     setSelectedPlan(plan);
-    setIsCheckoutModalOpen(true);
+    setIsCheckoutOpen(true);
   };
 
-  const handleSimulatePayment = () => {
-    setCheckoutSuccess(true);
-    setTimeout(() => {
-      setIsCheckoutModalOpen(false);
-      setCheckoutSuccess(false);
-      if (onEnterPlatform) onEnterPlatform();
-    }, 1800);
+  const scrollToPlans = () => {
+    const el = document.getElementById('planos');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const getPlanDetails = (plan: PlanType) => {
-    switch (plan) {
-      case 'pessoal_mensal':
-        return { name: 'Plano Pessoal Mensal (1 Filho)', price: 'R$ 39,90 / mês' };
-      case 'pessoal_anual':
-        return { name: 'Plano Pessoal Anual (1 Filho)', price: '12x R$ 34,90 (ou R$ 349,00/ano)' };
-      case 'familiar_mensal':
-        return { name: 'Plano Familiar Mensal (3 Filhos)', price: 'R$ 79,00 / mês' };
-      case 'familiar_anual':
-        return { name: 'Plano Familiar Anual (3 Filhos)', price: '12x R$ 69,00 (ou R$ 690,00/ano)' };
-      case 'vitalicio':
-      default:
-        return { name: '👑 Plano Fundador Pioneiro (Até 3 Filhos + Temporada 5 + Módulo Trilíngue + 5 Super Bônus)', price: '12x R$ 149,70 (ou R$ 1.497,00 à vista)' };
-    }
-  };
-
-  const faqs = [
-    {
-      q: 'Como funciona o Módulo Multilíngue (Português, Inglês e Espanhol)?',
-      a: 'Os seus filhos poderão ouvir as histórias bíblicas em Português nativo, em Inglês (English Kids) e em Espanhol latino! É a forma mais natural e enriquecedora de desenvolver o ouvido bilíngue das crianças desde cedo com valores cristãos de alto nível. O Módulo Trilíngue completo é um Super Bônus Exclusivo do Plano Fundador Pioneiro! Os planos Pessoal e Familiar possuem todas as histórias completas em Português nativo.',
-    },
-    {
-      q: 'O Estúdio de Pintura e os Desenhos para Imprimir estão inclusos em todos os planos?',
-      a: 'SIM! O Estúdio de Pintura 3D online no app e a opção de baixar os cadernos em Preto e Branco (P&B) para imprimir e colorir em casa com lápis de cor estão 100% liberados tanto no Plano Pessoal quanto no Plano Familiar e no Plano Fundador Pioneiro!',
-    },
-    {
-      q: 'Qual a diferença entre o Plano Pessoal e o Plano Familiar?',
-      a: 'O Plano Pessoal foi feito para famílias com 1 filho (1 perfil individual por R$ 39,90/mês). O Plano Familiar permite criar até 3 perfis simultâneos (R$ 79,00/mês) para que até 3 filhos possam ouvir, salvar favoritos e acompanhar seu próprio progresso de forma independente.',
-    },
-    {
-      q: 'Como funciona o acesso nos planos anuais e no Plano Fundador Pioneiro?',
-      a: 'No Plano Fundador Pioneiro, você garante acesso completo por 3 anos para toda a família a todas as 4 temporadas prontas + a Temporada 5 (Heróis da Fé) + o Módulo Trilíngue + todos os 5 Super Bônus sem nunca mais pagar mensalidade.',
-    },
-    {
-      q: 'Quantas temporadas estão disponíveis imediatamente após a compra?',
-      a: 'Você terá acesso imediato e completo às 4 primeiras temporadas (34 episódios superproduzidos da Criação a Paulo em Roma). A Temporada 5 (Heróis da Fé) está em fase final de produção e será liberada com prioridade máxima e sem custos adicionais para os assinantes do Plano Fundador Pioneiro!',
-    },
-    {
-      q: 'Como funciona a Garantia de 7 Dias?',
-      a: 'Você tem 7 dias completos para testar com seus filhos. Se por qualquer motivo achar que não valeu a pena, basta solicitar o cancelamento e devolveremos 100% do seu dinheiro na hora, sem perguntas e sem burocracia.',
-    },
-    {
-      q: 'Posso acessar em múltiplos aparelhos (Celular, Tablet, Computador, Smart TV)?',
-      a: 'Sim! Como o Toon Tales Kids é um Progressive Web App (PWA) de última geração, ele roda diretamente no navegador de qualquer celular Android, iPhone, iPad, tablet, notebook ou TV conectada, sem precisar baixar arquivos pesados.',
-    },
-  ];
+  const featuredEpisodes = ALL_EPISODES.filter((ep) => ep.isAvailable).slice(0, 12);
 
   return (
-    <div className="space-y-12 sm:space-y-16 select-none antialiased text-slate-800 pb-24">
-      
-      {/* 1. TOP ANNOUNCEMENT & COUNTDOWN BAR */}
-      <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white py-2.5 px-4 text-center text-xs sm:text-sm font-black font-brand uppercase tracking-wider shadow-md flex flex-wrap items-center justify-between gap-3 rounded-2xl">
-        <div className="flex items-center gap-1.5 mx-auto sm:mx-0">
-          <Sparkles className="w-4 h-4 animate-spin shrink-0" />
-          <span>{t('top_announcement', '🎉 LANÇAMENTO TRILÍNGUE • PLANO FUNDADOR PIONEIRO EXCLUSIVO')}</span>
-        </div>
-        
-        <div className="flex items-center gap-3 mx-auto sm:mx-0">
-          <button
-            onClick={() => setIsAmbassadorModalOpen(true)}
-            className="px-3 py-1 rounded-full bg-slate-950/50 hover:bg-slate-950 text-amber-300 text-xs font-black font-brand flex items-center gap-1.5 transition-all border border-amber-300/40 hover:scale-105"
-          >
-            <Crown className="w-3.5 h-3.5 text-amber-400" />
-            <span>{t('top_ambassador', 'Seja um Embaixador (40% a 50% Comis.)')}</span>
-          </button>
-
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/40 border border-white/30 text-amber-200 text-xs font-black font-mono">
-            <Timer className="w-3.5 h-3.5 text-amber-300 animate-pulse shrink-0" />
-            <span>
-              {String(timeLeft.hours).padStart(2, '0')}h : {String(timeLeft.minutes).padStart(2, '0')}m : {String(timeLeft.seconds).padStart(2, '0')}s
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. HIGH-CONVERTING HERO HEADLINE BLOCK */}
-      <div className="text-center space-y-4 max-w-5xl mx-auto pt-2">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-100 via-orange-100 to-amber-100 border-2 border-amber-300 text-orange-800 text-xs sm:text-sm font-black uppercase font-brand tracking-wider shadow-xs">
-          <Globe className="w-4 h-4 text-orange-600 shrink-0" />
-          <span>{t('hero_badge', 'A 1ª Superprodução Bíblica Infantil Trilíngue em Áudio 3D do Brasil')}</span>
+    <div className="min-h-screen bg-ink text-text select-none">
+      {/* 1. HERO FULL-BLEED EDGE-TO-EDGE */}
+      <section
+        aria-label="Apresentação Toon Tales Kids"
+        className="relative w-full min-h-[82vh] sm:min-h-[88vh] flex items-end bg-ink overflow-hidden"
+      >
+        <div className="absolute inset-0 z-0">
+          <ToonTalesArtwork
+            key={currentHero.id}
+            type="hero"
+            theme={currentHero.bgType}
+            alt={currentHero.subtitle}
+            priority={heroIdx === 0}
+            className="w-full h-full"
+          />
+          <div className="absolute inset-y-0 left-0 w-full lg:w-[70%] bg-gradient-to-r from-[#09090D] via-[#09090D]/80 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#09090D] via-[#09090D]/65 to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#09090D]/80 to-transparent" />
         </div>
 
-        <h1 className="text-3xl sm:text-5xl md:text-6xl font-black font-brand tracking-tight text-slate-900 leading-[1.15] drop-shadow-xs">
-          {t('hero_title_1', 'O Maior Universo de Aventuras Bíblicas que ')}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-600 via-amber-500 to-orange-500">
-            {t('hero_title_highlight', 'Ensina, Protege e Transforma')}
-          </span>{' '}
-          {t('hero_title_2', ' a Mente do Seu Filho.')}
-        </h1>
-
-        <p className="text-sm sm:text-lg text-slate-600 font-medium max-w-3xl mx-auto leading-relaxed">
-          {t('hero_desc', 'Troque os vídeos vazios da internet por superproduções cinematográficas em áudio 3D, personagens marcantes, histórias bíblicas inesquecíveis e valores eternos de fé e coragem.')}
-        </p>
-
-        {/* 3 Hub Pillars Selector */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 max-w-4xl mx-auto pt-2">
-          <a
-            href="#personagens"
-            className="p-4 rounded-3xl bg-amber-500/10 hover:bg-amber-500/20 border-2 border-amber-400/50 text-left flex items-center gap-3.5 transition-all group shadow-xs"
-          >
-            <div className="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center font-black text-2xl shadow-md group-hover:scale-110 transition-transform">
-              📖
-            </div>
-            <div>
-              <div className="font-brand font-black text-sm text-slate-900">1. Áudio Bíblico 3D</div>
-              <div className="text-xs text-amber-800 font-bold">34 Superproduções de Fé</div>
-            </div>
-          </a>
-
-          <a
-            href="#labkids"
-            className="p-4 rounded-3xl bg-purple-500/10 hover:bg-purple-500/20 border-2 border-purple-400/50 text-left flex items-center gap-3.5 transition-all group shadow-xs"
-          >
-            <div className="w-12 h-12 rounded-2xl bg-purple-600 text-white flex items-center justify-center font-black text-2xl shadow-md group-hover:scale-110 transition-transform">
-              🔬
-            </div>
-            <div>
-              <div className="font-brand font-black text-sm text-slate-900">2. Canal Lab Kids</div>
-              <div className="text-xs text-purple-800 font-bold">30 Aulas de Ciências + XP</div>
-            </div>
-          </a>
-
-          <a
-            href="#atividades"
-            className="p-4 rounded-3xl bg-emerald-500/10 hover:bg-emerald-500/20 border-2 border-emerald-400/50 text-left flex items-center gap-3.5 transition-all group shadow-xs"
-          >
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center font-black text-2xl shadow-md group-hover:scale-110 transition-transform">
-              🎨
-            </div>
-            <div>
-              <div className="font-brand font-black text-sm text-slate-900">3. Kit 100 Atividades</div>
-              <div className="text-xs text-emerald-800 font-bold">Estúdio 3D + PDFs A4</div>
-            </div>
-          </a>
-        </div>
-
-        {/* Trust Highlights */}
-        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 pt-1 text-xs font-bold text-slate-700">
-          <span className="px-3.5 py-1.5 rounded-2xl bg-white border border-amber-200 shadow-2xs flex items-center gap-1.5">
-            🌎 <strong>Trilíngue no Fundador Pioneiro (PT • EN • ES)</strong>
-          </span>
-          <span className="px-3.5 py-1.5 rounded-2xl bg-white border border-amber-200 shadow-2xs flex items-center gap-1.5">
-            ⭐ <strong>34 Episódios Bíblicos</strong>
-          </span>
-          <span className="px-3.5 py-1.5 rounded-2xl bg-white border border-purple-200 shadow-2xs flex items-center gap-1.5">
-            🔬 <strong>30 Vídeos Lab Kids</strong>
-          </span>
-          <span className="px-3.5 py-1.5 rounded-2xl bg-white border border-emerald-200 shadow-2xs flex items-center gap-1.5">
-            🎨 <strong>100 Atividades A4</strong>
-          </span>
-          <span className="px-3.5 py-1.5 rounded-2xl bg-white border border-amber-200 shadow-2xs flex items-center gap-1.5">
-            🛡️ <strong>100% Sem Anúncios</strong>
-          </span>
-        </div>
-      </div>
-
-      {/* 3. CINEMATIC WIDESCREEN 16:9 HERO BANNER SLIDER */}
-      <section className="relative rounded-[36px] overflow-hidden bg-slate-950 border-4 border-amber-400 shadow-2xl text-white">
-        <div className="relative min-h-[480px] sm:min-h-[540px] flex flex-col justify-end p-6 sm:p-10 lg:p-14 overflow-hidden">
-          <div className="absolute inset-0 z-0">
-            <img
-              src={currentHero.image}
-              alt={currentHero.title}
-              className="w-full h-full object-cover object-center scale-105 transition-all duration-1000 opacity-75"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/80 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent" />
-          </div>
-
-          <div className="relative z-10 max-w-3xl space-y-4">
-            {/* Top Badges */}
-            <div className="flex items-center gap-2">
-              <span className="px-3.5 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 text-xs font-black uppercase font-brand tracking-wider">
-                {currentHero.tag}
-              </span>
+        <div className="relative z-10 w-full px-4 sm:px-8 lg:px-14 pt-28 pb-20 sm:pb-24 flex flex-col gap-6">
+          <div className="max-w-2xl space-y-3.5">
+            <div className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-amber">
+              <span className="w-5 h-0.5 bg-coral inline-block" aria-hidden="true" />
+              <span>{currentHero.eyebrow}</span>
             </div>
 
-            <div className="space-y-1">
-              <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black font-brand tracking-tight text-white drop-shadow-md">
-                {currentHero.title}
-              </h2>
-              <p className="text-sm sm:text-base md:text-lg font-bold text-amber-300 font-brand">
-                {currentHero.subtitle}
-              </p>
-            </div>
+            <h1 className="text-3xl sm:text-5xl lg:text-[3.75rem] font-black text-white font-brand tracking-[-0.03em] leading-[1.04] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
+              {currentHero.title}
+            </h1>
 
-            <p className="text-xs sm:text-sm text-slate-200 line-clamp-3 leading-relaxed max-w-2xl">
-              {currentHero.desc}
+            <p className="text-sm sm:text-base lg:text-lg text-white/85 leading-relaxed max-w-xl">
+              {currentHero.description}
             </p>
+          </div>
 
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-xs font-bold backdrop-blur-md">
-              <Star className="w-3.5 h-3.5 fill-current text-amber-400 shrink-0" />
-              <span><strong>Lição:</strong> {currentHero.lesson}</span>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <Button variant="cinema" size="lg" onClick={scrollToPlans}>
+                <Play className="w-5 h-5 fill-current" />
+                <span>Ver planos e assinar</span>
+              </Button>
+
+              {onEnterPlatform && (
+                <Button variant="secondary" size="lg" onClick={onEnterPlatform}>
+                  <Compass className="w-5 h-5" />
+                  <span>Explorar plataforma</span>
+                </Button>
+              )}
+
+              <Button variant="ghost" size="lg" onClick={() => setIsVideoOpen(true)} className="text-white hover:bg-white/10">
+                <Video className="w-5 h-5 text-amber" />
+                <span>Assistir trailer</span>
+              </Button>
             </div>
 
-            {/* Action Buttons: Audio Demo + Video Tour + CTA */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button
-                onClick={handleToggleDemoAudio}
-                className={`px-7 py-3.5 rounded-2xl font-black text-sm font-brand uppercase tracking-wider transition-all flex items-center gap-2 shadow-xl hover:scale-105 active:scale-95 ${
-                  isPlayingDemo
-                    ? 'bg-rose-500 hover:bg-rose-600 text-white animate-pulse'
-                    : 'bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 shadow-orange-500/40'
-                }`}
-              >
-                {isPlayingDemo ? (
-                  <>
-                    <Pause className="w-5 h-5 fill-current" />
-                    <span>Pausar Áudio (Português)</span>
-                  </>
-                ) : (
-                  <>
-                    <Play className="w-5 h-5 fill-current ml-0.5" />
-                    <span>Ouvir em Português (30s)</span>
-                  </>
-                )}
-              </button>
-
-              <button
-                onClick={() => {
-                  setVideoModalTab('video');
-                  setIsVideoModalOpen(true);
-                }}
-                className="px-6 py-3.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-amber-300 hover:text-amber-200 border-2 border-amber-400/60 font-black text-xs sm:text-sm font-brand uppercase tracking-wider transition-all flex items-center gap-2 shadow-lg hover:scale-105 active:scale-95"
-              >
-                <Video className="w-4 h-4 text-amber-400" />
-                <span>Ver Teaser & Tour (Vídeo)</span>
-              </button>
-
-              <button
-                onClick={() => setIsColoringModalOpen(true)}
-                className="px-6 py-3.5 rounded-2xl bg-emerald-600/90 hover:bg-emerald-600 text-white border-2 border-emerald-400/60 font-black text-xs sm:text-sm font-brand uppercase tracking-wider transition-all flex items-center gap-2 shadow-lg hover:scale-105 active:scale-95"
-              >
-                <Palette className="w-4 h-4 text-emerald-200" />
-                <span>Testar Pintura 3D</span>
-              </button>
-
-              <a
-                href="#planos"
-                className="px-6 py-3.5 rounded-2xl bg-white/20 hover:bg-white/30 text-white backdrop-blur-md font-bold text-xs sm:text-sm font-brand uppercase tracking-wider border border-white/30 transition-all flex items-center gap-2"
-              >
-                <Sparkles className="w-4 h-4 text-amber-300" />
-                <span>Garantir Acesso Completo</span>
-              </a>
-            </div>
-
-            <div className="flex items-center justify-between pt-4 border-t border-white/10">
-              <div className="flex items-center gap-2">
-                {heroSlides.map((_, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setHeroSlideIndex(idx)}
-                    className={`h-2.5 rounded-full transition-all duration-300 ${
-                      idx === heroSlideIndex ? 'w-8 bg-amber-400' : 'w-2.5 bg-white/40 hover:bg-white/60'
-                    }`}
-                  />
-                ))}
-              </div>
-
-              <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
+              {HERO_SLIDES.map((slide, idx) => (
                 <button
-                  onClick={() => setHeroSlideIndex((prev) => (prev - 1 + heroSlides.length) % heroSlides.length)}
-                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => setHeroSlideIndex((prev) => (prev + 1) % heroSlides.length)}
-                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. EDUCAÇÃO BÍBLICA TRILÍNGUE (EXCLUSIVA DO PLANO FUNDADOR PIONEIRO) */}
-      <section className="bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-950 border-4 border-indigo-500/40 rounded-[36px] p-8 sm:p-12 lg:p-16 text-white shadow-2xl space-y-8 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[radial-gradient(circle,rgba(99,102,241,0.25)_0%,transparent_70%)] pointer-events-none" />
-
-        <div className="text-center space-y-3 max-w-3xl mx-auto relative z-10">
-          <span className="px-3.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/40 text-xs font-black uppercase tracking-wider font-brand flex items-center gap-1.5 w-fit mx-auto">
-            <Languages className="w-4 h-4 text-indigo-400" />
-            Super Bônus Exclusivo do Plano Fundador Pioneiro
-          </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black font-brand tracking-tight text-white">
-            Seu Filho Aprendendo Novos Idiomas com a Palavra de Deus
-          </h2>
-          <p className="text-xs sm:text-sm text-indigo-200 leading-relaxed max-w-2xl mx-auto">
-            Nos Planos Pessoal e Familiar, todas as histórias estão disponíveis no nosso impecável <strong>Português Nativo</strong>. No <strong>Plano Fundador Pioneiro</strong>, você ganha como Super Bônus o Módulo Trilíngue Completo com <strong>Inglês e Espanhol</strong>!
-          </p>
-        </div>
-
-        {/* 3 Interactive Language Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10">
-          {/* Card PT */}
-          <div
-            onClick={() => setLanguage('pt')}
-            className={`cursor-pointer bg-slate-900/80 border-2 rounded-3xl p-6 space-y-4 flex flex-col justify-between backdrop-blur-md transition-all hover:scale-[1.02] ${
-              language === 'pt' ? 'border-amber-400 ring-2 ring-amber-400/50 shadow-lg shadow-amber-500/10' : 'border-amber-400/30 opacity-80 hover:opacity-100'
-            }`}
-          >
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-2xl">🇧🇷</span>
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-black uppercase font-brand">
-                  {language === 'pt' ? 'Ativo Agora' : 'Todos os Planos'}
-                </span>
-              </div>
-              <h3 className="text-xl font-black font-brand text-amber-300">Português Nativo</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Narração calorosa e imersiva com rica ambientação sonora para que a criança entenda e memorize cada princípio bíblico com facilidade.
-              </p>
-            </div>
-            <div className="pt-3 border-t border-slate-800 text-[11px] text-slate-400 font-bold flex items-center justify-between">
-              <span>✔ 34 Episódios Prontos</span>
-              <span className="text-[10px] text-amber-400 uppercase font-black">Selecionar 🇧🇷</span>
-            </div>
-          </div>
-
-          {/* Card EN */}
-          <div
-            onClick={() => setLanguage('en')}
-            className={`cursor-pointer bg-slate-900/80 border-2 rounded-3xl p-6 space-y-4 flex flex-col justify-between backdrop-blur-md relative transition-all hover:scale-[1.02] ${
-              language === 'en' ? 'border-sky-400 ring-2 ring-sky-400/50 shadow-lg shadow-sky-500/10' : 'border-sky-400/30 opacity-80 hover:opacity-100'
-            }`}
-          >
-            <div className="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-sky-500 text-slate-950 text-[10px] font-black uppercase font-brand">
-              Exclusivo Fundador Pioneiro
-            </div>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-2xl">🇺🇸</span>
-                <span className="px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[10px] font-black uppercase font-brand">
-                  {language === 'en' ? 'Active Now' : 'English Kids'}
-                </span>
-              </div>
-              <h3 className="text-xl font-black font-brand text-sky-300">Inglês Infantil Imersivo</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Vocabulário claro e adaptado para a idade, permitindo que a criança treine a compreensão auditiva e aprenda inglês de forma natural e divertida.
-              </p>
-            </div>
-            <div className="pt-3 border-t border-slate-800 text-[11px] text-sky-300 font-bold flex items-center justify-between">
-              <span>✔ Alfabetização Bilíngue</span>
-              <span className="text-[10px] text-sky-400 uppercase font-black">Select 🇺🇸</span>
-            </div>
-          </div>
-
-          {/* Card ES */}
-          <div
-            onClick={() => setLanguage('es')}
-            className={`cursor-pointer bg-slate-900/80 border-2 rounded-3xl p-6 space-y-4 flex flex-col justify-between backdrop-blur-md relative transition-all hover:scale-[1.02] ${
-              language === 'es' ? 'border-rose-400 ring-2 ring-rose-400/50 shadow-lg shadow-rose-500/10' : 'border-rose-400/30 opacity-80 hover:opacity-100'
-            }`}
-          >
-            <div className="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black uppercase font-brand">
-              Exclusivo Fundador Pioneiro
-            </div>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-2xl">🇪🇸</span>
-                <span className="px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-black uppercase font-brand">
-                  {language === 'es' ? 'Activo Ahora' : 'Español Kids'}
-                </span>
-              </div>
-              <h3 className="text-xl font-black font-brand text-rose-300">Espanhol Latino</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Dublagem clássica em espanhol para conectar seu filho ao segundo idioma mais falado das Américas, com versículos e lições cativantes.
-              </p>
-            </div>
-            <div className="pt-3 border-t border-slate-800 text-[11px] text-rose-300 font-bold flex items-center justify-between">
-              <span>✔ Expansão Linguística</span>
-              <span className="text-[10px] text-rose-400 uppercase font-black">Seleccionar 🇪🇸</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Call to action inside multilingual box */}
-        <div className="text-center pt-2 relative z-10">
-          <a
-            href="#planos"
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm font-brand uppercase tracking-wider shadow-xl hover:scale-105 active:scale-95 transition-all"
-          >
-            <Crown className="w-4 h-4 fill-current" />
-            <span>Garantir o Módulo Trilíngue Completo no Plano Fundador Pioneiro</span>
-          </a>
-        </div>
-      </section>
-
-      {/* 5. AS 4 GRANDES TEMPORADAS DISPONÍVEIS */}
-      <section id="incluso" className="space-y-8 scroll-mt-20">
-        <div className="text-center space-y-2 max-w-3xl mx-auto">
-          <span className="px-3.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black uppercase tracking-wider font-brand">
-            Catálogo Oficial • 4 Temporadas Prontas
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 font-brand">
-            Mais de 34 Aventuras Bíblicas para Ouvir Agora
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-500">
-            Cada temporada é uma jornada completa com ilustrações 3D, música orquestral, efeitos de estúdio e quizzes interativos.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Temporada 1 */}
-          <div className="bg-white border-2 border-emerald-200 rounded-[32px] overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 p-6 sm:p-7 flex flex-col justify-between space-y-4">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black uppercase font-brand">
-                  Temporada 1 • 5 Episódios
-                </span>
-                <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
-                  <CheckCircle2 className="w-4 h-4" /> Disponível Imediatamente
-                </span>
-              </div>
-              <h3 className="text-2xl font-black text-slate-900 font-brand">
-                O Começo de Tudo (Gênesis)
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                A fascinante Criação do mundo em 6 dias, a vida no Jardim do Éden, a Arca de Noé, a Torre de Babel e o chamado de fé de Abraão sob as estrelas.
-              </p>
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {['A Criação', 'Adão e Eva', 'A Arca de Noé', 'A Torre de Babel', 'A Fé de Abraão'].map((ep) => (
-                  <span key={ep} className="px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-bold">
-                    📖 {ep}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-500">
-              <span>Tema: Criação, Obediência e Promessa</span>
-              <span className="text-emerald-700 font-black font-brand">~80 min de áudio</span>
-            </div>
-          </div>
-
-          {/* Temporada 2 */}
-          <div className="bg-white border-2 border-amber-200 rounded-[32px] overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 p-6 sm:p-7 flex flex-col justify-between space-y-4">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black uppercase font-brand">
-                  Temporada 2 • 5 Episódios
-                </span>
-                <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
-                  <CheckCircle2 className="w-4 h-4" /> Disponível Imediatamente
-                </span>
-              </div>
-              <h3 className="text-2xl font-black text-slate-900 font-brand">
-                Grandes Aventuras da Fé
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                José no Egito, o chamado de Moisés no arbusto em chamas, a abertura do Mar Vermelho, a tomada das muralhas de Jericó por Josué e a vitória épica de Davi contra Golias.
-              </p>
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {['José do Egito', 'Moisés', 'O Mar Vermelho', 'Josué e Jericó', 'Davi e Golias'].map((ep) => (
-                  <span key={ep} className="px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-bold">
-                    🛡️ {ep}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-500">
-              <span>Tema: Coragem, Perdão e Milagres</span>
-              <span className="text-amber-700 font-black font-brand">~95 min de áudio</span>
-            </div>
-          </div>
-
-          {/* Temporada 3 */}
-          <div className="bg-white border-2 border-sky-200 rounded-[32px] overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 p-6 sm:p-7 flex flex-col justify-between space-y-4">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-black uppercase font-brand">
-                  Temporada 3 • 9 Episódios
-                </span>
-                <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
-                  <CheckCircle2 className="w-4 h-4" /> Disponível Imediatamente
-                </span>
-              </div>
-              <h3 className="text-2xl font-black text-slate-900 font-brand">
-                A Vida e os Milagres de Jesus
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Do nascimento em Belém ao ministério de amor na Galileia: tempestade acalmada, multiplicação dos pães e peixes, parábolas inesquecíveis e a Ressurreição gloriosa.
-              </p>
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {['Nascimento', 'No Templo', 'Batismo', 'Discípulos', 'Milagres', 'Parábolas', 'Tempestade', 'Multiplicação', 'Ressurreição'].map((ep) => (
-                  <span key={ep} className="px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-bold">
-                    ✝️ {ep}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-500">
-              <span>Tema: Amor, Salvação e Esperança</span>
-              <span className="text-sky-700 font-black font-brand">~140 min de áudio</span>
-            </div>
-          </div>
-
-          {/* Temporada 4 */}
-          <div className="bg-white border-2 border-indigo-200 rounded-[32px] overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 p-6 sm:p-7 flex flex-col justify-between space-y-4">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-black uppercase font-brand">
-                  Temporada 4 • 10 Episódios
-                </span>
-                <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
-                  <CheckCircle2 className="w-4 h-4" /> Disponível Imediatamente
-                </span>
-              </div>
-              <h3 className="text-2xl font-black text-slate-900 font-brand">
-                A Igreja Primitiva e os Apóstolos
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                O fogo de Pentecostes, a coragem de Pedro e Estêvão, a conversão de Paulo na estrada de Damasco e suas grandes viagens missionárias até Roma.
-              </p>
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {['Pentecostes', 'Pedro', 'Estêvão', 'Paulo', 'Paulo e Silas', 'Rumo a Roma', 'Tempestade', 'Naufrágio', 'Malta', 'Roma Imperial'].map((ep) => (
-                  <span key={ep} className="px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-bold">
-                    ⛵ {ep}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-500">
-              <span>Tema: Missão, Ousadia e Fé Inabalável</span>
-              <span className="text-indigo-700 font-black font-brand">~180 min de áudio</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. DESTAQUE ESPECIAL: TEMPORADA 5 EM PRODUÇÃO */}
-      <section className="relative rounded-[36px] overflow-hidden bg-gradient-to-r from-slate-950 via-amber-950 to-slate-950 border-4 border-amber-400 p-8 sm:p-12 shadow-2xl text-white">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[radial-gradient(circle,rgba(245,158,11,0.25)_0%,transparent_70%)] pointer-events-none" />
-
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-8 space-y-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 text-xs font-black uppercase tracking-wider font-brand">
-              <Sparkles className="w-4 h-4 text-amber-400" />
-              Superprodução em Andamento • Lançamento Exclusivo
-            </div>
-
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black font-brand tracking-tight text-amber-300">
-              Temporada 5 — Heróis da Fé
-            </h2>
-
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-              <em>"Pessoas comuns. Grandes desafios. Uma fé extraordinária."</em><br />
-              Estamos gravando a maior e mais emocionante superprodução da história da plataforma: as vidas de <strong>Enoque, Daniel na Cova dos Leões, Jacó, Josué, Elias e a Rainha Ester</strong> com orquestração ao vivo e elenco infantil completo!
-            </p>
-
-            <div className="p-4 rounded-2xl bg-amber-900/50 border border-amber-400/40 text-xs text-amber-100 font-bold space-y-1">
-              <p className="flex items-center gap-2 text-white font-black font-brand text-sm">
-                <Crown className="w-4 h-4 text-amber-400" /> BÔNUS EXCLUSIVO DO PLANO FUNDADOR PIONEIRO:
-              </p>
-              <p>
-                Quem garantir o <strong>Plano Família Fundador Pioneiro</strong> hoje terá acesso prioritário a todos os episódios da Temporada 5 assim que forem lançados, sem pagar um único centavo a mais!
-              </p>
-            </div>
-
-            <div className="pt-2">
-              <a
-                href="#planos"
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm font-brand uppercase tracking-wider shadow-lg shadow-orange-500/40 hover:scale-105 active:scale-95 transition-all"
-              >
-                <Crown className="w-4 h-4 fill-current" />
-                <span>Garantir Plano Fundador Pioneiro + Temporada 5</span>
-              </a>
-            </div>
-          </div>
-
-          <div className="lg:col-span-4 flex items-center justify-center">
-            <div className="w-64 sm:w-72 aspect-[3/4] rounded-3xl overflow-hidden border-4 border-amber-300 shadow-2xl bg-slate-900 relative">
-              <img
-                src="/characters/daniel.jpg"
-                alt="Heróis da Fé"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent flex flex-col justify-end p-5 text-center">
-                <span className="px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black uppercase font-brand mx-auto mb-1">
-                  Daniel na Cova dos Leões
-                </span>
-                <p className="font-brand font-black text-sm text-white">Temporada 5 Em Produção</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. SEÇÃO DE SUPER BÔNUS EXCLUSIVOS */}
-      <section className="bg-gradient-to-b from-amber-500/10 via-orange-500/5 to-amber-500/10 border-3 border-amber-300 rounded-[36px] p-8 sm:p-12 lg:p-14 space-y-8">
-        <div className="text-center space-y-2 max-w-3xl mx-auto">
-          <span className="px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-xs font-black uppercase tracking-wider font-brand shadow-sm">
-            🎁 Presentes Especiais de Lançamento (Valor: R$ 497,00 • Grátis Hoje)
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 font-brand">
-            Super Bônus Inclusos no Toon Tales Kids
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600">
-            Muito além do áudio: todo um ecossistema educativo para transformar a fé e o aprendizado das crianças.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* Bonus 1 */}
-          <div className="bg-white border-2 border-amber-200 rounded-3xl p-6 shadow-sm space-y-3 relative overflow-hidden flex flex-col justify-between">
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center font-brand font-black text-xl shadow-xs">
-                <Crown className="w-6 h-6 text-amber-500" />
-              </div>
-              <div className="space-y-1">
-                <span className="text-[10px] font-black uppercase text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">
-                  Bônus #1 • Valor R$ 197
-                </span>
-                <h3 className="text-lg font-black text-slate-900 font-brand">
-                  Temporada 5 — Heróis da Fé
-                </h3>
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Acesso prioritário no Plano Fundador Pioneiro a todos os episódios da nova temporada com Daniel, Enoque, Jacó, Josué, Elias e a Rainha Ester.
-              </p>
-            </div>
-            <div className="pt-3 border-t border-slate-100 text-[11px] font-bold text-emerald-600 flex items-center gap-1">
-              <CheckCircle2 className="w-4 h-4" /> 100% Grátis no Fundador Pioneiro
-            </div>
-          </div>
-
-          {/* Bonus 2 */}
-          <div className="bg-white border-2 border-sky-200 rounded-3xl p-6 shadow-sm space-y-3 relative overflow-hidden flex flex-col justify-between">
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center font-brand font-black text-xl shadow-xs">
-                <Globe className="w-6 h-6 text-sky-500" />
-              </div>
-              <div className="space-y-1">
-                <span className="text-[10px] font-black uppercase text-sky-700 bg-sky-100 px-2.5 py-0.5 rounded-full">
-                  Bônus #2 • Valor R$ 147
-                </span>
-                <h3 className="text-lg font-black text-slate-900 font-brand">
-                  Módulo Trilíngue Completo (PT • EN • ES)
-                </h3>
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Histórias em inglês infantil e espanhol para que seus filhos desenvolvam a fluência bilíngue ouvindo os valores da Palavra.
-              </p>
-            </div>
-            <div className="pt-3 border-t border-slate-100 text-[11px] font-bold text-emerald-600 flex items-center gap-1">
-              <CheckCircle2 className="w-4 h-4" /> 100% Grátis no Fundador Pioneiro
-            </div>
-          </div>
-
-          {/* Bonus 3: ESTÚDIO DE PINTURA 3D & CADERNO P&B (LIBERADO EM TODOS OS PLANOS) */}
-          <div className="bg-white border-2 border-emerald-200 rounded-3xl p-6 shadow-sm space-y-3 relative overflow-hidden flex flex-col justify-between">
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-brand font-black text-xl shadow-xs">
-                <Palette className="w-6 h-6 text-emerald-500" />
-              </div>
-              <div className="space-y-1">
-                <span className="text-[10px] font-black uppercase text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">
-                  Bônus #3 • Valor R$ 67 • Liberado em Todos os Planos
-                </span>
-                <h3 className="text-lg font-black text-slate-900 font-brand">
-                  Estúdio de Pintura 3D & Caderno P&B
-                </h3>
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                As crianças podem colorir online direto na tela do celular/tablet OU baixar o caderno em Preto e Branco (P&B) para imprimir e colorir em casa com lápis de cor!
-              </p>
-            </div>
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-              <span className="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
-                <CheckCircle2 className="w-4 h-4" /> Em Todos os Planos
-              </span>
-              <button
-                onClick={() => setIsColoringModalOpen(true)}
-                className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] font-black uppercase font-brand transition-colors"
-              >
-                Testar Agora
-              </button>
-            </div>
-          </div>
-
-          {/* Bonus 4 */}
-          <div className="bg-white border-2 border-purple-200 rounded-3xl p-6 shadow-sm space-y-3 relative overflow-hidden flex flex-col justify-between">
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center font-brand font-black text-xl shadow-xs">
-                <ShieldCheck className="w-6 h-6 text-purple-500" />
-              </div>
-              <div className="space-y-1">
-                <span className="text-[10px] font-black uppercase text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded-full">
-                  Bônus #4 • Valor R$ 47
-                </span>
-                <h3 className="text-lg font-black text-slate-900 font-brand">
-                  Painel dos Pais & Trava por PIN
-                </h3>
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Controle total de tempo de tela, relatórios de episódios mais ouvidos e princípios bíblicos memorizados pelos seus filhos.
-              </p>
-            </div>
-            <div className="pt-3 border-t border-slate-100 text-[11px] font-bold text-emerald-600 flex items-center gap-1">
-              <CheckCircle2 className="w-4 h-4" /> 100% Grátis em Todos os Planos
-            </div>
-          </div>
-
-          {/* Bonus 5 */}
-          <div className="bg-white border-2 border-rose-200 rounded-3xl p-6 shadow-sm space-y-3 relative overflow-hidden flex flex-col justify-between lg:col-span-2">
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center font-brand font-black text-xl shadow-xs">
-                <Trophy className="w-6 h-6 text-rose-500" />
-              </div>
-              <div className="space-y-1">
-                <span className="text-[10px] font-black uppercase text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-full">
-                  Bônus #5 • Valor R$ 39
-                </span>
-                <h3 className="text-lg font-black text-slate-900 font-brand">
-                  Certificados de Honra & Conquistas Bíblicas
-                </h3>
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Sistema de gamificação com quizzes no final de cada história e certificados digitais personalizáveis com o nome do seu filho ao completar cada temporada!
-              </p>
-            </div>
-            <div className="pt-3 border-t border-slate-100 text-[11px] font-bold text-emerald-600 flex items-center gap-1">
-              <CheckCircle2 className="w-4 h-4" /> 100% Grátis no Fundador Pioneiro
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 8. 3D CHARACTERS GALLERY (EXPANDIDA COM ARTES OFICIAIS) */}
-      <section id="personagens" className="space-y-8 scroll-mt-20">
-        <div className="text-center space-y-2 max-w-2xl mx-auto">
-          <span className="px-3.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black uppercase tracking-wider font-brand">
-            Universo 3D Cinematográfico
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 font-brand">
-            Conheça os Heróis que seu Filho vai Amar
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-500">
-            Personagens históricos da Bíblia recriados em 3D cinematográfico com vozes expressivas e ensinamentos reais.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-          {[
-            {
-              name: 'Davi',
-              role: 'O Pastorzinho Corajoso',
-              desc: 'Ensina sobre coragem, confiança em Deus e louvor de coração.',
-              img: '/characters/david.jpg',
-              verse: 'O Senhor é meu pastor. (Salmos 23:1)',
-              tag: 'Temporada 2 • Ep. 5',
-            },
-            {
-              name: 'Jesus',
-              role: 'O Mestre da Vida e do Amor',
-              desc: 'Ensina sobre compaixão, milagres, salvação e o Reino dos Céus.',
-              img: '/characters/jesus.jpg',
-              verse: 'Deixai vir a mim as crianças. (Marcos 10:14)',
-              tag: 'Temporada 3 • 9 Episódios',
-            },
-            {
-              name: 'Moisés',
-              role: 'O Grande Libertador',
-              desc: 'Ensina sobre obediência, perseverança e os Mandamentos de Deus.',
-              img: '/characters/moses.jpg',
-              verse: 'O Senhor pelejará por vós. (Êxodo 14:14)',
-              tag: 'Temporada 2 • Ep. 2 e 3',
-            },
-            {
-              name: 'Josué',
-              role: 'O Guerreiro de Jericó',
-              desc: 'Ensina sobre bravura, liderança fiel e o poder do louvor.',
-              img: '/characters/joshua.jpg',
-              verse: 'Sê forte e corajoso! (Josué 1:9)',
-              tag: 'Temporada 2 • Ep. 4',
-            },
-            {
-              name: 'Daniel',
-              role: 'O Jovem Fiel na Cova dos Leões',
-              desc: 'Ensina sobre oração diária, integridade e fidelidade a Deus.',
-              img: '/characters/daniel.jpg',
-              verse: 'O meu Deus enviou o Seu anjo. (Daniel 6:22)',
-              tag: 'Temporada 5 • Ep. 3',
-            },
-            {
-              name: 'Abraão',
-              role: 'O Pai da Fé',
-              desc: 'Ensina sobre confiar nas promessas divinas mesmo sem ver o caminho.',
-              img: '/characters/abraham.jpg',
-              verse: 'Olha para os céus e conta as estrelas. (Gênesis 15:5)',
-              tag: 'Temporada 1 • Ep. 5',
-            },
-            {
-              name: 'Noé',
-              role: 'O Homem da Grande Arca',
-              desc: 'Ensina sobre fidelidade, paciência e a aliança do arco-íris.',
-              img: '/characters/noah.jpg',
-              verse: 'Noé andava com Deus. (Gênesis 6:9)',
-              tag: 'Temporada 1 • Ep. 3',
-            },
-            {
-              name: 'Paulo',
-              role: 'O Apóstolo Missionário',
-              desc: 'Ensina sobre transformação de vida, ousadia no evangelho e perseverança.',
-              img: '/characters/paul.jpg',
-              verse: 'Tudo posso naquele que me fortalece. (Fp 4:13)',
-              tag: 'Temporada 4 • 10 Episódios',
-            },
-          ].map((char) => (
-            <div
-              key={char.name}
-              className="bg-white border-2 border-orange-200 hover:border-amber-400 rounded-[28px] overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group"
-            >
-              <div className="relative aspect-[3/4] overflow-hidden bg-slate-950">
-                <img
-                  src={char.img}
-                  alt={char.name}
-                  className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                  key={slide.id}
+                  type="button"
+                  onClick={() => setHeroIdx(idx)}
+                  aria-label={`Destaque ${idx + 1}: ${slide.subtitle}`}
+                  className={`h-1 rounded-full transition-all cursor-pointer ${
+                    idx === heroIdx ? 'w-7 bg-coral' : 'w-3.5 bg-white/30 hover:bg-white/60'
+                  }`}
                 />
-                <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur-md text-amber-300 text-[10px] font-black font-brand">
-                  {char.tag}
-                </div>
-              </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
 
-              <div className="p-4 space-y-2 flex-1 flex flex-col justify-between">
-                <div>
-                  <h3 className="text-lg font-black text-slate-900 font-brand">{char.name}</h3>
-                  <p className="text-xs font-bold text-orange-600 leading-snug">{char.role}</p>
-                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">{char.desc}</p>
-                </div>
-                <p className="text-[11px] text-slate-400 italic pt-2 border-t border-slate-100">
-                  {char.verse}
+      {/* 2. NÚMEROS REAIS DA PLATAFORMA */}
+      <section className="relative z-20 -mt-10 px-4 sm:px-8 lg:px-14">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 bg-surface/95 backdrop-blur-md rounded-[var(--radius-card)] p-5 sm:p-6 ring-1 ring-white/[0.08] shadow-[0_16px_40px_rgba(0,0,0,0.6)]">
+          <div>
+            <p className="text-2xl sm:text-3xl font-black text-white font-brand">
+              {BIBLE_SEASONS.length} Temporadas
+            </p>
+            <p className="text-xs text-muted mt-0.5">Do Gênesis aos Heróis da Fé</p>
+          </div>
+          <div>
+            <p className="text-2xl sm:text-3xl font-black text-amber font-brand">
+              {ALL_EPISODES.length} Episódios
+            </p>
+            <p className="text-xs text-muted mt-0.5">Áudio cinematográfico e vídeo HD</p>
+          </div>
+          <div>
+            <p className="text-2xl sm:text-3xl font-black text-coral font-brand">
+              PT · EN · ES
+            </p>
+            <p className="text-xs text-muted mt-0.5">Narração e livros em 3 idiomas</p>
+          </div>
+          <div>
+            <p className="text-2xl sm:text-3xl font-black text-white font-brand">
+              {CHARACTERS_DATA.length} Personagens
+            </p>
+            <p className="text-xs text-muted mt-0.5">+ 30 aulas do canal LabKids</p>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. PRÉVIA INTERATIVA DO QUE EXISTE DENTRO DA PLATAFORMA */}
+      <section id="catalogo" className="pt-16 pb-10 space-y-12 scroll-mt-20">
+        {/* Amostra real de áudio trilíngue */}
+        <div className="px-4 sm:px-8 lg:px-14">
+          <div className="bg-surface rounded-[var(--radius-card)] ring-1 ring-white/[0.08] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-5 flex items-center gap-4">
+              <div className="w-24 h-28 sm:w-28 sm:h-36 rounded-[var(--radius-card)] overflow-hidden bg-ink shrink-0 ring-1 ring-white/10">
+                <ToonTalesArtwork
+                  type="episode"
+                  name={sampleEpisode.characterId || sampleEpisode.cardImageTheme}
+                  theme={sampleEpisode.cardImageTheme}
+                  alt={`Capa de ${sampleEpisode.title}`}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="space-y-1.5 min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-amber">
+                  Prévia real da plataforma
+                </p>
+                <h2 className="text-xl sm:text-2xl font-black text-white font-brand leading-tight">
+                  Ouça um trecho nos 3 idiomas
+                </h2>
+                <p className="text-xs text-muted line-clamp-2">
+                  {sampleEpisode.title} ({sampleEpisode.biblicalRef}) — alterne o episódio e o idioma para testar a narração real.
                 </p>
               </div>
             </div>
-          ))}
-        </div>
-      </section>
 
-      {/* 9. PAIN VS SOLUTION SECTION */}
-      <section id="beneficios" className="bg-white border-2 border-orange-200 rounded-[36px] p-8 sm:p-12 lg:p-16 shadow-sm space-y-8 scroll-mt-20">
-        <div className="text-center space-y-3 max-w-3xl mx-auto">
-          <span className="px-3.5 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-black uppercase tracking-wider font-brand">
-            O Grande Dilema dos Pais
-          </span>
-          <h2 className="text-2xl sm:text-4xl font-black text-slate-900 font-brand tracking-tight">
-            Você sabe o que seu filho consome nas telas hoje?
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Desenhos barulhentos, vazios de valores e algoritmos agressivos feitos para prender a atenção sem ensinar nada. Chegou a hora de transformar a rotina digital da sua família.
-          </p>
-        </div>
+            <div className="lg:col-span-7 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {SAMPLE_EPISODE_IDS.map((id) => {
+                    const ep = getEpisodeById(id);
+                    if (!ep) return null;
+                    const active = sampleEpId === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => setSampleEpId(id)}
+                        className={`px-3 py-1.5 rounded-[var(--radius-card)] text-xs font-bold transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-white text-[#09090D]'
+                            : 'bg-raised text-white/75 hover:text-white'
+                        }`}
+                      >
+                        {ep.title}
+                      </button>
+                    );
+                  })}
+                </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="p-6 sm:p-8 rounded-3xl bg-rose-50 border-2 border-rose-200 space-y-4">
-            <h3 className="text-lg font-black text-rose-900 font-brand flex items-center gap-2">
-              <span className="w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center text-xs">✕</span>
-              O que a internet oferece hoje:
-            </h3>
-            <ul className="space-y-3 text-xs sm:text-sm text-slate-700 font-medium">
-              <li className="flex items-start gap-2">
-                <span className="text-rose-500 font-bold">•</span>
-                Conteúdos hiperestimulantes que causam agitação e atrapalham o sono da noite.
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-rose-500 font-bold">•</span>
-                Propagandas invasivas de jogos e compras acidentais por crianças.
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-rose-500 font-bold">•</span>
-                Falta de princípios bíblicos, honra aos pais e respeito ao próximo.
-              </li>
-            </ul>
-          </div>
-
-          <div className="p-6 sm:p-8 rounded-3xl bg-emerald-50 border-2 border-emerald-300 space-y-4">
-            <h3 className="text-lg font-black text-emerald-900 font-brand flex items-center gap-2">
-              <span className="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs">✓</span>
-              Com o Toon Tales Kids você tem:
-            </h3>
-            <ul className="space-y-3 text-xs sm:text-sm text-slate-700 font-medium">
-              <li className="flex items-start gap-2">
-                <span className="text-emerald-600 font-bold">•</span>
-                Histórias bíblicas com profundas lições de fé, coragem e perdão.
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-emerald-600 font-bold">•</span>
-                Modo Hora de Dormir com som orquestral relaxante e desligamento automático.
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-emerald-600 font-bold">•</span>
-                Ambiente 100% blindado com controle parental protegido por PIN.
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------- */}
-      {/* 10.1 VITRINE 2: ?? CANAL LAB KIDS (O LABORAT�RIO DE CI�NCIAS) */}
-      {/* ------------------------------------------------------------- */}
-      <section id="labkids" className="bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white rounded-[36px] p-8 sm:p-12 lg:p-14 border-4 border-purple-400/50 shadow-2xl space-y-8 relative overflow-hidden scroll-mt-20">
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-500/30 text-purple-300 border border-purple-400/40 text-xs font-black uppercase tracking-wider font-brand">
-              <Sparkles className="w-4 h-4 text-purple-300 animate-spin" />
-              Universo 2 • Canal de Ciência & Descobertas
-            </div>
-
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black font-brand tracking-tight text-white leading-tight">
-              🔬 Lab Kids: Aprender Ciência Nunca Foi Tão Divertido!
-            </h2>
-
-            <p className="text-sm sm:text-base text-purple-100 leading-relaxed">
-              <strong>30 Episódios Animados em Full HD</strong> com dublagem profissional que ensinam os segredos da natureza, o corpo humano, vulcões, espaço sideral, tecnologia e o universo de forma segura e fascinante para as crianças.
-            </p>
-
-            {/* 4 Feature Tags */}
-            <div className="grid grid-cols-2 gap-3 text-xs font-bold text-slate-200">
-              <div className="p-3 rounded-2xl bg-white/10 border border-white/15 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>30 Vídeos em Full HD</span>
+                <div className="flex items-center gap-1 bg-ink p-1 rounded-[var(--radius-card)] ring-1 ring-white/[0.08]">
+                  {(['pt', 'en', 'es'] as LangType[]).map((code) => (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => setSampleLang(code)}
+                      className={`px-2.5 py-1 rounded-[6px] text-xs font-bold uppercase cursor-pointer transition-colors ${
+                        sampleLang === code
+                          ? 'bg-coral text-white'
+                          : 'text-muted hover:text-white'
+                      }`}
+                    >
+                      {code}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="p-3 rounded-2xl bg-white/10 border border-white/15 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>5 Trilhas Científicas</span>
-              </div>
-              <div className="p-3 rounded-2xl bg-white/10 border border-white/15 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>90 Quizzes do Cientista</span>
-              </div>
-              <div className="p-3 rounded-2xl bg-white/10 border border-white/15 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Zero Anúncios e Distrações</span>
-              </div>
-            </div>
 
-            <div className="pt-2 flex flex-wrap items-center gap-3">
-              <a
-                href="#planos"
-                className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-400 hover:to-indigo-400 text-white font-black text-xs sm:text-sm font-brand uppercase tracking-wider shadow-lg shadow-purple-500/40 hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
-              >
-                <Sparkles className="w-4 h-4" />
-                <span>Garantir o Lab Kids no Combo VIP</span>
-              </a>
-            </div>
-          </div>
-
-          <div className="lg:col-span-5 flex items-center justify-center">
-            <div className="w-full max-w-sm rounded-3xl overflow-hidden border-4 border-purple-400 shadow-2xl bg-slate-900 group">
-              <img
-                src="/labkids/branding/Labkids mockup portugues.webp"
-                alt="Lab Kids Mockup"
-                className="w-full h-auto object-contain group-hover:scale-105 transition-transform duration-500"
-              />
+              {sampleAudioUrl ? (
+                <audio
+                  key={`${sampleEpisode.id}-${sampleLang}`}
+                  controls
+                  preload="none"
+                  src={sampleAudioUrl}
+                  className="w-full h-11 rounded-[var(--radius-card)]"
+                />
+              ) : (
+                <p className="text-xs text-muted">
+                  Faixa de áudio disponível na área de membros.
+                </p>
+              )}
             </div>
           </div>
         </div>
-      </section>
 
-      {/* ------------------------------------------------------------- */}
-      {/* 10.2 VITRINE 3: 🎨 KIT 100 ATIVIDADES & ESTÚDIO DE PINTURA   */}
-      {/* ------------------------------------------------------------- */}
-      <section id="atividades" className="bg-gradient-to-br from-emerald-950 via-teal-950 to-slate-950 text-white rounded-[36px] p-8 sm:p-12 lg:p-14 border-4 border-emerald-400/50 shadow-2xl space-y-8 relative overflow-hidden scroll-mt-20">
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-5 flex items-center justify-center order-2 lg:order-1">
-            <div className="w-full max-w-sm rounded-3xl overflow-hidden border-4 border-emerald-400 shadow-2xl bg-slate-900 group">
-              <img
-                src="/activities-kit-mockup.jpg"
-                alt="Kit 100 Atividades Mockup"
-                className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-            </div>
-          </div>
-
-          <div className="lg:col-span-7 space-y-5 order-1 lg:order-2">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 text-xs font-black uppercase tracking-wider font-brand">
-              <Sparkles className="w-4 h-4 text-emerald-300 animate-spin" />
-              Universo 3 • Criatividade Fora da Tela
-            </div>
-
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black font-brand tracking-tight text-white leading-tight">
-              🎨 Kit 100 Atividades & Estúdio de Pintura 3D
-            </h2>
-
-            <p className="text-sm sm:text-base text-emerald-100 leading-relaxed">
-              Tire seu filho do excesso de telas com <strong>cadernos pedagógicos completos prontos para imprimir em folha A4</strong> com caça-palavras, labirintos, desenhos dos heróis da fé, animais da arca e experimentos científicos para colorir com lápis de cor!
-            </p>
-
-            {/* 4 Feature Tags */}
-            <div className="grid grid-cols-2 gap-3 text-xs font-bold text-slate-200">
-              <div className="p-3 rounded-2xl bg-white/10 border border-white/15 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>100 Folhas em PDF A4 Prontas</span>
-              </div>
-              <div className="p-3 rounded-2xl bg-white/10 border border-white/15 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Estúdio de Pintura Online no App</span>
-              </div>
-              <div className="p-3 rounded-2xl bg-white/10 border border-white/15 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Labirintos e Caça-Palavras</span>
-              </div>
-              <div className="p-3 rounded-2xl bg-white/10 border border-white/15 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Desenvolvimento Motor e Lógico</span>
-              </div>
-            </div>
-
-            <div className="pt-2 flex flex-wrap items-center gap-3">
+        {/* Trilho real das 5 Temporadas */}
+        <Rail
+          title="As 5 Temporadas do Catálogo"
+          subtitle="As mesmas sagas bíblicas que ficam liberadas na plataforma"
+          action={
+            onEnterPlatform && (
               <button
-                onClick={() => setIsColoringModalOpen(true)}
-                className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-black text-xs sm:text-sm font-brand uppercase tracking-wider shadow-lg shadow-emerald-500/40 hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
+                type="button"
+                onClick={onEnterPlatform}
+                className="text-xs font-bold text-amber hover:text-white transition-colors cursor-pointer inline-flex items-center gap-1"
               >
-                <Palette className="w-4 h-4" />
-                <span>Experimentar Estúdio de Pintura</span>
+                <span>Abrir catálogo</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
+            )
+          }
+        >
+          {BIBLE_SEASONS.map((season) => (
+            <div key={season.id} className="w-[260px] sm:w-[290px]">
+              <SeasonCard
+                season={season}
+                onSelectSeason={() => (onEnterPlatform ? onEnterPlatform() : scrollToPlans())}
+              />
             </div>
+          ))}
+        </Rail>
+
+        {/* Trilho real de Episódios */}
+        <Rail
+          title="Episódios em Áudio e Vídeo HD"
+          subtitle="Clique em qualquer história para conhecer dentro do streaming"
+        >
+          {featuredEpisodes.map((ep) => (
+            <PosterCard
+              key={ep.id}
+              episode={ep}
+              aspect="16:9"
+              isFavorite={false}
+              onOpen={() => (onEnterPlatform ? onEnterPlatform() : scrollToPlans())}
+              onPlay={() => (onEnterPlatform ? onEnterPlatform() : scrollToPlans())}
+              onToggleFavorite={() => scrollToPlans()}
+            />
+          ))}
+        </Rail>
+      </section>
+
+      {/* 4. TUDO QUE EXISTE DENTRO DA PLATAFORMA */}
+      <section id="incluso" className="py-16 px-4 sm:px-8 lg:px-14 scroll-mt-20 border-t border-white/[0.06]">
+        <div className="max-w-[1280px] mx-auto space-y-10">
+          <div className="space-y-2 max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber">
+              Dentro da plataforma
+            </p>
+            <h2 className="text-2xl sm:text-4xl font-black text-white font-brand tracking-tight">
+              Tudo o que sua família acessa ao entrar
+            </h2>
+            <p className="text-sm text-muted">
+              Mesmos recursos reais disponíveis no painel de membros do Toon Tales Kids.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {[
+              {
+                icon: Headphones,
+                title: 'Audiolivros Cinematográficos',
+                desc: '31 episódios narrados com vozes dedicadas, trilha orquestral e efeitos sonoros equilibrados para crianças de 6 a 12 anos.',
+              },
+              {
+                icon: Film,
+                title: 'Filmes em Vídeo HD',
+                desc: 'Episódios animados completos em tela cheia para assistir na TV, tablet ou celular junto com o modo audiolivro.',
+              },
+              {
+                icon: Languages,
+                title: 'Módulo Trilíngue (PT · EN · ES)',
+                desc: 'Alterne o idioma da dublagem e dos livros digitais entre Português, Inglês e Espanhol diretamente no player.',
+              },
+              {
+                icon: BookOpen,
+                title: 'Livros Ilustrados & Roteiros',
+                desc: 'Livros em PDF para leitura em família, teleprompter com o roteiro teatral de cada cena e quiz interativo.',
+              },
+              {
+                icon: Palette,
+                title: 'Para Colorir & Estúdio de Pintura',
+                desc: 'Cadernos P&B prontos para imprimir em A4 e estúdio de pintura digital integrado na plataforma.',
+              },
+              {
+                icon: Moon,
+                title: 'Modo Dormir & Área dos Pais',
+                desc: 'Timer automático para a hora de dormir, perfis individuais e painel parental protegido por PIN.',
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <article
+                  key={item.title}
+                  className="bg-surface rounded-[var(--radius-card)] p-6 ring-1 ring-white/[0.07] space-y-3"
+                >
+                  <div className="w-10 h-10 rounded-[var(--radius-card)] bg-raised text-coral flex items-center justify-center ring-1 ring-white/10">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <h3 className="text-base font-extrabold text-white font-brand">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-muted leading-relaxed">
+                    {item.desc}
+                  </p>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* 11. PRICING & PLANS TABLE (HUB 3 EM 1) */}
-      <FoundersPlan onCheckout={(plan) => handleCheckout(plan)} />
-
-      {/* 12. TABELA COMPARATIVA LADO A LADO DE RECURSOS */}
-      <section className="bg-white border-2 border-slate-200 rounded-[36px] p-6 sm:p-10 shadow-md space-y-6 max-w-5xl mx-auto overflow-hidden">
-        <div className="text-center space-y-2">
-          <span className="px-3.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-black uppercase font-brand">
-            Comparativo Detalhado
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 font-brand">
-            Compare Todos os Recursos dos Planos
-          </h2>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs sm:text-sm">
-            <thead>
-              <tr className="border-b-2 border-slate-200 text-slate-900 font-brand">
-                <th className="py-3 px-3 sm:px-4 font-black">Recursos & Benefícios</th>
-                <th className="py-3 px-3 sm:px-4 text-center font-bold text-slate-600">Pessoal (R$ 39,90)</th>
-                <th className="py-3 px-3 sm:px-4 text-center font-bold text-amber-700">Familiar (R$ 79,00)</th>
-                <th className="py-3 px-3 sm:px-4 text-center font-black bg-amber-50 text-amber-900 rounded-t-2xl">👑 Fundador Pioneiro</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
-              <tr>
-                <td className="py-3.5 px-3 sm:px-4 font-bold text-slate-900">Perfis de Filhos Simultâneos</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center">1 Filho</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center font-bold text-amber-700">Até 3 Filhos</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center font-black bg-amber-50/70 text-amber-900">Até 3 Filhos</td>
-              </tr>
-              <tr>
-                <td className="py-3.5 px-3 sm:px-4 font-bold text-slate-900">4 Temporadas Iniciais (34 Episódios)</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center text-emerald-600 font-bold">✔ Inclusas (Português)</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center text-emerald-600 font-bold">✔ Inclusas (Português)</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center text-emerald-600 font-black bg-amber-50/70">✔ Inclusas</td>
-              </tr>
-              <tr>
-                <td className="py-3.5 px-3 sm:px-4 font-bold text-slate-900">Temporada 5 (Heróis da Fé: Daniel, Ester...)</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center text-slate-400">✕ Não</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center text-slate-400">✕ Não</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center font-black text-amber-600 bg-amber-50/70">⭐ Inclusa (Bônus)</td>
-              </tr>
-              <tr>
-                <td className="py-3.5 px-3 sm:px-4 font-bold text-slate-900">Módulo Trilíngue (Inglês & Espanhol Kids)</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center text-slate-400">✕ Não (Somente Português)</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center text-slate-400">✕ Não (Somente Português)</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center font-black text-sky-600 bg-amber-50/70">🌎 Completo (PT • EN • ES)</td>
-              </tr>
-              <tr>
-                <td className="py-3.5 px-3 sm:px-4 font-bold text-slate-900">Estúdio de Pintura 3D & Caderno P&B para Imprimir</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center text-emerald-600 font-bold">✔ Incluso (Online + P&B)</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center text-emerald-600 font-bold">✔ Incluso (Online + P&B)</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center font-black text-emerald-600 bg-amber-50/70">🎨 Incluso (Online + P&B)</td>
-              </tr>
-              <tr>
-                <td className="py-3.5 px-3 sm:px-4 font-bold text-slate-900">Quizzes Bíblicos & Coroas de Conquista</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center text-emerald-600">✔ Sim</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center text-emerald-600">✔ Sim</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center font-black text-emerald-600 bg-amber-50/70">✔ Sim + Certificados</td>
-              </tr>
-              <tr>
-                <td className="py-3.5 px-3 sm:px-4 font-bold text-slate-900">Modo Hora de Dormir com Timer</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center text-emerald-600">✔ Sim</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center text-emerald-600">✔ Sim</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center font-black text-emerald-600 bg-amber-50/70">✔ Sim</td>
-              </tr>
-              <tr>
-                <td className="py-3.5 px-3 sm:px-4 font-bold text-slate-900">Mensalidades Futuras</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center text-slate-600">R$ 39,90 / mês</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center text-slate-600">R$ 79,00 / mês</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center font-black text-emerald-700 bg-amber-50/70">🎉 SEM MENSALIDADE (3 Anos Inclusos)</td>
-              </tr>
-              <tr>
-                <td className="py-3.5 px-3 sm:px-4 font-bold text-slate-900">Garantia Incondicional de Devolução</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center text-emerald-600">7 Dias</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center text-emerald-600">7 Dias</td>
-                <td className="py-3.5 px-3 sm:px-4 text-center font-black text-emerald-600 bg-amber-50/70 rounded-b-2xl">7 Dias (100% Seguro)</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
+      {/* 5. PERSONAGENS DA PLATAFORMA */}
+      <section id="personagens" className="py-12 scroll-mt-20">
+        <Rail
+          title="Personagens Bíblicos Ilustrados"
+          subtitle="Perfis com biografia infantil, versículo-chave e episódios ligados a cada personagem"
+        >
+          {CHARACTERS_DATA.slice(0, 12).map((character) => (
+            <div key={character.id} className="w-[152px] sm:w-[172px]">
+              <CharacterCard
+                character={character}
+                onOpenCharacter={() => (onEnterPlatform ? onEnterPlatform() : scrollToPlans())}
+              />
+            </div>
+          ))}
+        </Rail>
       </section>
 
-      {/* 13. 7-DAY GUARANTEE BANNER */}
-      <section className="bg-white border-4 border-amber-300 rounded-[36px] p-8 sm:p-12 shadow-lg flex flex-col md:flex-row items-center gap-8 max-w-4xl mx-auto">
-        <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-tr from-amber-400 to-yellow-500 text-slate-950 flex flex-col items-center justify-center font-black font-brand shrink-0 shadow-xl border-4 border-white ring-4 ring-amber-200">
-          <span className="text-2xl sm:text-3xl leading-none">7</span>
-          <span className="text-[10px] uppercase tracking-wider">DIAS</span>
-          <span className="text-[8px] uppercase">Garantia</span>
-        </div>
+      {/* 6. BÔNUS LABKIDS & KIT 100 ATIVIDADES */}
+      <section id="atividades" className="py-14 px-4 sm:px-8 lg:px-14 scroll-mt-20">
+        <div className="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <article className="bg-surface rounded-[var(--radius-card)] p-6 sm:p-8 ring-1 ring-white/[0.08] flex flex-col justify-between gap-6">
+            <div className="space-y-3">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber">
+                <FlaskConical className="w-4 h-4" />
+                <span>Bônus Canal LabKids</span>
+              </span>
+              <h3 className="text-2xl font-black text-white font-brand">
+                30 Aulas de Ciências em Português e Inglês
+              </h3>
+              <p className="text-sm text-muted leading-relaxed">
+                Universo, corpo humano e natureza explicados com linguagem clara e quizzes educativos, já integrado no menu principal da plataforma.
+              </p>
+            </div>
+            <img
+              src="/labkids/branding/Labkids mockup portugues.webp"
+              alt="Prévia do canal LabKids Ciências em múltiplos dispositivos"
+              loading="lazy"
+              className="w-full h-56 object-contain rounded-[var(--radius-card)] bg-ink/60 p-3"
+            />
+          </article>
 
-        <div className="space-y-2 text-center md:text-left">
-          <h3 className="text-xl sm:text-2xl font-black text-slate-900 font-brand">
-            Garantia Incondicional de 100% de Satisfação
-          </h3>
-          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Experimente o Toon Tales Kids por 7 dias. Se os seus filhos não ficarem encantados com as histórias e você não notar uma transformação na paz da sua casa, basta solicitar o reembolso que devolveremos cada centavo sem perguntas.
-          </p>
+          <article className="bg-surface rounded-[var(--radius-card)] p-6 sm:p-8 ring-1 ring-white/[0.08] flex flex-col justify-between gap-6">
+            <div className="space-y-3">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-coral">
+                <Sparkles className="w-4 h-4" />
+                <span>Material para Imprimir</span>
+              </span>
+              <h3 className="text-2xl font-black text-white font-brand">
+                Kit 100 Atividades + Livros em PDF
+              </h3>
+              <p className="text-sm text-muted leading-relaxed">
+                Desenhos para colorir, livros ilustrados coloridos e atividades bíblicas em formato A4 para acompanhar as histórias fora das telas.
+              </p>
+            </div>
+            <img
+              src="/activities-kit-mockup.jpg"
+              alt="Mockup do Kit 100 Atividades Bíblicas para imprimir"
+              loading="lazy"
+              className="w-full h-56 object-cover rounded-[var(--radius-card)]"
+            />
+          </article>
         </div>
       </section>
 
-      {/* 14. DEPOIMENTOS E FAQ (SOCIAL PROOF) */}
+      {/* 7. PLANOS & PREÇOS REAIS */}
+      <FoundersPlan onCheckout={handleCheckout} />
+
+      {/* 8. DEPOIMENTOS & GARANTIA */}
       <SocialProofSection />
 
-      {/* 15. FINAL CLOSING CTA */}
-      <section className="rounded-[36px] bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 p-8 sm:p-12 text-center text-white space-y-6 shadow-2xl border-4 border-amber-300">
-        <div className="space-y-2 max-w-xl mx-auto">
-          <h2 className="text-3xl sm:text-4xl font-black font-brand">
-            Dê aos Seus Filhos Histórias que Edificam!
-          </h2>
-          <p className="text-xs sm:text-sm text-amber-100 leading-relaxed">
-            Plante princípios bíblicos no coração dos seus filhos hoje mesmo com o melhor audiolivro 3D cristão e trilíngue do Brasil.
-          </p>
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-          <a
-            href="#planos"
-            className="w-full sm:w-auto px-10 py-4 rounded-2xl bg-white text-orange-600 hover:bg-amber-50 font-black text-sm sm:text-base font-brand uppercase tracking-wider shadow-xl hover:scale-105 active:scale-95 transition-all text-center"
-          >
-            Quero Assinar Agora
-          </a>
-        </div>
-      </section>
-
-      {/* 16. AMBASSADOR / AFILIADOS RECRUITMENT BANNER */}
-      <section className="rounded-[36px] bg-slate-900 border-4 border-amber-400 p-6 sm:p-10 shadow-2xl text-white flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="space-y-2 text-center md:text-left max-w-xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 text-xs font-black uppercase font-brand">
-            <Crown className="w-3.5 h-3.5 text-amber-400" />
-            <span>Programa Oficial de Embaixadores</span>
+      <section className="px-4 sm:px-8 lg:px-14 pb-16">
+        <div className="max-w-[1000px] mx-auto bg-surface rounded-[var(--radius-card)] p-6 sm:p-10 ring-1 ring-white/[0.08] flex flex-col md:flex-row items-center gap-6">
+          <div className="w-16 h-16 rounded-full bg-raised ring-1 ring-amber/40 flex items-center justify-center text-amber shrink-0">
+            <ShieldCheck className="w-8 h-8" />
           </div>
-          <h3 className="text-2xl sm:text-3xl font-black font-brand text-slate-100">
-            Ganhe de <span className="text-amber-400">40% a 50% de Comissão</span> por Indicação!
-          </h3>
-          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Seja um parceiro oficial do Toon Tales Kids! Receba comissões automáticas diretamente na sua conta da Hotmart indicando o melhor áudio bíblico 3D para famílias, igrejas e escolas.
-          </p>
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 w-full md:w-auto">
-          <button
-            onClick={() => setIsAmbassadorModalOpen(true)}
-            className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm font-brand uppercase tracking-wider shadow-xl shadow-orange-500/40 hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2"
-          >
-            <Crown className="w-4 h-4" />
-            <span>Conhecer o Programa & Ganhos</span>
-          </button>
+          <div className="space-y-1.5 text-center md:text-left">
+            <h3 className="text-xl sm:text-2xl font-extrabold text-white font-brand">
+              Garantia Incondicional e Ambiente Seguro
+            </h3>
+            <p className="text-sm text-muted leading-relaxed">
+              Experimente a plataforma com sua família. Se não atender às expectativas dentro do prazo de garantia, você solicita reembolso direto pela Hotmart sem burocracia.
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* 17. FLOATING STICKY CTA BOTTOM BAR (COM BOTÃO WHATSAPP INTEGRADO EXATAMENTE NO MEIO) */}
-      <AnimatePresence>
-        {showStickyCta && (
-          <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 50 }}
-            className="fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t-2 border-amber-400 py-3 px-4 sm:px-6 shadow-2xl"
-          >
-            <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-              
-              {/* Esquerda: Detalhes da Oferta Vitalício */}
-              <div className="flex items-center gap-3 text-white text-center md:text-left">
-                <span className="hidden sm:flex w-10 h-10 rounded-xl bg-amber-500 text-slate-950 items-center justify-center font-black shrink-0">
-                  👑
-                </span>
-                <div>
-                  <div className="flex items-center gap-2 justify-center md:justify-start">
-                    <span className="font-brand font-black text-xs sm:text-sm text-amber-400">
-                      Plano Fundadores Pioneiros
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-black uppercase">
-                      Exclusivo
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-300">
-                    Acesso completo a todas as novidades por 3 anos
-                  </p>
-                </div>
-              </div>
+      {/* 9. EMBAIXADORES + FAQ */}
+      <section className="px-4 sm:px-8 lg:px-14 pb-14">
+        <div className="max-w-[1000px] mx-auto bg-raised rounded-[var(--radius-card)] p-6 sm:p-8 ring-1 ring-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-1.5 max-w-xl">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber">
+              <Crown className="w-4 h-4" />
+              <span>Programa de Embaixadores</span>
+            </span>
+            <h3 className="text-xl sm:text-2xl font-extrabold text-white font-brand">
+              Indique o Toon Tales Kids e ganhe comissão na Hotmart
+            </h3>
+            <p className="text-xs sm:text-sm text-muted">
+              Parceiros oficiais recebem de 40% a 50% por indicação para famílias, igrejas e escolas.
+            </p>
+          </div>
+          <Button variant="secondary" size="md" onClick={() => setIsAmbassadorOpen(true)} className="shrink-0">
+            <Crown className="w-4 h-4 text-amber" />
+            <span>Conhecer programa</span>
+          </Button>
+        </div>
+      </section>
 
-              {/* Meio: Botão do WhatsApp (Exatamente onde apontou a seta do mouse) */}
-              <div className="flex items-center justify-center">
-                <a
-                  href="https://wa.me/5516997327255?text=Ol%C3%A1!%20Gostaria%20de%20tirar%20d%C3%BAvidas%20sobre%20o%20Toon%20Tales%20Kids!"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs font-brand uppercase tracking-wider shadow-lg flex items-center gap-2 hover:scale-105 active:scale-95 transition-all border-2 border-white ring-2 ring-emerald-500/30 shrink-0"
-                  title="Fale com nosso suporte no WhatsApp (16) 99732-7255"
+      <section id="faq" className="py-12 px-4 sm:px-8 lg:px-14 scroll-mt-20 border-t border-white/[0.06]">
+        <div className="max-w-3xl mx-auto space-y-8">
+          <div className="text-center space-y-2">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber">
+              Perguntas Frequentes
+            </p>
+            <h2 className="text-2xl sm:text-4xl font-black text-white font-brand tracking-tight">
+              Dúvidas antes de assinar
+            </h2>
+          </div>
+
+          <div className="space-y-3">
+            {LANDING_FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div
+                  key={item.q}
+                  className="bg-surface rounded-[var(--radius-card)] ring-1 ring-white/[0.08] overflow-hidden"
                 >
-                  <MessageCircle className="w-4 h-4 fill-current animate-bounce" />
-                  <span>Dúvidas? Fale no WhatsApp</span>
-                </a>
-              </div>
-
-              {/* Direita: Botão de Compra Dourado */}
-              <div className="flex items-center gap-3 w-full md:w-auto justify-center md:justify-end">
-                <a
-                  href="#planos"
-                  onClick={() => setSelectedPlan('vitalicio')}
-                  className="w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm font-brand uppercase tracking-wider text-center shadow-xl hover:scale-105 active:scale-95 transition-all shrink-0"
-                >
-                  Garantir por 12x R$ 149,70
-                </a>
-              </div>
-
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* 17. BOTÃO WHATSAPP FLUTUANTE (VISÍVEL APENAS ANTES DA BARRA DE OFERTA ENTRAR EM CENA) */}
-      <AnimatePresence>
-        {!showStickyCta && (
-          <motion.a
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            href="https://wa.me/5516997327255?text=Ol%C3%A1!%20Gostaria%20de%20tirar%20d%C3%BAvidas%20sobre%20o%20Toon%20Tales%20Kids!"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs font-brand uppercase tracking-wider shadow-2xl flex items-center gap-2 hover:scale-105 active:scale-95 transition-all border-2 border-white ring-4 ring-emerald-500/20"
-            title="Fale com nosso suporte no WhatsApp (16) 99732-7255"
-          >
-            <MessageCircle className="w-5 h-5 fill-current animate-bounce" />
-            <span className="hidden sm:inline">Dúvidas? Fale no WhatsApp</span>
-          </motion.a>
-        )}
-      </AnimatePresence>
-
-      {/* 18. VIDEO & TOUR MODAL (COM PLAYER MP4 REAL + TOUR INTERATIVO) */}
-      <AnimatePresence>
-        {isVideoModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsVideoModalOpen(false)}
-              className="fixed inset-0 bg-slate-950/90 backdrop-blur-md"
-            />
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 1, y: 0 }}
-              className="relative z-10 w-full max-w-4xl rounded-[32px] overflow-hidden bg-slate-900 border-4 border-amber-400 p-6 sm:p-8 shadow-2xl text-white space-y-6"
-            >
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-orange-500 text-white flex items-center justify-center font-bold">
-                    <Video className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-base sm:text-lg font-black font-brand text-amber-300">
-                      Showcase Oficial • Toon Tales Kids
-                    </h3>
-                    <p className="text-[11px] text-slate-400">
-                      Veja a experiência de áudio 3D, animação, quizzes e modo noturno
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {/* Tab Selector between Real Video and Interactive Tour */}
-                  <div className="inline-flex rounded-xl bg-slate-800 p-1 border border-slate-700">
-                    <button
-                      onClick={() => setVideoModalTab('video')}
-                      className={`px-3 py-1 rounded-lg text-xs font-black font-brand transition-all ${
-                        videoModalTab === 'video' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:text-white'
-                      }`}
-                    >
-                      Trailer Oficial
-                    </button>
-                    <button
-                      onClick={() => setVideoModalTab('tour')}
-                      className={`px-3 py-1 rounded-lg text-xs font-black font-brand transition-all ${
-                        videoModalTab === 'tour' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:text-white'
-                      }`}
-                    >
-                      Tour Interativo
-                    </button>
-                  </div>
-
                   <button
-                    onClick={() => setIsVideoModalOpen(false)}
-                    className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300 hover:text-white transition-colors"
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    aria-expanded={isOpen}
+                    className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-raised transition-colors cursor-pointer"
                   >
-                    <X className="w-5 h-5" />
+                    <span className="font-bold text-sm sm:text-base text-white">
+                      {item.q}
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-muted shrink-0 transition-transform duration-200 ${
+                        isOpen ? 'rotate-180 text-white' : ''
+                      }`}
+                    />
                   </button>
+                  {isOpen && (
+                    <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-muted leading-relaxed border-t border-white/[0.06]">
+                      {item.a}
+                    </div>
+                  )}
                 </div>
-              </div>
-
-              {/* View Content */}
-              {videoModalTab === 'video' ? (
-                <div className="space-y-4">
-                  <div className="aspect-video w-full rounded-2xl overflow-hidden bg-black border-2 border-amber-400/40 shadow-inner">
-                    <video
-                      controls
-                      autoPlay
-                      className="w-full h-full object-cover"
-                      src="/trailer.mp4"
-                    >
-                      Seu navegador não suporta a tag de vídeo.
-                    </video>
-                  </div>
-                  <div className="flex items-center justify-between text-xs text-slate-400">
-                    <span>🎬 Trailer Oficial em Alta Definição (Superprodução Toon Tales)</span>
-                    <a
-                      href="#planos"
-                      onClick={() => setIsVideoModalOpen(false)}
-                      className="text-amber-400 font-bold hover:underline"
-                    >
-                      Garantir Acesso Completo →
-                    </a>
-                  </div>
-                </div>
-              ) : (
-                <PlatformVideoTour onClose={() => setIsVideoModalOpen(false)} />
-              )}
-            </motion.div>
+              );
+            })}
           </div>
+        </div>
+      </section>
+
+      {/* FOOTER DA LANDING */}
+      <footer className="bg-surface border-t border-white/[0.08] py-10 px-4 sm:px-8 lg:px-14 text-xs text-muted">
+        <div className="max-w-[1280px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-lg">
+            <p className="font-extrabold text-white font-brand text-base">
+              Toon Tales Kids · A Bíblia em Áudio e Animação
+            </p>
+            <p className="leading-relaxed">
+              Este site não é afiliado ao Facebook ou a qualquer entidade da Meta. Pagamento e entrega processados com segurança via Hotmart.
+            </p>
+            <p>
+              Suporte:{' '}
+              <a href="mailto:alssolucoesltda@gmail.com" className="text-amber hover:underline">
+                alssolucoesltda@gmail.com
+              </a>
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href="https://wa.me/5516997327255?text=Ol%C3%A1!%20Gostaria%20de%20tirar%20d%C3%BAvidas%20sobre%20o%20Toon%20Tales%20Kids!"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-[var(--radius-card)] bg-raised hover:bg-white/10 text-white font-semibold ring-1 ring-white/10 transition-colors"
+            >
+              <MessageCircle className="w-4 h-4 text-coral" />
+              <span>Falar no WhatsApp</span>
+            </a>
+            {onEnterPlatform && (
+              <button
+                type="button"
+                onClick={onEnterPlatform}
+                className="text-white/75 hover:text-white font-semibold cursor-pointer"
+              >
+                Entrar na plataforma
+              </button>
+            )}
+          </div>
+        </div>
+      </footer>
+
+      {/* MODAL TRAILER */}
+      {isVideoOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Trailer oficial Toon Tales Kids"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-ink/90"
+        >
+          <div onClick={() => setIsVideoOpen(false)} className="fixed inset-0" />
+          <div className="relative z-10 w-full max-w-4xl rounded-[var(--radius-card)] overflow-hidden bg-surface ring-1 ring-white/15 shadow-2xl">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/[0.08]">
+              <h3 className="text-sm sm:text-base font-bold text-white font-brand">
+                Trailer Oficial · Toon Tales Kids
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsVideoOpen(false)}
+                aria-label="Fechar trailer"
+                className="w-8 h-8 rounded-full hover:bg-white/10 text-white flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="aspect-video bg-black">
+              <video
+                src="/trailer.mp4"
+                controls
+                autoPlay
+                playsInline
+                className="w-full h-full object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAIS CHECKOUT E EMBAIXADORES (LAZY) */}
+      <Suspense fallback={null}>
+        {isCheckoutOpen && (
+          <CheckoutLeadModal
+            isOpen={isCheckoutOpen}
+            onClose={() => setIsCheckoutOpen(false)}
+            planId={selectedPlan}
+            currency={selectedCurrency}
+            onSuccessAccess={() => {
+              setIsCheckoutOpen(false);
+              if (onEnterPlatform) onEnterPlatform();
+            }}
+          />
         )}
-      </AnimatePresence>
-
-      {/* 19. COLORING STUDIO MODAL (ESTÚDIO DE PINTURA ONLINE & PDF P&B) */}
-      <ColoringStudioModal
-        isOpen={isColoringModalOpen}
-        onClose={() => setIsColoringModalOpen(false)}
-      />
-
-      {/* 20. CHECKOUT & LEAD CAPTURE MODAL (MULTIMOEDA: HOTMART / STRIPE / ASAAS) */}
-      <CheckoutLeadModal
-        isOpen={isCheckoutModalOpen}
-        onClose={() => setIsCheckoutModalOpen(false)}
-        planId={selectedPlan}
-        currency={selectedCurrency}
-        onSuccessAccess={() => {
-          setIsCheckoutModalOpen(false);
-          if (onEnterPlatform) onEnterPlatform();
-        }}
-      />
-
-      {/* 21. AMBASSADOR MODAL (PROGRAMA DE AFILIADOS 40% A 50% COMISSÃO) */}
-      <AmbassadorModal
-        isOpen={isAmbassadorModalOpen}
-        onClose={() => setIsAmbassadorModalOpen(false)}
-      />
-
-      <SocialProofNotification language="pt" />
+        {isAmbassadorOpen && (
+          <AmbassadorModal
+            isOpen={isAmbassadorOpen}
+            onClose={() => setIsAmbassadorOpen(false)}
+          />
+        )}
+      </Suspense>
     </div>
   );
 };

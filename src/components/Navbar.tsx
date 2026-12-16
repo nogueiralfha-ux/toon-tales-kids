@@ -100,88 +100,86 @@ export const Navbar: React.FC<NavbarProps> = ({
   if (activeTab === 'landing') {
     return (
       <>
-        <header className="w-full bg-white border-b border-slate-200 sticky top-0 z-40 select-none">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
-            <a
-              href="/"
-              onClick={(e) => {
-                e.preventDefault();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="flex items-center gap-3 group shrink-0"
-            >
-              <img
-                src="/pwa-icon-192.png"
-                alt="Toon Tales Kids"
-                width={44}
-                height={44}
-                className="w-11 h-11 rounded-[var(--radius-card)] object-cover"
-              />
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 uppercase font-brand leading-none">
-                    TOON TALES <span className="text-coral">KIDS</span>
-                  </span>
-                  <span className="hidden sm:inline-flex px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold uppercase">
-                    {t('brand_subtitle', 'A Bíblia em Áudio')}
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-500 font-semibold hidden md:block">
-                  {t('brand_tagline', 'Histórias bíblicas em áudio e animação para crianças')}
-                </p>
+        <header
+          className={`fixed top-0 inset-x-0 z-40 select-none transition-all duration-300 ${
+            scrolled
+              ? 'bg-[#09090D]/92 backdrop-blur-md border-b border-white/[0.06]'
+              : 'bg-gradient-to-b from-[#09090D]/90 via-[#09090D]/45 to-transparent'
+          }`}
+        >
+          <div className="px-4 sm:px-8 lg:px-14 h-16 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-5 xl:gap-8 min-w-0">
+              <a
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="flex items-center gap-2.5 shrink-0 whitespace-nowrap"
+              >
+                <img
+                  src="/pwa-icon-192.png"
+                  alt="Toon Tales Kids"
+                  width={32}
+                  height={32}
+                  className="w-8 h-8 rounded-[6px] object-cover"
+                />
+                <span className="text-base sm:text-lg font-extrabold tracking-tight text-white font-brand leading-none">
+                  Toon Tales <span className="text-coral">Kids</span>
+                </span>
+              </a>
+
+              <nav aria-label="Navegação da oferta" className="hidden lg:flex items-center gap-3.5 xl:gap-5 text-sm whitespace-nowrap">
+                <a href="#catalogo" className="text-white/70 hover:text-white font-medium transition-colors whitespace-nowrap">
+                  Catálogo
+                </a>
+                <a href="#incluso" className="text-white/70 hover:text-white font-medium transition-colors whitespace-nowrap">
+                  {t('nav_includes', 'O que inclui')}
+                </a>
+                <a href="#personagens" className="text-white/70 hover:text-white font-medium transition-colors whitespace-nowrap">
+                  {t('nav_characters', 'Personagens')}
+                </a>
+                <a href="#planos" className="text-white/70 hover:text-white font-medium transition-colors whitespace-nowrap">
+                  {t('nav_pricing', 'Planos')}
+                </a>
+                <a href="#faq" className="text-white/70 hover:text-white font-medium transition-colors whitespace-nowrap">
+                  {t('nav_faq', 'Dúvidas')}
+                </a>
+              </nav>
+            </div>
+
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 whitespace-nowrap">
+              <div className="hidden sm:block shrink-0">
+                <LanguageSelector variant="pill" />
               </div>
-            </a>
-
-            <nav aria-label="Navegação da oferta" className="hidden lg:flex items-center gap-6 text-xs font-bold text-slate-600">
-              <a href="#beneficios" className="hover:text-coral transition-colors">
-                {t('nav_benefits', 'Benefícios')}
-              </a>
-              <a href="#personagens" className="hover:text-coral transition-colors">
-                {t('nav_characters', 'Personagens 3D')}
-              </a>
-              <a href="#incluso" className="hover:text-coral transition-colors">
-                {t('nav_includes', 'O que Inclui')}
-              </a>
-              <a href="#depoimentos" className="hover:text-coral transition-colors">
-                {t('nav_testimonials', 'Depoimentos')}
-              </a>
-              <a href="#planos" className="hover:text-coral transition-colors font-extrabold">
-                {t('nav_pricing', 'Planos & Preços')}
-              </a>
-              <a href="#faq" className="hover:text-coral transition-colors">
-                {t('nav_faq', 'Dúvidas')}
-              </a>
-            </nav>
-
-            <div className="flex items-center gap-2 sm:gap-3">
-              <LanguageSelector variant="pill" />
 
               <button
                 type="button"
                 onClick={() => setIsInstallModalOpen(true)}
-                className="px-3 py-2 rounded-[var(--radius-card)] bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                aria-label={t('nav_install_app', 'Instalar app')}
+                className="hidden md:inline-flex items-center gap-1.5 h-9 px-3 rounded-full hover:bg-white/10 text-white/80 hover:text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
-                <Smartphone className="w-4 h-4 text-amber" />
-                <span className="hidden sm:inline">{t('nav_install_app', 'Instalar app')}</span>
+                <Smartphone className="w-3.5 h-3.5 text-amber shrink-0" />
+                <span>{t('nav_install_app', 'Instalar app')}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onSelectTab('labkids-sales')}
-                className="hidden md:flex px-3.5 py-2 rounded-[var(--radius-card)] bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs items-center gap-1.5 cursor-pointer"
+                className="hidden xl:inline-flex items-center gap-1.5 h-9 px-3 rounded-full hover:bg-white/10 text-white/80 hover:text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
-                <Sparkles className="w-4 h-4 text-amber" />
-                <span>Oferta LabKids</span>
+                <Sparkles className="w-3.5 h-3.5 text-amber shrink-0" />
+                <span>LabKids</span>
               </button>
 
               {isAdmin && onOpenAdmin && (
                 <button
                   type="button"
                   onClick={onOpenAdmin}
-                  className="px-3 py-2 rounded-[var(--radius-card)] bg-slate-900 text-amber font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                  className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-full hover:bg-white/10 text-amber text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  <Crown className="w-4 h-4" />
-                  <span className="hidden sm:inline">{t('nav_admin', 'Painel Admin')}</span>
+                  <Crown className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t('nav_admin', 'Admin')}</span>
                 </button>
               )}
 
@@ -189,25 +187,25 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectTab('dashboard')}
-                  className="px-4 py-2 rounded-[var(--radius-card)] bg-emerald-600 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[var(--radius-card)] bg-white/12 hover:bg-white/20 text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  <UserCheck className="w-4 h-4" />
-                  <span>{t('nav_enter_app', 'Entrar no App')}</span>
+                  <UserCheck className="w-3.5 h-3.5 text-amber shrink-0" />
+                  <span>{t('nav_enter_app', 'Entrar na plataforma')}</span>
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={() => onOpenAuth('login')}
-                  className="px-4 py-2 rounded-[var(--radius-card)] bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[var(--radius-card)] hover:bg-white/10 text-white/85 hover:text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  <LogIn className="w-4 h-4" />
-                  <span>{t('nav_login', 'Entrar')}</span>
+                  <LogIn className="w-3.5 h-3.5 shrink-0" />
+                  <span className="hidden sm:inline">{t('nav_login', 'Entrar')}</span>
                 </button>
               )}
 
               <a
                 href="#planos"
-                className="px-5 py-2 rounded-[var(--radius-card)] bg-coral hover:bg-[#ff6258] text-white font-bold text-xs uppercase tracking-wider transition-colors"
+                className="inline-flex items-center h-9 px-4 rounded-[var(--radius-card)] bg-white hover:bg-white/90 text-[#09090D] font-extrabold text-xs tracking-wide transition-colors whitespace-nowrap shrink-0"
               >
                 {t('nav_subscribe', 'Assinar')}
               </a>
