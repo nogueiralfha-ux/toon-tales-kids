@@ -99,11 +99,22 @@ function baseGraph(): object[] {
 const STATIC_ROUTES: RouteMeta[] = [
   {
     path: '/',
-    view: 'dashboard',
-    title: 'Toon Tales Kids — A Bíblia em Áudio e Animação Infantil',
+    view: 'landing',
+    title: 'Toon Tales Kids — Histórias da Bíblia em Áudio e Animação',
     description:
-      'Plataforma infantil com 5 temporadas da Bíblia em áudio cinematográfico, vídeo HD e livros ilustrados para crianças de 6 a 12 anos.',
+      'Conheça o Toon Tales Kids: 5 temporadas da Bíblia em áudio cinematográfico, vídeo HD, livros ilustrados e 3 idiomas para famílias.',
     canonicalPath: '/',
+    ogImage: '/og/og-default.jpg',
+    robots: 'index',
+    jsonLd: () => baseGraph(),
+  },
+  {
+    path: '/app',
+    view: 'dashboard',
+    title: 'App Toon Tales Kids — Streaming Bíblico em Áudio e Vídeo HD',
+    description:
+      'Acesse o aplicativo Toon Tales Kids com 5 temporadas narradas, filmes HD, personagens 3D, roteiros interativos e modo dormir.',
+    canonicalPath: '/app',
     ogImage: '/og/og-default.jpg',
     robots: 'index',
     jsonLd: () => baseGraph(),
@@ -159,17 +170,6 @@ const STATIC_ROUTES: RouteMeta[] = [
     description:
       'Assista a 30 aulas animadas do LabKids sobre universo, corpo humano e natureza com linguagem infantil e quizzes educativos.',
     canonicalPath: '/labkids',
-    ogImage: '/og/og-default.jpg',
-    robots: 'index',
-    jsonLd: () => baseGraph(),
-  },
-  {
-    path: '/vendas',
-    view: 'landing',
-    title: 'Assinatura Toon Tales Kids — Acesso Completo às Histórias',
-    description:
-      'Assine o Toon Tales Kids e tenha acesso imediato às 5 temporadas em áudio, vídeo HD e livros de colorir para toda a família.',
-    canonicalPath: '/vendas',
     ogImage: '/og/og-default.jpg',
     robots: 'index',
     jsonLd: () => baseGraph(),
@@ -250,9 +250,9 @@ const EPISODE_ROUTES: RouteMeta[] = ALL_EPISODES.map((ep: Episode) => {
 
 // Aliases com canonical apontando para a rota primária
 const ALIAS_MAP: Record<string, string> = {
-  '/app': '/',
-  '/dashboard': '/',
-  '/plataforma': '/',
+  '/vendas': '/',
+  '/dashboard': '/app',
+  '/plataforma': '/app',
   '/labkids-sales': '/labkids-vendas',
   '/labkids-ingles': '/labkids-en',
   '/labkids-english': '/labkids-en',
@@ -330,11 +330,11 @@ export function resolveLegacyEntry(pathname: string, search: string, hash: strin
   }
 
   if (h.includes('vendas') || h.includes('planos')) {
-    return ROUTE_BY_PATH.get('/vendas') || null;
+    return ROUTE_BY_PATH.get('/') || null;
   }
 
   if (s.includes('app=true') || h.includes('app') || h.includes('dashboard') || h.includes('plataforma')) {
-    return ROUTE_BY_PATH.get('/') || null;
+    return ROUTE_BY_PATH.get('/app') || null;
   }
 
   return null;

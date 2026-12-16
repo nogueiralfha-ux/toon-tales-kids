@@ -3,7 +3,7 @@
   "name": "Toon Tales Kids - A Bíblia em Áudio 3D",
   "short_name": "Toon Tales",
   "description": "Plataforma de Streaming Cristão Infantil em Áudio e Vídeo 3D Trilíngue (Português, Inglês e Espanhol).",
-  "start_url": "/?app=true",
+  "start_url": "/app",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",

@@ -103,112 +103,88 @@ export const Navbar: React.FC<NavbarProps> = ({
         <header
           className={`fixed top-0 inset-x-0 z-40 select-none transition-all duration-300 ${
             scrolled
-              ? 'bg-[#09090D]/92 backdrop-blur-md border-b border-white/[0.06]'
-              : 'bg-gradient-to-b from-[#09090D]/90 via-[#09090D]/45 to-transparent'
+              ? 'bg-[#0B0D10]/96 backdrop-blur-md border-b border-white/[0.08] shadow-[0_8px_28px_rgba(0,0,0,0.32)]'
+              : 'bg-transparent border-b border-transparent'
           }`}
         >
-          <div className="px-4 sm:px-8 lg:px-14 h-16 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-5 xl:gap-8 min-w-0">
-              <a
-                href="/"
-                onClick={(e) => {
-                  e.preventDefault();
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="flex items-center gap-2.5 shrink-0 whitespace-nowrap"
-              >
-                <img
-                  src="/pwa-icon-192.png"
-                  alt="Toon Tales Kids"
-                  width={32}
-                  height={32}
-                  className="w-8 h-8 rounded-[6px] object-cover"
-                />
-                <span className="text-base sm:text-lg font-extrabold tracking-tight text-white font-brand leading-none">
-                  Toon Tales <span className="text-coral">Kids</span>
-                </span>
-              </a>
+          <div className="max-w-[1360px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={`flex items-center gap-2 shrink-0 whitespace-nowrap transition-opacity duration-300 ${
+                scrolled ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none sm:opacity-0'
+              }`}
+              aria-hidden={!scrolled}
+              tabIndex={scrolled ? 0 : -1}
+            >
+              <span className="text-base sm:text-xl font-black tracking-[-0.04em] text-white font-brand uppercase leading-none">
+                TOON TALES
+              </span>
+            </a>
 
-              <nav aria-label="Navegação da oferta" className="hidden lg:flex items-center gap-3.5 xl:gap-5 text-sm whitespace-nowrap">
-                <a href="#catalogo" className="text-white/70 hover:text-white font-medium transition-colors whitespace-nowrap">
-                  Catálogo
-                </a>
-                <a href="#incluso" className="text-white/70 hover:text-white font-medium transition-colors whitespace-nowrap">
-                  {t('nav_includes', 'O que inclui')}
-                </a>
-                <a href="#personagens" className="text-white/70 hover:text-white font-medium transition-colors whitespace-nowrap">
-                  {t('nav_characters', 'Personagens')}
-                </a>
-                <a href="#planos" className="text-white/70 hover:text-white font-medium transition-colors whitespace-nowrap">
-                  {t('nav_pricing', 'Planos')}
-                </a>
-                <a href="#faq" className="text-white/70 hover:text-white font-medium transition-colors whitespace-nowrap">
-                  {t('nav_faq', 'Dúvidas')}
-                </a>
-              </nav>
-            </div>
+            <p
+              className={`hidden lg:block text-xs font-semibold text-white/75 tracking-tight transition-opacity duration-300 ${
+                scrolled ? 'opacity-100' : 'opacity-0 pointer-events-none'
+              }`}
+            >
+              Histórias bíblicas em áudio 3D e vídeo para famílias
+            </p>
 
-            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 whitespace-nowrap">
+            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 whitespace-nowrap ml-auto">
               <div className="hidden sm:block shrink-0">
                 <LanguageSelector variant="pill" />
               </div>
-
-              <button
-                type="button"
-                onClick={() => setIsInstallModalOpen(true)}
-                aria-label={t('nav_install_app', 'Instalar app')}
-                className="hidden md:inline-flex items-center gap-1.5 h-9 px-3 rounded-full hover:bg-white/10 text-white/80 hover:text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <Smartphone className="w-3.5 h-3.5 text-amber shrink-0" />
-                <span>{t('nav_install_app', 'Instalar app')}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onSelectTab('labkids-sales')}
-                className="hidden xl:inline-flex items-center gap-1.5 h-9 px-3 rounded-full hover:bg-white/10 text-white/80 hover:text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-amber shrink-0" />
-                <span>LabKids</span>
-              </button>
 
               {isAdmin && onOpenAdmin && (
                 <button
                   type="button"
                   onClick={onOpenAdmin}
-                  className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-full hover:bg-white/10 text-amber text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-black/25 hover:bg-white/15 text-amber text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Crown className="w-3.5 h-3.5 shrink-0" />
                   <span>{t('nav_admin', 'Admin')}</span>
                 </button>
               )}
 
-              {currentUser ? (
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('dashboard')}
-                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[var(--radius-card)] bg-white/12 hover:bg-white/20 text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <UserCheck className="w-3.5 h-3.5 text-amber shrink-0" />
-                  <span>{t('nav_enter_app', 'Entrar na plataforma')}</span>
-                </button>
-              ) : (
+              <button
+                type="button"
+                onClick={() => onSelectTab('dashboard')}
+                className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  scrolled
+                    ? 'border border-white/20 bg-white/5 hover:bg-white/15 text-white'
+                    : 'bg-[#041E36]/45 hover:bg-[#041E36]/70 backdrop-blur-sm border border-white/25 text-white'
+                }`}
+              >
+                <span>Abrir o App</span>
+              </button>
+
+              {!currentUser && (
                 <button
                   type="button"
                   onClick={() => onOpenAuth('login')}
-                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[var(--radius-card)] hover:bg-white/10 text-white/85 hover:text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  aria-label="Entrar na conta"
+                  className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    scrolled
+                      ? 'text-white/80 hover:text-white hover:bg-white/10'
+                      : 'bg-[#041E36]/35 hover:bg-[#041E36]/60 backdrop-blur-sm text-white/90 hover:text-white'
+                  }`}
                 >
                   <LogIn className="w-3.5 h-3.5 shrink-0" />
-                  <span className="hidden sm:inline">{t('nav_login', 'Entrar')}</span>
+                  <span className="hidden sm:inline">Entrar</span>
                 </button>
               )}
 
-              <a
-                href="#planos"
-                className="inline-flex items-center h-9 px-4 rounded-[var(--radius-card)] bg-white hover:bg-white/90 text-[#09090D] font-extrabold text-xs tracking-wide transition-colors whitespace-nowrap shrink-0"
-              >
-                {t('nav_subscribe', 'Assinar')}
-              </a>
+              {scrolled && (
+                <a
+                  href="#planos"
+                  className="inline-flex items-center h-9 px-4 sm:px-5 rounded-full bg-[#F5141C] hover:bg-[#d90f17] text-white font-bold text-xs tracking-wide shadow-[0_6px_18px_rgba(245,20,28,0.35)] transition-colors whitespace-nowrap shrink-0"
+                >
+                  Assinar agora
+                </a>
+              )}
             </div>
           </div>
         </header>
@@ -222,7 +198,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   }
 
   const navItems: Array<{ tab: NavTab; label: string; href: string }> = [
-    { tab: 'dashboard', label: t('nav_home', 'Início'), href: '/' },
+    { tab: 'dashboard', label: t('nav_home', 'Início'), href: '/app' },
     { tab: 'catalog', label: t('nav_catalog', 'Catálogo'), href: '/catalogo' },
     { tab: 'seasons', label: t('nav_seasons', 'Temporadas'), href: '/temporadas' },
     { tab: 'characters', label: t('nav_characters', 'Personagens'), href: '/personagens' },
@@ -243,7 +219,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="px-4 sm:px-8 lg:px-14 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-8 min-w-0">
             <a
-              href="/"
+              href="/app"
               onClick={(e) => {
                 e.preventDefault();
                 onSelectTab('dashboard');
@@ -471,14 +447,15 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </div>
         </div>
+      </header>
 
-        {/* Barra inferior mobile */}
-        <nav
-          aria-label="Navegação móvel"
-          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#09090D]/95 backdrop-blur-md border-t border-white/[0.08] px-2 py-2 flex items-center justify-around"
-        >
+      {/* Barra inferior mobile (fora de <header> para nao ficar presa pelo backdrop-blur) */}
+      <nav
+        aria-label="Navegação móvel"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#09090D]/95 backdrop-blur-md border-t border-white/[0.08] px-2 py-2 flex items-center justify-around"
+      >
           <a
-            href="/"
+            href="/app"
             onClick={(e) => {
               e.preventDefault();
               onSelectTab('dashboard');
@@ -533,7 +510,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span>Personagens</span>
           </a>
         </nav>
-      </header>
 
       <Suspense fallback={null}>
         {isInstallModalOpen && (

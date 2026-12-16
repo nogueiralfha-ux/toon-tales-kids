@@ -11,6 +11,7 @@
   --color-amber: #F5B749;
   --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-editorial: 'EB Garamond', Georgia, serif;
   --radius-card: 8px;
 }
 
@@ -30,6 +31,10 @@
 
 .font-brand {
   font-family: var(--font-display);
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
 }
 
 /* Trilho horizontal cinematografico */

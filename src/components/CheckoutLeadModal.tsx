@@ -55,6 +55,21 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
     setActiveCurrency(currency);
   }, [currency]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if ((name || email || phone) && !isSuccess) {
+          setShowExitIntent(true);
+        } else {
+          onClose();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, name, email, phone, isSuccess, onClose]);
+
   // Auto-save lead capture as user types
   useEffect(() => {
     if (email.length > 5 || phone.length >= 8) {
@@ -167,7 +182,12 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Assinar ${plan.name}`}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+    >
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -222,8 +242,10 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
           </div>
 
           <button
+            type="button"
             onClick={handleAttemptClose}
-            className="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-colors"
+            aria-label="Fechar janela"
+            className="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

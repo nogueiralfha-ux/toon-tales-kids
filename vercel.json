@@ -2,9 +2,9 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/app", "destination": "/", "permanent": true },
-    { "source": "/dashboard", "destination": "/", "permanent": true },
-    { "source": "/plataforma", "destination": "/", "permanent": true },
+    { "source": "/vendas", "destination": "/", "permanent": true },
+    { "source": "/dashboard", "destination": "/app", "permanent": true },
+    { "source": "/plataforma", "destination": "/app", "permanent": true },
     { "source": "/labkids-sales", "destination": "/labkids-vendas", "permanent": true },
     { "source": "/labkids-ingles", "destination": "/labkids-en", "permanent": true },
     { "source": "/labkids-english", "destination": "/labkids-en", "permanent": true },

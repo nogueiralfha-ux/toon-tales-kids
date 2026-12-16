@@ -67,6 +67,10 @@ const StaticPage: React.FC<{ route: RouteMeta }> = ({ route }) => {
   } else if (season) {
     heading = season.title;
     lead = season.description;
+  } else if (route.path === '/') {
+    heading = 'Toon Tales Kids — Histórias da Bíblia em Áudio e Animação';
+  } else if (route.path === '/app') {
+    heading = 'App Toon Tales Kids — Catálogo em Áudio e Vídeo';
   } else if (route.path === '/catalogo') {
     heading = 'A Bíblia em Áudio e Vídeo';
   } else if (route.path === '/temporadas') {
@@ -77,8 +81,6 @@ const StaticPage: React.FC<{ route: RouteMeta }> = ({ route }) => {
     heading = 'Heróis da Fé — Temporada 5';
   } else if (route.path === '/labkids') {
     heading = 'LabKids — Ciências e Descobertas';
-  } else if (route.path === '/vendas') {
-    heading = 'Assine o Toon Tales Kids';
   } else if (route.path === '/labkids-vendas') {
     heading = 'LabKids Ciências — Oferta Especial';
   } else if (route.path === '/labkids-en') {
@@ -94,7 +96,8 @@ const StaticPage: React.FC<{ route: RouteMeta }> = ({ route }) => {
           Toon Tales Kids
         </a>
         <nav aria-label="Navegação principal" className="flex gap-4 text-sm text-muted">
-          <a href="/">Início</a>
+          <a href="/">Site</a>
+          <a href="/app">App</a>
           <a href="/catalogo">Catálogo</a>
           <a href="/temporadas">Temporadas</a>
           <a href="/personagens">Personagens</a>

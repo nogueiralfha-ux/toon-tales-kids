@@ -98,13 +98,13 @@ const NotFoundView = lazy(() =>
 );
 
 const TAB_TO_PATH: Partial<Record<NavTab, string>> = {
-  dashboard: '/',
+  landing: '/',
+  dashboard: '/app',
   catalog: '/catalogo',
   seasons: '/temporadas',
   characters: '/personagens',
   heroes: '/herois-da-fe',
   labkids: '/labkids',
-  landing: '/vendas',
   'labkids-sales': '/labkids-vendas',
   'labkids-en': '/labkids-en',
   thankyou: '/obrigado',
@@ -387,12 +387,18 @@ export default function App() {
   const showFloatingPlayer =
     isPlaying && Boolean(currentScene) && !['player', 'script', 'quiz', 'soundboard'].includes(activeTab);
 
+  const isLandingPage = activeTab === 'landing';
   const isSalesPage = ['landing', 'labkids-sales', 'labkids-en'].includes(activeTab);
   const isLightSalesPage = ['labkids-sales', 'labkids-en'].includes(activeTab);
   const isFullBleed = isSalesPage || activeTab === 'dashboard';
+  const rootThemeClass = isLandingPage
+    ? 'bg-[#041E36] text-[#181818]'
+    : isLightSalesPage
+      ? 'bg-white text-slate-800'
+      : 'bg-ink text-text pb-20 lg:pb-0';
 
   return (
-    <div className={`min-h-screen ${isLightSalesPage ? 'bg-white text-slate-800' : 'bg-ink text-text pb-20 lg:pb-0'} flex flex-col selection:bg-coral selection:text-white font-sans antialiased`}>
+    <div className={`min-h-screen ${rootThemeClass} flex flex-col selection:bg-coral selection:text-white font-sans antialiased`}>
       {/* Top Navbar */}
       <Navbar
         activeTab={activeTab}
@@ -1045,8 +1051,8 @@ export default function App() {
         {activeTab === 'notfound' && (
           <Suspense fallback={<LoadingScreen />}>
             <NotFoundView
-              onGoHome={() => setActiveTab('dashboard')}
-              onGoCatalog={() => setActiveTab('catalog')}
+              onGoHome={() => setActiveTab('landing')}
+              onGoCatalog={() => setActiveTab('dashboard')}
             />
           </Suspense>
         )}
@@ -1093,7 +1099,7 @@ export default function App() {
               <button type="button" onClick={() => setActiveTab('characters')} className="hover:text-text cursor-pointer">Personagens</button>
               <button type="button" onClick={() => setActiveTab('heroes')} className="hover:text-text cursor-pointer">Heróis da Fé</button>
               <button type="button" onClick={() => setActiveTab('parents')} className="hover:text-text cursor-pointer">Área dos Pais</button>
-              <button type="button" onClick={() => setActiveTab('landing')} className="hover:text-text cursor-pointer">Planos</button>
+              <button type="button" onClick={() => setActiveTab('landing')} className="hover:text-text cursor-pointer">Site e Planos</button>
             </nav>
           </div>
         </footer>
