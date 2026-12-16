@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Download, Smartphone, Share, PlusSquare, MoreVertical, X, CheckCircle2, Sparkles } from 'lucide-react';
+import { DownloadSimple, DeviceMobile, ShareNetwork, PlusSquare, DotsThreeVertical, X, CheckCircle, Sparkle } from '@phosphor-icons/react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useLanguage } from '../contexts/LanguageContext';
 
@@ -144,7 +144,7 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({ isOpen, onClos
           {/* App Icon Preview Estilo Netflix */}
           <div className="flex flex-col items-center text-center space-y-3 pt-1">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-black uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkle className="w-3.5 h-3.5" />
               <span>{labels.badge}</span>
             </div>
 
@@ -167,7 +167,7 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({ isOpen, onClos
           {/* Native 1-Tap Install Button when supported */}
           {installed ? (
             <div className="p-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-center font-bold text-sm flex items-center justify-center gap-2">
-              <CheckCircle2 className="w-5 h-5" />
+              <CheckCircle className="w-5 h-5" />
               <span>{labels.installed}</span>
             </div>
           ) : canNativeInstall ? (
@@ -175,7 +175,7 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({ isOpen, onClos
               onClick={handleNativeInstall}
               className="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black font-brand text-sm uppercase tracking-wider shadow-xl shadow-orange-500/30 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2"
             >
-              <Download className="w-5 h-5" />
+              <DownloadSimple className="w-5 h-5" />
               <span>{labels.oneTap}</span>
             </button>
           ) : null}
@@ -220,11 +220,11 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({ isOpen, onClos
               <div className="pt-2 border-t border-slate-800/80 flex items-center justify-center gap-4 text-[11px] text-amber-300/90 font-semibold">
                 {activeTab === 'android' ? (
                   <span className="flex items-center gap-1">
-                    <MoreVertical className="w-3.5 h-3.5" /> Menu Chrome → Instalar App
+                    <DotsThreeVertical className="w-3.5 h-3.5" /> Menu Chrome → Instalar App
                   </span>
                 ) : (
                   <span className="flex items-center gap-1.5">
-                    <Share className="w-3.5 h-3.5" /> Compartilhar → <PlusSquare className="w-3.5 h-3.5" /> Tela de Início
+                    <ShareNetwork className="w-3.5 h-3.5" /> Compartilhar → <PlusSquare className="w-3.5 h-3.5" /> Tela de Início
                   </span>
                 )}
               </div>

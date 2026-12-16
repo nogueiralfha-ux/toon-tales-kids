@@ -2,7 +2,7 @@ import React from 'react';
 import { Season, Episode } from '../data/catalog';
 import { ToonTalesArtwork } from './ToonTalesArtwork';
 import { cleanLabel } from './ui/label';
-import { X, Play, Lock, Clock } from 'lucide-react';
+import { X, Play, LockKey, Clock } from '@phosphor-icons/react';
 
 interface SeasonModalProps {
   season: Season | null;
@@ -122,7 +122,7 @@ export const SeasonModal: React.FC<SeasonModalProps> = ({
                       </button>
                     ) : (
                       <span className="px-3 py-1.5 rounded bg-ink text-muted text-xs font-semibold inline-flex items-center gap-1">
-                        <Lock className="w-3.5 h-3.5" />
+                        <LockKey className="w-3.5 h-3.5" />
                         <span>Em breve</span>
                       </span>
                     )}

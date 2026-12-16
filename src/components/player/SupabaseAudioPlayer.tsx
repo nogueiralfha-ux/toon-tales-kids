@@ -1,19 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  Play,
-  Pause,
-  RotateCcw,
-  RotateCw,
-  Volume2,
-  VolumeX,
-  Sparkles,
-  Award,
-  CheckCircle,
-  Headphones,
-  Sliders,
-  ChevronRight,
-  ChevronLeft,
-} from 'lucide-react';
+import { Play, Pause, ArrowCounterClockwise, ArrowClockwise, SpeakerHigh, SpeakerSlash, Sparkle, Medal, CheckCircle, Faders, CaretRight, CaretLeft } from '@phosphor-icons/react';
+import { EditorialAudioWaveIcon } from '../icons/BrandIcons';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { progressService } from '../../services/progressService';
@@ -185,7 +172,7 @@ export const SupabaseAudioPlayer: React.FC<SupabaseAudioPlayerProps> = ({
             className="absolute inset-0 z-20 bg-slate-950/90 backdrop-blur-md rounded-3xl flex flex-col items-center justify-center p-6 text-center"
           >
             <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center text-slate-950 mb-3 shadow-lg shadow-amber-500/40">
-              <Award className="w-8 h-8" />
+              <Medal className="w-8 h-8" />
             </div>
             <h3 className="text-2xl font-black text-amber-300 mb-1">Parabéns, Aventureiro!</h3>
             <p className="text-sm text-slate-300 mb-4 max-w-sm">
@@ -270,7 +257,7 @@ export const SupabaseAudioPlayer: React.FC<SupabaseAudioPlayerProps> = ({
             className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-full transition-colors"
             title="Voltar 10s"
           >
-            <RotateCcw className="w-5 h-5" />
+            <ArrowCounterClockwise className="w-5 h-5" />
           </button>
 
           <button
@@ -285,7 +272,7 @@ export const SupabaseAudioPlayer: React.FC<SupabaseAudioPlayerProps> = ({
             className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-full transition-colors"
             title="Avançar 10s"
           >
-            <RotateCw className="w-5 h-5" />
+            <ArrowClockwise className="w-5 h-5" />
           </button>
         </div>
 
@@ -294,7 +281,7 @@ export const SupabaseAudioPlayer: React.FC<SupabaseAudioPlayerProps> = ({
           onClick={() => setVolume(volume > 0 ? 0 : 0.8)}
           className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-full transition-colors"
         >
-          {volume === 0 ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+          {volume === 0 ? <SpeakerSlash className="w-5 h-5" /> : <SpeakerHigh className="w-5 h-5" />}
         </button>
       </div>
     </div>

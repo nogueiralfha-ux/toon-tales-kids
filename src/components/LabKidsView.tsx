@@ -7,32 +7,8 @@ import {
   LabKidsQuizQuestion,
 } from '../data/labKidsData';
 import { UserAccount, authService } from '../services/authService';
-import {
-  Sparkles,
-  Search,
-  Play,
-  CheckCircle2,
-  Lock,
-  Unlock,
-  Award,
-  BookOpen,
-  Volume2,
-  Zap,
-  HelpCircle,
-  X,
-  RotateCcw,
-  ArrowRight,
-  Flame,
-  Rocket,
-  HeartPulse,
-  Cpu,
-  Leaf,
-  GraduationCap,
-  Star,
-  ExternalLink,
-  ChevronRight,
-  Tv,
-} from 'lucide-react';
+import { Sparkle, MagnifyingGlass, Play, CheckCircle, LockKey, LockOpen, Medal, SpeakerHigh, Lightning, Question, X, ArrowCounterClockwise, ArrowRight, Flame, RocketLaunch, Heartbeat, Cpu, Plant, GraduationCap, Star, ArrowSquareOut, CaretRight, Television } from '@phosphor-icons/react';
+import { StorybookOpenIcon } from './icons/BrandIcons';
 import { motion, AnimatePresence } from 'motion/react';
 
 interface LabKidsViewProps {
@@ -117,10 +93,10 @@ export const LabKidsView: React.FC<LabKidsViewProps> = ({
   };
 
   const trackIcons: Record<ScienceTrack, React.ReactNode> = {
-    natureza_terra: <Leaf className="w-5 h-5" />,
+    natureza_terra: <Plant className="w-5 h-5" />,
     forcas_natureza: <Flame className="w-5 h-5" />,
-    espaco_cosmos: <Rocket className="w-5 h-5" />,
-    corpo_saude: <HeartPulse className="w-5 h-5" />,
+    espaco_cosmos: <RocketLaunch className="w-5 h-5" />,
+    corpo_saude: <Heartbeat className="w-5 h-5" />,
     tecnologia_inovacao: <Cpu className="w-5 h-5" />,
   };
 
@@ -140,7 +116,7 @@ export const LabKidsView: React.FC<LabKidsViewProps> = ({
           {/* Left Column: Headline & Value Prop */}
           <div className="lg:col-span-7 space-y-6">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-purple-500/30 to-cyan-500/30 border border-purple-400/40 text-purple-200 text-xs sm:text-sm font-semibold tracking-wide backdrop-blur-md">
-              <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
+              <Sparkle className="w-4 h-4 text-amber-300 animate-pulse" />
               <span>NOVIDADE • CANAL OFICIAL DE CIÊNCIA & DESCOBERTAS</span>
             </div>
 
@@ -187,7 +163,7 @@ export const LabKidsView: React.FC<LabKidsViewProps> = ({
                   onClick={() => setShowUnlockModal(true)}
                   className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-base shadow-lg shadow-orange-500/30 hover:scale-105 active:scale-95 transition-all"
                 >
-                  <Lock className="w-5 h-5" />
+                  <LockKey className="w-5 h-5" />
                   Desbloquear Coleção Completa
                 </button>
               )}
@@ -235,7 +211,7 @@ export const LabKidsView: React.FC<LabKidsViewProps> = ({
 
           {/* Search Box */}
           <div className="relative w-full md:w-72">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <MagnifyingGlass className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
@@ -256,7 +232,7 @@ export const LabKidsView: React.FC<LabKidsViewProps> = ({
                 : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
             }`}
           >
-            <Sparkles className="w-4 h-4" />
+            <Sparkle className="w-4 h-4" />
             Todas as Aulas ({LAB_KIDS_EPISODES.length})
           </button>
 
@@ -310,12 +286,12 @@ export const LabKidsView: React.FC<LabKidsViewProps> = ({
                 <div className="absolute top-2 left-2">
                   {episode.isFreePreview ? (
                     <span className="px-2.5 py-1 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black uppercase tracking-wide shadow-md flex items-center gap-1">
-                      <Sparkles className="w-3 h-3" />
+                      <Sparkle className="w-3 h-3" />
                       Grátis
                     </span>
                   ) : !hasAccess ? (
                     <span className="px-2.5 py-1 rounded-full bg-amber-500/90 backdrop-blur-sm text-slate-950 text-[10px] font-black uppercase tracking-wide shadow-md flex items-center gap-1">
-                      <Lock className="w-3 h-3" />
+                      <LockKey className="w-3 h-3" />
                       Bloqueado
                     </span>
                   ) : null}
@@ -334,7 +310,7 @@ export const LabKidsView: React.FC<LabKidsViewProps> = ({
                   className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"
                 >
                   <div className="w-12 h-12 rounded-full bg-purple-600 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                    {isUnlocked ? <Play className="w-6 h-6 fill-current ml-0.5" /> : <Lock className="w-5 h-5" />}
+                    {isUnlocked ? <Play className="w-6 h-6 fill-current ml-0.5" /> : <LockKey className="w-5 h-5" />}
                   </div>
                 </button>
               </div>
@@ -364,7 +340,7 @@ export const LabKidsView: React.FC<LabKidsViewProps> = ({
                 {/* Action Footer */}
                 <div className="pt-2 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between">
                   <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
-                    <Award className="w-3.5 h-3.5" />
+                    <Medal className="w-3.5 h-3.5" />
                     +{episode.xpReward} XP
                   </span>
 
@@ -383,7 +359,7 @@ export const LabKidsView: React.FC<LabKidsViewProps> = ({
                       </>
                     ) : (
                       <>
-                        <Lock className="w-3.5 h-3.5" />
+                        <LockKey className="w-3.5 h-3.5" />
                         Desbloquear
                       </>
                     )}
@@ -416,7 +392,7 @@ export const LabKidsView: React.FC<LabKidsViewProps> = ({
               <div className="flex items-center justify-between p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50">
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-2xl bg-purple-600 text-white">
-                    <Tv className="w-5 h-5" />
+                    <Television className="w-5 h-5" />
                   </div>
                   <div>
                     <div className="text-xs font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider">
@@ -457,7 +433,7 @@ export const LabKidsView: React.FC<LabKidsViewProps> = ({
                       : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
                   }`}
                 >
-                  <HelpCircle className="w-4 h-4" />
+                  <Question className="w-4 h-4" />
                   Quiz do Cientista ({activeEpisode.quiz.length} Perguntas)
                 </button>
               </div>
@@ -492,7 +468,7 @@ export const LabKidsView: React.FC<LabKidsViewProps> = ({
                     {/* Call to Action Quiz */}
                     <div className="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-400/30">
                       <div className="flex items-center gap-3">
-                        <Award className="w-6 h-6 text-amber-500" />
+                        <Medal className="w-6 h-6 text-amber-500" />
                         <div>
                           <div className="text-sm font-extrabold text-slate-900 dark:text-white">
                             Pronto para o Desafio do Cientista?
@@ -598,7 +574,7 @@ export const LabKidsView: React.FC<LabKidsViewProps> = ({
                           }}
                           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 text-slate-800 dark:text-white font-bold text-xs transition-all"
                         >
-                          <RotateCcw className="w-4 h-4" />
+                          <ArrowCounterClockwise className="w-4 h-4" />
                           Tentar Novamente
                         </button>
                       )}
@@ -636,7 +612,7 @@ export const LabKidsView: React.FC<LabKidsViewProps> = ({
               </button>
 
               <div className="w-16 h-16 rounded-3xl bg-gradient-to-tr from-amber-500 to-orange-500 text-slate-950 flex items-center justify-center mx-auto shadow-xl">
-                <Lock className="w-8 h-8" />
+                <LockKey className="w-8 h-8" />
               </div>
 
               <div className="space-y-2">
@@ -650,15 +626,15 @@ export const LabKidsView: React.FC<LabKidsViewProps> = ({
 
               <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-700/50 text-left space-y-2 text-xs font-semibold text-slate-800 dark:text-slate-200">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
                   <span>30 Episódios Full HD sobre Planeta, Espaço, Corpo & Tech</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
                   <span>90 Perguntas de Quizzes pedagógicos com badges e XP</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
                   <span>Acesso em Celular, Tablet, Smart TV e Computador</span>
                 </div>
               </div>
@@ -671,7 +647,7 @@ export const LabKidsView: React.FC<LabKidsViewProps> = ({
                   }}
                   className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-black text-base shadow-lg shadow-purple-500/30 transition-all"
                 >
-                  <Sparkles className="w-5 h-5" />
+                  <Sparkle className="w-5 h-5" />
                   Garantir Acesso (Pagamento Único)
                 </a>
 

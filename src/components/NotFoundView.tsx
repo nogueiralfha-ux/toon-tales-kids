@@ -1,5 +1,6 @@
 import React from 'react';
-import { Home, BookOpen } from 'lucide-react';
+import { HouseLine } from '@phosphor-icons/react';
+import { StorybookOpenIcon } from './icons/BrandIcons';
 import { Button } from './ui/Button';
 
 interface NotFoundViewProps {
@@ -35,11 +36,11 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
 
         <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
           <Button variant="cinema" size="md" onClick={onGoHome}>
-            <Home className="w-4 h-4" />
+            <HouseLine className="w-4 h-4" weight="duotone" />
             <span>Voltar para o início</span>
           </Button>
           <Button variant="secondary" size="md" onClick={onGoCatalog}>
-            <BookOpen className="w-4 h-4" />
+            <StorybookOpenIcon className="w-4 h-4" />
             <span>Ver catálogo</span>
           </Button>
         </div>

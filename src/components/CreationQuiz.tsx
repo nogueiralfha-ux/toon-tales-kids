@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { QuizQuestion } from '../types';
 import { audioEngine } from '../services/audioEngine';
-import { Award, CheckCircle2, XCircle, RotateCcw, Sparkles, ArrowRight, ShieldCheck, BookOpen } from 'lucide-react';
+import { Medal, CheckCircle, XCircle, ArrowCounterClockwise, Sparkle, ArrowRight } from '@phosphor-icons/react';
+import { ParentalShieldEmblem, StorybookOpenIcon } from './icons/BrandIcons';
 
 interface CreationQuizProps {
   quizData: QuizQuestion[];
@@ -72,7 +73,7 @@ export const CreationQuiz: React.FC<CreationQuizProps> = ({
   if (!quizData || quizData.length === 0) {
     return (
       <div className="w-full bg-white border-2 border-slate-100 rounded-3xl p-8 text-center space-y-4">
-        <Award className="w-12 h-12 text-orange-500 mx-auto" />
+        <Medal className="w-12 h-12 text-orange-500 mx-auto" />
         <h3 className="text-xl font-black text-slate-900 font-brand">Quiz em Preparação</h3>
         <p className="text-xs text-slate-500">Este quiz estará disponível no próximo capítulo!</p>
       </div>
@@ -85,7 +86,7 @@ export const CreationQuiz: React.FC<CreationQuizProps> = ({
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b-2 border-slate-100 pb-5 mb-6">
         <div>
           <h3 className="text-xl font-black text-slate-900 flex items-center gap-2 font-brand">
-            <Award className="w-5 h-5 text-orange-500" />
+            <Medal className="w-5 h-5 text-orange-500" />
             Quiz Bíblico • {episodeTitle}
           </h3>
           <p className="text-xs text-slate-500 font-semibold mt-0.5">
@@ -107,7 +108,7 @@ export const CreationQuiz: React.FC<CreationQuizProps> = ({
               </span>
               {question.biblicalVerse && (
                 <span className="text-xs text-slate-600 font-mono font-bold flex items-center gap-1">
-                  <BookOpen className="w-3.5 h-3.5 text-orange-500" />
+                  <StorybookOpenIcon className="w-3.5 h-3.5 text-orange-500" />
                   {question.biblicalVerse}
                 </span>
               )}
@@ -142,7 +143,7 @@ export const CreationQuiz: React.FC<CreationQuizProps> = ({
                   className={`p-4 sm:p-4.5 rounded-2xl border text-left font-bold text-sm flex items-center justify-between transition-all duration-200 shadow-sm ${btnStyle}`}
                 >
                   <span>{opt}</span>
-                  {isAnswered && isCorrect && <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />}
+                  {isAnswered && isCorrect && <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0" />}
                   {isAnswered && isSelected && !isCorrect && <XCircle className="w-5 h-5 text-rose-500 shrink-0" />}
                 </button>
               );
@@ -157,7 +158,7 @@ export const CreationQuiz: React.FC<CreationQuizProps> = ({
                 : 'bg-orange-50 border-orange-300 text-orange-950'
             }`}>
               <p className="font-black mb-1 flex items-center gap-1 font-brand text-sm">
-                <Sparkles className="w-4 h-4 text-orange-500" />
+                <Sparkle className="w-4 h-4 text-orange-500" />
                 {selectedAnswer === question.correctIndex ? 'Excelente resposta!' : 'Quase lá! Veja a explicação:'}
               </p>
               <p className="font-medium">{question.explanation}</p>
@@ -182,7 +183,7 @@ export const CreationQuiz: React.FC<CreationQuizProps> = ({
         <div className="text-center py-6 space-y-6">
           <div className="p-8 sm:p-10 rounded-3xl bg-gradient-to-b from-orange-50 via-white to-amber-50 border-4 border-orange-300 shadow-xl max-w-lg mx-auto relative overflow-hidden">
             <div className="w-20 h-20 mx-auto rounded-3xl bg-orange-500 text-white flex items-center justify-center shadow-lg shadow-orange-200 mb-4">
-              <ShieldCheck className="w-10 h-10" />
+              <ParentalShieldEmblem className="w-10 h-10" />
             </div>
 
             <span className="text-xs font-black uppercase tracking-widest text-orange-600 font-brand">
@@ -206,7 +207,7 @@ export const CreationQuiz: React.FC<CreationQuizProps> = ({
             onClick={handleRestart}
             className="px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold font-brand inline-flex items-center gap-2 shadow-md transition-colors"
           >
-            <RotateCcw className="w-4 h-4" />
+            <ArrowCounterClockwise className="w-4 h-4" />
             <span>Jogar Novamente</span>
           </button>
         </div>

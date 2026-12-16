@@ -2,7 +2,7 @@ import React from 'react';
 import { Season, Episode } from '../data/catalog';
 import { ToonTalesArtwork } from './ToonTalesArtwork';
 import { Button } from './ui/Button';
-import { Play, Lock, ChevronRight } from 'lucide-react';
+import { Play, LockKey, CaretRight } from '@phosphor-icons/react';
 
 interface HeroesOfFaithSectionProps {
   season5: Season;
@@ -36,7 +36,7 @@ export const HeroesOfFaithSection: React.FC<HeroesOfFaithSectionProps> = ({
 
         <Button variant="secondary" size="sm" onClick={() => onOpenSeason(season5)}>
           <span>Ver temporada completa</span>
-          <ChevronRight className="w-4 h-4" />
+          <CaretRight className="w-4 h-4" />
         </Button>
       </div>
 
@@ -70,7 +70,7 @@ export const HeroesOfFaithSection: React.FC<HeroesOfFaithSectionProps> = ({
 
                 {!isAvailable && (
                   <span className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-ink/85 text-muted flex items-center justify-center">
-                    <Lock className="w-3.5 h-3.5" />
+                    <LockKey className="w-3.5 h-3.5" />
                   </span>
                 )}
 

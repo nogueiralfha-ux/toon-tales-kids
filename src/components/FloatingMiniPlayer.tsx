@@ -2,7 +2,7 @@ import React from 'react';
 import { Scene } from '../types';
 import { Episode } from '../data/catalog';
 import { ToonTalesArtwork } from './ToonTalesArtwork';
-import { Play, Pause, RotateCcw, FastForward, Maximize2 } from 'lucide-react';
+import { Play, Pause, ArrowCounterClockwise, FastForward, ArrowsOut } from '@phosphor-icons/react';
 
 interface FloatingMiniPlayerProps {
   currentEpisode: Episode;
@@ -81,7 +81,7 @@ export const FloatingMiniPlayer: React.FC<FloatingMiniPlayerProps> = ({
             aria-label="Cena anterior"
             className="w-8 h-8 rounded-[8px] bg-raised hover:bg-ink text-text hidden sm:flex items-center justify-center border border-line cursor-pointer"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <ArrowCounterClockwise className="w-3.5 h-3.5" />
           </button>
 
           <button
@@ -112,7 +112,7 @@ export const FloatingMiniPlayer: React.FC<FloatingMiniPlayerProps> = ({
             aria-label="Abrir player completo"
             className="w-8 h-8 rounded-[8px] bg-raised hover:bg-ink text-amber flex items-center justify-center border border-line cursor-pointer"
           >
-            <Maximize2 className="w-3.5 h-3.5" />
+            <ArrowsOut className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>

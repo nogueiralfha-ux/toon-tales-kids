@@ -2,7 +2,7 @@ import React from 'react';
 import { Episode, getEpisodeById } from '../data/catalog';
 import { ToonTalesArtwork } from './ToonTalesArtwork';
 import { Rail } from './ui/Rail';
-import { Play } from 'lucide-react';
+import { Play } from '@phosphor-icons/react';
 
 export interface ListeningProgressItem {
   episodeId: string;
@@ -44,7 +44,7 @@ export const ContinueListening: React.FC<ContinueListeningProps> = ({
               />
               <div className="absolute inset-0 bg-[#081813]/30 group-hover:bg-[#081813]/15 transition-colors flex items-center justify-center">
                 <span className="w-11 h-11 rounded-full bg-[#081813]/80 group-hover:bg-coral text-white flex items-center justify-center ring-1 ring-white/40 transition-colors">
-                  <Play className="w-4 h-4 fill-current ml-0.5" />
+                  <Play className="w-4 h-4 ml-0.5" weight="fill" />
                 </span>
               </div>
 

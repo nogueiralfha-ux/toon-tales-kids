@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Scene, ScriptLine } from '../types';
 import { audioEngine } from '../services/audioEngine';
-import { Play, Volume2, Sparkles, BookOpen, Music, Shield, Info, Heart, Layers } from 'lucide-react';
+import { Play, SpeakerHigh, Sparkle, MusicNote, Info, Heart, Stack } from '@phosphor-icons/react';
+import { StorybookOpenIcon, ParentalShieldEmblem } from './icons/BrandIcons';
 
 interface ScriptTeleprompterProps {
   scenes: Scene[];
@@ -54,7 +55,7 @@ export const ScriptTeleprompter: React.FC<ScriptTeleprompterProps> = ({
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b-2 border-slate-100 pb-5 mb-6">
         <div>
           <h3 className="text-xl font-black text-slate-900 flex items-center gap-2 font-brand">
-            <BookOpen className="w-5 h-5 text-orange-500" />
+            <StorybookOpenIcon className="w-5 h-5 text-orange-500" />
             Roteiro Cinematográfico & Direção Vocal
           </h3>
           <p className="text-xs text-slate-500 font-semibold mt-0.5">
@@ -186,13 +187,13 @@ export const ScriptTeleprompter: React.FC<ScriptTeleprompterProps> = ({
                   {/* Scene Environment & Music Notes */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-white p-3.5 rounded-2xl border border-slate-200/80 mb-4 shadow-sm">
                     <div className="flex items-start gap-2 text-slate-700">
-                      <Layers className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
+                      <Stack className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
                       <div>
                         <strong className="text-slate-900">Ambiente:</strong> {scene.environmentSummary}
                       </div>
                     </div>
                     <div className="flex items-start gap-2 text-slate-700">
-                      <Music className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
+                      <MusicNote className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
                       <div>
                         <strong className="text-slate-900">Trilha Sonora:</strong> {scene.musicDescription}
                       </div>
@@ -236,14 +237,14 @@ export const ScriptTeleprompter: React.FC<ScriptTeleprompterProps> = ({
 
                               {line.isInteractivePrompt && (
                                 <span className="inline-flex items-center gap-1 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 border border-amber-500 shadow-sm animate-pulse">
-                                  <Sparkles className="w-3 h-3 fill-current" />
+                                  <Sparkle className="w-3 h-3 fill-current" />
                                   PERGUNTA INTERATIVA ({line.pauseSeconds}s pausa)
                                 </span>
                               )}
 
                               {line.soundCue && (
                                 <span className="text-[11px] text-sky-700 font-semibold italic flex items-center gap-1">
-                                  <Sparkles className="w-3 h-3 text-sky-500" />
+                                  <Sparkle className="w-3 h-3 text-sky-500" />
                                   {line.soundCue}
                                 </span>
                               )}
@@ -353,7 +354,7 @@ export const ScriptTeleprompter: React.FC<ScriptTeleprompterProps> = ({
           {/* Mixing & Pacing Guidelines */}
           <div className="bg-white border-2 border-slate-100 p-5 sm:p-6 rounded-3xl shadow-sm">
             <h4 className="font-bold text-slate-900 text-sm mb-3.5 flex items-center gap-2 font-brand">
-              <Volume2 className="w-4 h-4 text-orange-500" />
+              <SpeakerHigh className="w-4 h-4 text-orange-500" />
               Diretrizes de Mixagem & Prioridade Sonora
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-center text-xs">
@@ -383,7 +384,7 @@ export const ScriptTeleprompter: React.FC<ScriptTeleprompterProps> = ({
         <div className="space-y-4">
           <div className="bg-amber-50 border-2 border-amber-200 p-5 rounded-3xl shadow-sm">
             <div className="flex items-center gap-2 text-amber-900 font-bold text-sm mb-2 font-brand">
-              <Shield className="w-4 h-4 text-amber-600" />
+              <ParentalShieldEmblem className="w-4 h-4 text-amber-600" />
               Compromisso com a Fidelidade Bíblica
             </div>
             <p className="text-xs text-slate-700 leading-relaxed">

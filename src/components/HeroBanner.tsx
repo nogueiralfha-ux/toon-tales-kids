@@ -3,7 +3,7 @@ import { HERO_BANNER_ITEMS } from '../data/heroBannersData';
 import { Episode, getEpisodeById } from '../data/catalog';
 import { ToonTalesArtwork } from './ToonTalesArtwork';
 import { Button } from './ui/Button';
-import { Play, Info, Plus, Check, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Play, Info, Plus, Check, CaretLeft, CaretRight } from '@phosphor-icons/react';
 
 interface HeroBannerProps {
   onPlayEpisode: (episode: Episode) => void;
@@ -55,9 +55,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       aria-label="História em destaque"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="relative w-full min-h-[76vh] sm:min-h-[82vh] lg:min-h-[86vh] flex items-end bg-ink overflow-hidden select-none"
+      className="relative w-full min-h-[100svh] sm:min-h-[100dvh] flex items-end bg-ink overflow-hidden select-none"
     >
-      {/* Arte full-bleed sem bordas ou cantos arredondados */}
+      {/* Arte full-bleed edge-to-edge estilo Netflix Billboard */}
       <div className="absolute inset-0 z-0">
         <ToonTalesArtwork
           key={currentItem.id}
@@ -67,14 +67,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           priority={currentIndex === 0}
           className="w-full h-full"
         />
-        {/* Gradiente esquerdo e base para contraste WCAG sem apagar o rosto à direita */}
-        <div className="absolute inset-y-0 left-0 w-full lg:w-[68%] bg-gradient-to-r from-[#081813] via-[#081813]/75 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#081813] via-[#081813]/60 to-transparent" />
-        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#081813]/75 to-transparent" />
+        {/* Gradientes sutis nas bordas para contraste WCAG sem esconder o cenário */}
+        <div className="absolute inset-y-0 left-0 w-full lg:w-[68%] bg-gradient-to-r from-[#081813]/95 via-[#081813]/55 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-t from-[#081813] via-[#081813]/65 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#081813]/80 via-[#081813]/25 to-transparent" />
       </div>
 
-      {/* Conteúdo cinematográfico alinhado à grade dos trilhos */}
-      <div className="relative z-10 w-full px-4 sm:px-8 lg:px-14 pt-28 pb-24 sm:pb-28 flex flex-col gap-5">
+      {/* Conteúdo cinematográfico ancorado na base da primeira tela */}
+      <div className="relative z-10 w-full px-4 sm:px-8 lg:px-14 pt-28 pb-24 sm:pb-28 lg:pb-32 flex flex-col gap-5">
         <div className="max-w-xl lg:max-w-2xl space-y-3">
           <div className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-amber">
             <span className="w-5 h-0.5 bg-coral inline-block" aria-hidden="true" />
@@ -98,7 +98,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               onClick={() => episode && onPlayEpisode(episode)}
               disabled={!episode}
             >
-              <Play className="w-5 h-5 fill-current" />
+              <Play className="w-5 h-5" weight="fill" />
               <span>Assistir agora</span>
             </Button>
 
@@ -108,7 +108,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 size="lg"
                 onClick={() => onOpenDetails(episode)}
               >
-                <Info className="w-5 h-5" />
+                <Info className="w-5 h-5" weight="duotone" />
                 <span>Mais detalhes</span>
               </Button>
             )}
@@ -124,7 +124,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   : 'bg-white/15 hover:bg-white/25 text-white backdrop-blur-sm'
               }`}
             >
-              {isFavorite ? <Check className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+              {isFavorite ? <Check className="w-5 h-5" weight="bold" /> : <Plus className="w-5 h-5" weight="bold" />}
             </button>
           </div>
 
@@ -151,7 +151,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 aria-label="Destaque anterior"
                 className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <CaretLeft className="w-4 h-4" weight="bold" />
               </button>
               <button
                 type="button"
@@ -159,7 +159,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 aria-label="Próximo destaque"
                 className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
               >
-                <ChevronRight className="w-4 h-4" />
+                <CaretRight className="w-4 h-4" weight="bold" />
               </button>
             </div>
           </div>

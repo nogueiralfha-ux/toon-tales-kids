@@ -2,7 +2,8 @@ import React from 'react';
 import { BIBLE_SEASONS } from '../data/catalog';
 import { CHARACTERS_DATA } from '../data/charactersData';
 import { ToonTalesArtwork } from './ToonTalesArtwork';
-import { Sparkles, Play, ShieldCheck, Heart, BookOpen, Star, Trophy, Users, CheckCircle2, ChevronRight, Moon, Award } from 'lucide-react';
+import { Sparkle, Play, Heart, Star, Trophy, UsersThree, CheckCircle, CaretRight, Medal } from '@phosphor-icons/react';
+import { ParentalShieldEmblem, StorybookOpenIcon, BedtimeMoonEmblem } from './icons/BrandIcons';
 import { motion } from 'motion/react';
 
 interface LandingPageViewProps {
@@ -25,7 +26,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
           <div className="space-y-6 text-center lg:text-left">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-black uppercase tracking-wider shadow-md font-brand">
-              <Sparkles className="w-4 h-4" />
+              <Sparkle className="w-4 h-4" />
               Plataforma Digital Infantil Premium
             </div>
 
@@ -55,17 +56,17 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                 onClick={onExploreCatalog}
                 className="px-6 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white backdrop-blur-md font-black text-xs sm:text-sm font-brand uppercase tracking-wider border-2 border-white/30 transition-all flex items-center gap-2 active:scale-95"
               >
-                <BookOpen className="w-4 h-4 text-amber-300" />
+                <StorybookOpenIcon className="w-4 h-4 text-amber-300" />
                 <span>Conhecer as Histórias</span>
               </button>
             </div>
 
             <div className="flex items-center justify-center lg:justify-start gap-6 pt-4 text-xs font-bold text-slate-400">
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" /> 100% Livre de Anúncios
+                <CheckCircle className="w-4 h-4 text-emerald-400" /> 100% Livre de Anúncios
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Seguro para Crianças
+                <CheckCircle className="w-4 h-4 text-emerald-400" /> Seguro para Crianças
               </span>
             </div>
           </div>
@@ -92,7 +93,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="bg-white border-2 border-orange-200 rounded-[28px] p-6 sm:p-8 shadow-sm space-y-3">
           <div className="w-14 h-14 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center mb-4">
-            <BookOpen className="w-7 h-7" />
+            <StorybookOpenIcon className="w-7 h-7" />
           </div>
           <h3 className="text-xl font-black text-slate-900 font-brand">
             A Bíblia em Áudio Cinematográfico
@@ -104,7 +105,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
 
         <div className="bg-white border-2 border-amber-200 rounded-[28px] p-6 sm:p-8 shadow-sm space-y-3">
           <div className="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
-            <Sparkles className="w-7 h-7" />
+            <Sparkle className="w-7 h-7" />
           </div>
           <h3 className="text-xl font-black text-slate-900 font-brand">
             Universo 3D de Personagens
@@ -116,7 +117,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
 
         <div className="bg-white border-2 border-emerald-200 rounded-[28px] p-6 sm:p-8 shadow-sm space-y-3">
           <div className="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4">
-            <ShieldCheck className="w-7 h-7" />
+            <ParentalShieldEmblem className="w-7 h-7" />
           </div>
           <h3 className="text-xl font-black text-slate-900 font-brand">
             Feito para Crianças & Pais
@@ -143,7 +144,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
             className="px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-black text-xs font-brand uppercase tracking-wider transition-colors flex items-center gap-1.5"
           >
             <span>Ver Catálogo</span>
-            <ChevronRight className="w-4 h-4" />
+            <CaretRight className="w-4 h-4" />
           </button>
         </div>
 

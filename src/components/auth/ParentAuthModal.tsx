@@ -1,22 +1,6 @@
 import React, { useState } from 'react';
-import {
-  X,
-  Lock,
-  Mail,
-  User,
-  Phone,
-  Sparkles,
-  CheckCircle2,
-  AlertCircle,
-  Eye,
-  EyeOff,
-  ArrowRight,
-  Shield,
-  Heart,
-  Smile,
-  KeyRound,
-  Loader2,
-} from 'lucide-react';
+import { X, LockKey, EnvelopeSimple, User, Phone, Sparkle, CheckCircle, WarningCircle, Eye, EyeSlash, ArrowRight, Heart, Smiley, Key, CircleNotch } from '@phosphor-icons/react';
+import { ParentalShieldEmblem } from '../icons/BrandIcons';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -166,7 +150,7 @@ export const ParentAuthModal: React.FC<ParentAuthModalProps> = ({
           {/* Header */}
           <div className="text-center mb-6">
             <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-500 text-slate-950 shadow-lg shadow-amber-500/30 mb-3">
-              <Sparkles className="w-7 h-7" />
+              <Sparkle className="w-7 h-7" />
             </div>
             <h2 className="text-2xl font-black bg-gradient-to-r from-amber-300 via-orange-300 to-yellow-200 bg-clip-text text-transparent">
               {mode === 'login' && 'Portal dos Pais'}
@@ -181,7 +165,7 @@ export const ParentAuthModal: React.FC<ParentAuthModalProps> = ({
 
             {isConfigured && (
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 mt-2 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-semibold text-emerald-400">
-                <Shield className="w-3 h-3" /> Supabase Conectado
+                <ParentalShieldEmblem className="w-3 h-3" /> Supabase Conectado
               </div>
             )}
           </div>
@@ -193,7 +177,7 @@ export const ParentAuthModal: React.FC<ParentAuthModalProps> = ({
               animate={{ opacity: 1, y: 0 }}
               className="mb-4 p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs flex items-center gap-2"
             >
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+              <WarningCircle className="w-4 h-4 shrink-0 text-red-400" />
               <span>{errorMessage}</span>
             </motion.div>
           )}
@@ -204,7 +188,7 @@ export const ParentAuthModal: React.FC<ParentAuthModalProps> = ({
               animate={{ opacity: 1, y: 0 }}
               className="mb-4 p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs flex items-center gap-2"
             >
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+              <CheckCircle className="w-4 h-4 shrink-0 text-emerald-400" />
               <span>{successMessage}</span>
             </motion.div>
           )}
@@ -251,7 +235,7 @@ export const ParentAuthModal: React.FC<ParentAuthModalProps> = ({
               <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-1.5">E-mail do Responsável</label>
                 <div className="relative">
-                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <EnvelopeSimple className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <input
                     type="email"
                     required
@@ -279,7 +263,7 @@ export const ParentAuthModal: React.FC<ParentAuthModalProps> = ({
                   </button>
                 </div>
                 <div className="relative">
-                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <LockKey className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
@@ -293,7 +277,7 @@ export const ParentAuthModal: React.FC<ParentAuthModalProps> = ({
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
                   >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {showPassword ? <EyeSlash className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
               </div>
@@ -305,7 +289,7 @@ export const ParentAuthModal: React.FC<ParentAuthModalProps> = ({
               >
                 {isLoading ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" /> Entrando...
+                    <CircleNotch className="w-4 h-4 animate-spin" /> Entrando...
                   </>
                 ) : (
                   <>
@@ -337,7 +321,7 @@ export const ParentAuthModal: React.FC<ParentAuthModalProps> = ({
               <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-1">E-mail</label>
                 <div className="relative">
-                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <EnvelopeSimple className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <input
                     type="email"
                     required
@@ -353,7 +337,7 @@ export const ParentAuthModal: React.FC<ParentAuthModalProps> = ({
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1">Senha</label>
                   <div className="relative">
-                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                    <LockKey className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                     <input
                       type={showPassword ? 'text' : 'password'}
                       required
@@ -382,7 +366,7 @@ export const ParentAuthModal: React.FC<ParentAuthModalProps> = ({
 
               <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-2xl space-y-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-amber-400">
-                  <Smile className="w-4 h-4" /> Perfil da Criança (Aventureiro)
+                  <Smiley className="w-4 h-4" /> Perfil da Criança (Aventureiro)
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   <div className="col-span-2">
@@ -415,7 +399,7 @@ export const ParentAuthModal: React.FC<ParentAuthModalProps> = ({
               >
                 {isLoading ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" /> Criando Conta...
+                    <CircleNotch className="w-4 h-4 animate-spin" /> Criando Conta...
                   </>
                 ) : (
                   <>
@@ -432,7 +416,7 @@ export const ParentAuthModal: React.FC<ParentAuthModalProps> = ({
               <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-1.5">E-mail Cadastrado</label>
                 <div className="relative">
-                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <EnvelopeSimple className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <input
                     type="email"
                     required
@@ -451,11 +435,11 @@ export const ParentAuthModal: React.FC<ParentAuthModalProps> = ({
               >
                 {isLoading ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" /> Enviando...
+                    <CircleNotch className="w-4 h-4 animate-spin" /> Enviando...
                   </>
                 ) : (
                   <>
-                    <KeyRound className="w-4 h-4" /> Enviar Link de Recuperação
+                    <Key className="w-4 h-4" /> Enviar Link de Recuperação
                   </>
                 )}
               </button>

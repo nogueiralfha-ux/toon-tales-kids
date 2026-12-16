@@ -1,6 +1,7 @@
 ﻿import React, { useState, useRef, useEffect } from 'react';
 import { Scene } from '../types';
-import { Play, Pause, RotateCcw, SkipBack, SkipForward, Sliders, Moon, Volume2, Sparkles, HelpCircle, CheckCircle2, FastForward } from 'lucide-react';
+import { Play, Pause, ArrowCounterClockwise, SkipBack, SkipForward, Faders, SpeakerHigh, Sparkle, Question, CheckCircle, FastForward } from '@phosphor-icons/react';
+import { BedtimeMoonEmblem } from './icons/BrandIcons';
 
 interface AudioPlayerControlsProps {
   audioUrl?: string;
@@ -179,7 +180,7 @@ export const AudioPlayerControls: React.FC<AudioPlayerControlsProps> = ({
             title="Voltar 15 segundos"
             className="p-3 rounded-2xl bg-white hover:bg-orange-50 text-slate-700 hover:text-orange-600 transition-colors border-2 border-slate-200 shadow-sm active:scale-95"
           >
-            <RotateCcw className="w-5 h-5" />
+            <ArrowCounterClockwise className="w-5 h-5" />
           </button>
 
           {/* Big Hero Play Button */}

@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { ACHIEVEMENTS_DATA, USER_LEVELS, Achievement } from '../data/achievementsData';
 import { Episode, ALL_EPISODES } from '../data/catalog';
 import { ToonTalesArtwork } from './ToonTalesArtwork';
-import { Trophy, Star, Sparkles, Heart, Headphones, BookOpen, Shield, Award, Check, Moon, Zap, User, Edit3 } from 'lucide-react';
+import { Trophy, Star, Sparkle, Heart, Medal, Check, Lightning, User, PencilSimple } from '@phosphor-icons/react';
+import { EditorialAudioWaveIcon, StorybookOpenIcon, ParentalShieldEmblem, BedtimeMoonEmblem } from './icons/BrandIcons';
 import { motion } from 'motion/react';
 
 interface ProfileViewProps {
@@ -96,7 +97,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     onClick={() => setIsEditingName(true)}
                     className="text-white/70 hover:text-white transition-colors"
                   >
-                    <Edit3 className="w-4 h-4" />
+                    <PencilSimple className="w-4 h-4" />
                   </button>
                 </>
               )}
@@ -147,7 +148,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="bg-white border-2 border-orange-200 rounded-[24px] p-5 shadow-sm space-y-1 text-center">
           <div className="w-12 h-12 mx-auto rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center mb-2">
-            <Headphones className="w-6 h-6" />
+            <EditorialAudioWaveIcon className="w-6 h-6" />
           </div>
           <span className="text-2xl sm:text-3xl font-black text-slate-900 font-brand">
             {18 + completedEpisodes.length}
@@ -177,7 +178,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
         <div className="bg-white border-2 border-sky-200 rounded-[24px] p-5 shadow-sm space-y-1 text-center">
           <div className="w-12 h-12 mx-auto rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center mb-2">
-            <BookOpen className="w-6 h-6" />
+            <StorybookOpenIcon className="w-6 h-6" />
           </div>
           <span className="text-2xl sm:text-3xl font-black text-slate-900 font-brand">
             5

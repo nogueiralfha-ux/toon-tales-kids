@@ -1,5 +1,5 @@
 import React from 'react';
-import { Star } from 'lucide-react';
+import { Star } from '@phosphor-icons/react';
 
 const testimonials = [
   {
@@ -60,7 +60,7 @@ export const SocialProofSection: React.FC = () => {
                 <div className="flex items-center gap-2.5">
                   <div className="flex items-center gap-0.5 text-[#F2542D]">
                     {[...Array(5)].map((_, j) => (
-                      <Star key={j} className="w-3.5 h-3.5 fill-current" />
+                      <Star key={j} className="w-3.5 h-3.5" weight="fill" />
                     ))}
                   </div>
                   <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#57534E]">

@@ -1,39 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import {
-  X,
-  Shield,
-  Crown,
-  Users,
-  DollarSign,
-  TrendingUp,
-  Headphones,
-  CheckCircle2,
-  AlertCircle,
-  Play,
-  RefreshCw,
-  Trash2,
-  ExternalLink,
-  MessageCircle,
-  Plus,
-  Edit,
-  Sliders,
-  Send,
-  Sparkles,
-  Calculator,
-  Zap,
-  Layers,
-  Database,
-  Cloud,
-  Check,
-  Printer,
-  Download,
-  FileText,
-  Palette,
-  BookOpen,
-  CloudLightning,
-  Wind,
-  Waves,
-} from 'lucide-react';
+import { X, UsersThree, CurrencyDollar, TrendUp, CheckCircle, WarningCircle, Play, ArrowsClockwise, Trash, ArrowSquareOut, ChatCircle, Plus, PencilSimple, Faders, PaperPlaneTilt, Sparkle, Calculator, Lightning, Stack, Database, Cloud, Check, Printer, DownloadSimple, FileText, CloudLightning, Wind, Waves } from '@phosphor-icons/react';
+import { ParentalShieldEmblem, FounderCrownEmblem, EditorialAudioWaveIcon, ColoringPaletteEmblem, StorybookOpenIcon } from './icons/BrandIcons';
 import { motion } from 'motion/react';
 import { authService, type UserAccount, type PlanType } from '../services/authService';
 import { asaasApiService, type WebhookLogItem } from '../services/asaasApiService';
@@ -400,7 +367,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
         <div className="p-5 sm:p-6 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-500 flex items-center justify-center text-slate-950 shadow-lg font-black font-brand">
-              <Crown className="w-6 h-6" />
+              <FounderCrownEmblem className="w-6 h-6" />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -443,7 +410,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 : 'text-slate-400 hover:text-white hover:bg-slate-800'
             }`}
           >
-            <TrendingUp className="w-3.5 h-3.5" />
+            <TrendUp className="w-3.5 h-3.5" />
             <span>Métricas & Geral</span>
           </button>
           <button
@@ -454,7 +421,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 : 'text-slate-400 hover:text-white hover:bg-slate-800'
             }`}
           >
-            <Users className="w-3.5 h-3.5" />
+            <UsersThree className="w-3.5 h-3.5" />
             <span>Usuários & Famílias ({users.length})</span>
           </button>
           <button
@@ -465,7 +432,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 : 'text-slate-400 hover:text-white hover:bg-slate-800'
             }`}
           >
-            <DollarSign className="w-3.5 h-3.5" />
+            <CurrencyDollar className="w-3.5 h-3.5" />
             <span>Leads & Carrinho ({leads.length})</span>
           </button>
           <button
@@ -476,7 +443,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 : 'text-slate-400 hover:text-white hover:bg-slate-800'
             }`}
           >
-            <Sliders className="w-3.5 h-3.5" />
+            <Faders className="w-3.5 h-3.5" />
             <span>APIs & Webhook Asaas</span>
           </button>
           <button
@@ -509,7 +476,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 : 'text-slate-400 hover:text-white hover:bg-slate-800'
             }`}
           >
-            <Headphones className="w-3.5 h-3.5" />
+            <EditorialAudioWaveIcon className="w-3.5 h-3.5" />
             <span>Catálogo (34 Eps)</span>
           </button>
           <button
@@ -520,7 +487,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 : 'text-purple-300 hover:text-white hover:bg-slate-800 border border-purple-500/30'
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkle className="w-3.5 h-3.5" />
             <span>🎙️ Estúdio de Dublagem</span>
           </button>
           <button
@@ -546,7 +513,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 <div className="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 space-y-2">
                   <div className="flex items-center justify-between text-slate-400 text-xs font-bold">
                     <span>Famílias / Alunos</span>
-                    <Users className="w-4 h-4 text-amber-400" />
+                    <UsersThree className="w-4 h-4 text-amber-400" />
                   </div>
                   <div className="text-3xl font-black font-brand text-amber-300">
                     {users.length}
@@ -557,7 +524,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 <div className="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 space-y-2">
                   <div className="flex items-center justify-between text-slate-400 text-xs font-bold">
                     <span>Leads Capturados</span>
-                    <TrendingUp className="w-4 h-4 text-emerald-400" />
+                    <TrendUp className="w-4 h-4 text-emerald-400" />
                   </div>
                   <div className="text-3xl font-black font-brand text-emerald-300">
                     {leads.length}
@@ -568,7 +535,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 <div className="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 space-y-2">
                   <div className="flex items-center justify-between text-slate-400 text-xs font-bold">
                     <span>Faturamento Estimado</span>
-                    <DollarSign className="w-4 h-4 text-sky-400" />
+                    <CurrencyDollar className="w-4 h-4 text-sky-400" />
                   </div>
                   <div className="text-3xl font-black font-brand text-sky-300">
                     R$ {totalRevenueEst.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
@@ -579,7 +546,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 <div className="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 space-y-2">
                   <div className="flex items-center justify-between text-slate-400 text-xs font-bold">
                     <span>Episódios no Ar</span>
-                    <Headphones className="w-4 h-4 text-purple-400" />
+                    <EditorialAudioWaveIcon className="w-4 h-4 text-purple-400" />
                   </div>
                   <div className="text-3xl font-black font-brand text-purple-300">
                     34 Episódios
@@ -601,7 +568,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     className="p-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 flex items-center justify-between text-xs font-bold transition-all"
                   >
                     <span>Painel do Asaas</span>
-                    <ExternalLink className="w-4 h-4 text-amber-400" />
+                    <ArrowSquareOut className="w-4 h-4 text-amber-400" />
                   </a>
                   <a
                     href="https://wa.me/5516997327255"
@@ -610,7 +577,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     className="p-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 flex items-center justify-between text-xs font-bold transition-all"
                   >
                     <span>WhatsApp de Suporte</span>
-                    <MessageCircle className="w-4 h-4 text-emerald-400" />
+                    <ChatCircle className="w-4 h-4 text-emerald-400" />
                   </a>
                   <button
                     onClick={() => setActiveTab('webhooks')}
@@ -735,7 +702,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                           rel="noopener noreferrer"
                           className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold font-brand flex items-center gap-1.5 transition-colors"
                         >
-                          <MessageCircle className="w-3.5 h-3.5" />
+                          <ChatCircle className="w-3.5 h-3.5" />
                           <span>WhatsApp</span>
                         </a>
                       )}
@@ -763,7 +730,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     onClick={handleClearLeads}
                     className="px-3 py-1.5 rounded-xl bg-rose-900/40 hover:bg-rose-900/60 border border-rose-700/50 text-rose-300 text-xs font-bold flex items-center gap-1.5 transition-colors"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash className="w-3.5 h-3.5" />
                     <span>Limpar Leads</span>
                   </button>
                 )}
@@ -808,7 +775,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                         rel="noopener noreferrer"
                         className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs font-brand uppercase tracking-wider flex items-center gap-2 shadow-md transition-all shrink-0"
                       >
-                        <MessageCircle className="w-4 h-4 fill-current" />
+                        <ChatCircle className="w-4 h-4 fill-current" />
                         <span>Chamar no WhatsApp</span>
                       </a>
                     </div>
@@ -824,7 +791,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
               {/* Simulation Sandbox */}
               <div className="bg-slate-800/80 border-2 border-amber-400/40 rounded-3xl p-6 space-y-4">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-amber-400" />
+                  <Sparkle className="w-5 h-5 text-amber-400" />
                   <h3 className="font-brand font-black text-base text-amber-300">
                     Simulador de Venda Aprovada (Asaas Webhook Sandbox)
                   </h3>
@@ -835,7 +802,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
 
                 {simFeedback && (
                   <div className="p-3 rounded-xl bg-emerald-950/80 border border-emerald-400 text-emerald-300 text-xs font-bold flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+                    <CheckCircle className="w-4 h-4 shrink-0 text-emerald-400" />
                     <span>{simFeedback}</span>
                   </div>
                 )}
@@ -870,7 +837,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     type="submit"
                     className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs font-brand uppercase tracking-wider shadow-md flex items-center justify-center gap-1.5"
                   >
-                    <Send className="w-3.5 h-3.5" />
+                    <PaperPlaneTilt className="w-3.5 h-3.5" />
                     <span>Simular Compra</span>
                   </button>
                 </form>
@@ -941,7 +908,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                   </p>
                 </div>
                 <div className="flex items-center gap-2 bg-emerald-900/40 px-3 py-1.5 rounded-xl border border-emerald-400/30 shrink-0">
-                  <Sparkles className="w-4 h-4 text-amber-300" />
+                  <Sparkle className="w-4 h-4 text-amber-300" />
                   <span className="text-xs font-bold text-amber-200 font-brand">Margem Média: 96%</span>
                 </div>
               </div>
@@ -994,7 +961,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 {/* Inputs Left Column */}
                 <div className="lg:col-span-6 space-y-4">
                   <h4 className="font-brand font-black text-sm text-amber-300 uppercase tracking-wider flex items-center gap-2">
-                    <Sliders className="w-4 h-4" />
+                    <Faders className="w-4 h-4" />
                     1. Parâmetros de Produção & Venda
                   </h4>
 
@@ -1192,7 +1159,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                       Conexão de Produção
                     </span>
                     <h4 className="text-base sm:text-lg font-black font-brand text-white flex items-center gap-2">
-                      <Zap className="w-5 h-5 text-amber-400" />
+                      <Lightning className="w-5 h-5 text-amber-400" />
                       Chaves de API das Inteligências Artificiais
                     </h4>
                   </div>
@@ -1246,7 +1213,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <h5 className="font-brand font-black text-xs text-purple-300 uppercase tracking-wider flex items-center gap-1.5">
-                      <Headphones className="w-4 h-4" />
+                      <EditorialAudioWaveIcon className="w-4 h-4" />
                       Laboratório de Teste de Áudio
                     </h5>
                     <div className="flex items-center gap-1.5">
@@ -1285,7 +1252,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                         disabled={isGeneratingVoice}
                         className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-black font-brand text-xs uppercase tracking-wider transition-all shrink-0 flex items-center gap-1.5 shadow-md active:scale-95"
                       >
-                        {isGeneratingVoice ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5 fill-current" />}
+                        {isGeneratingVoice ? <ArrowsClockwise className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5 fill-current" />}
                         <span>Ouvir</span>
                       </button>
                     </div>
@@ -1309,7 +1276,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
                   <div className="flex items-center justify-between">
                     <h5 className="font-brand font-black text-xs text-sky-300 uppercase tracking-wider flex items-center gap-1.5">
-                      <Sparkles className="w-4 h-4 text-sky-400" />
+                      <Sparkle className="w-4 h-4 text-sky-400" />
                       Laboratório de Roteiros Bíblicos com Gemini 1.5 (Plano Grátis)
                     </h5>
                     <span className="text-[10px] text-slate-400">Geração de Roteiro + Quiz</span>
@@ -1336,7 +1303,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                       disabled={isGeneratingStory}
                       className="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-slate-950 font-black font-brand text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 shadow-md"
                     >
-                      {isGeneratingStory ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                      {isGeneratingStory ? <ArrowsClockwise className="w-3.5 h-3.5 animate-spin" /> : <Sparkle className="w-3.5 h-3.5" />}
                       <span>Gerar Roteiro IA</span>
                     </button>
                   </div>
@@ -1374,7 +1341,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                       Produção Digital $0
                     </span>
                     <h3 className="font-brand font-black text-lg sm:text-xl text-white flex items-center gap-2">
-                      <Palette className="w-5 h-5 text-orange-400" />
+                      <ColoringPaletteEmblem className="w-5 h-5 text-orange-400" />
                       Fábrica de PDFs & Páginas A4 para Colorir
                     </h3>
                   </div>
@@ -1397,7 +1364,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 <div className="lg:col-span-5 space-y-4 bg-slate-950/80 p-5 rounded-3xl border border-slate-800">
                   <div className="flex items-center justify-between">
                     <h4 className="font-brand font-black text-xs text-amber-300 uppercase tracking-wider flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-amber-400" />
+                      <Sparkle className="w-4 h-4 text-amber-400" />
                       1. Escolher Modelo ou Criar Novo
                     </h4>
                     <span className="text-[10px] text-emerald-400 font-bold">100% Grátis</span>
@@ -1540,9 +1507,9 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                       className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 disabled:opacity-50 text-slate-950 font-black font-brand text-xs uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 active:scale-95 transition-all mt-2"
                     >
                       {isGeneratingPdfArt || isPdfImageLoading ? (
-                        <RefreshCw className="w-4 h-4 animate-spin" />
+                        <ArrowsClockwise className="w-4 h-4 animate-spin" />
                       ) : (
-                        <Sparkles className="w-4 h-4" />
+                        <Sparkle className="w-4 h-4" />
                       )}
                       <span>{isGeneratingPdfArt || isPdfImageLoading ? 'Gerando Desenho com IA...' : '✨ Gerar Nova Arte com IA (Custo $0)'}</span>
                     </button>
@@ -1553,7 +1520,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 <div className="lg:col-span-7 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-400 flex items-center gap-1.5">
-                      <BookOpen className="w-3.5 h-3.5 text-amber-400" />
+                      <StorybookOpenIcon className="w-3.5 h-3.5 text-amber-400" />
                       Pré-visualização Oficial em Folha A4
                     </span>
                     <a
@@ -1562,7 +1529,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                       rel="noopener noreferrer"
                       className="text-xs text-sky-400 hover:underline flex items-center gap-1 font-bold"
                     >
-                      <Download className="w-3.5 h-3.5" />
+                      <DownloadSimple className="w-3.5 h-3.5" />
                       <span>Abrir Imagem em Nova Aba</span>
                     </a>
                   </div>
@@ -1656,7 +1623,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
           {activeTab === 'dubbing' && (
             <div className="space-y-4">
               <h3 className="font-brand font-black text-lg text-slate-100 flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-purple-400" />
+                <Sparkle className="w-5 h-5 text-purple-400" />
                 Estúdio de Dublagem ElevenLabs
               </h3>
               <p className="text-xs text-slate-400">
@@ -1710,7 +1677,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                               disabled={dubbingLoadingLineId === line.id}
                               className="flex-1 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white text-[10px] font-bold flex items-center justify-center gap-1 transition-all"
                             >
-                              {dubbingLoadingLineId === line.id ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Play className="w-3 h-3" />}
+                              {dubbingLoadingLineId === line.id ? <ArrowsClockwise className="w-3 h-3 animate-spin" /> : <Play className="w-3 h-3" />}
                               Gerar
                             </button>
                             {dubbingAudioUrls[line.id] && (
@@ -1719,7 +1686,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                 download={`${dubbingEpisodeId}_${line.id}.mp3`}
                                 className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold flex items-center justify-center transition-all"
                               >
-                                <Download className="w-3 h-3" />
+                                <DownloadSimple className="w-3 h-3" />
                               </a>
                             )}
                           </div>
@@ -1780,14 +1747,14 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     disabled={isGeneratingSfx || !sfxPrompt.trim()}
                     className="w-full sm:w-auto px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white font-bold flex items-center justify-center gap-2 transition-all shadow-lg shadow-sky-600/20"
                   >
-                    {isGeneratingSfx ? <RefreshCw className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5" />}
+                    {isGeneratingSfx ? <ArrowsClockwise className="w-5 h-5 animate-spin" /> : <Sparkle className="w-5 h-5" />}
                     Gerar Efeito Sonoro
                   </button>
                 </div>
 
                 {sfxError && (
                   <div className="mt-4 p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 flex items-center gap-3">
-                    <AlertCircle className="w-5 h-5 shrink-0" />
+                    <WarningCircle className="w-5 h-5 shrink-0" />
                     <p className="text-sm font-medium">{sfxError}</p>
                   </div>
                 )}
@@ -1800,7 +1767,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                       download={`sfx_${sfxPrompt.substring(0, 15).replace(/\s+/g, '_')}.mp3`}
                       className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center gap-2 transition-all shadow-lg shadow-emerald-600/20"
                     >
-                      <Download className="w-4 h-4" />
+                      <DownloadSimple className="w-4 h-4" />
                       Baixar MP3 Definitivo
                     </a>
                   </div>

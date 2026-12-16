@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { X, Award, Crown, CheckCircle2, MessageCircle, Sparkles } from 'lucide-react';
+import { X, Medal, CheckCircle, WhatsappLogo, Sparkle } from '@phosphor-icons/react';
+import { FounderCrownEmblem } from './icons/BrandIcons';
 
 interface AmbassadorModalProps {
   isOpen: boolean;
@@ -50,7 +51,7 @@ export const AmbassadorModal: React.FC<AmbassadorModalProps> = ({ isOpen, onClos
         <div className="bg-[#091C16] px-6 py-5 flex items-center justify-between border-b border-white/10">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
-              <Crown className="w-5 h-5 text-[#D4942A]" />
+              <FounderCrownEmblem className="w-5 h-5 text-[#D4942A]" />
             </div>
             <div>
               <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#D4942A]">
@@ -68,14 +69,14 @@ export const AmbassadorModal: React.FC<AmbassadorModalProps> = ({ isOpen, onClos
             aria-label="Fechar programa de embaixadores"
             className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" weight="bold" />
           </button>
         </div>
 
         <div className="p-6 sm:p-8 overflow-y-auto space-y-6 flex-1 text-sm">
           <div className="p-5 rounded-2xl bg-[#153127] border border-white/10 space-y-2">
             <h3 className="font-bold text-[#D4942A] text-base flex items-center gap-2">
-              <Sparkles className="w-4 h-4" />
+              <Sparkle className="w-4 h-4" weight="duotone" />
               <span>Compartilhe histórias bíblicas com famílias e escolas</span>
             </h3>
             <p className="text-[#FAF5EC]/80 leading-relaxed text-xs sm:text-sm">
@@ -86,7 +87,7 @@ export const AmbassadorModal: React.FC<AmbassadorModalProps> = ({ isOpen, onClos
 
           <div className="space-y-3">
             <h4 className="font-bold text-white text-xs uppercase tracking-wider flex items-center gap-2">
-              <Award className="w-4 h-4 text-[#F2542D]" />
+              <Medal className="w-4 h-4 text-[#F2542D]" weight="duotone" />
               <span>Níveis de Comissão</span>
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
@@ -149,7 +150,7 @@ export const AmbassadorModal: React.FC<AmbassadorModalProps> = ({ isOpen, onClos
               'Repasse transparente via PIX pela conta Asaas',
             ].map((item) => (
               <div key={item} className="flex items-center gap-2 p-2.5 rounded-xl bg-white/[0.04]">
-                <CheckCircle2 className="w-4 h-4 text-[#D4942A] shrink-0" />
+                <CheckCircle className="w-4 h-4 text-[#D4942A] shrink-0" weight="duotone" />
                 <span>{item}</span>
               </div>
             ))}
@@ -161,7 +162,7 @@ export const AmbassadorModal: React.FC<AmbassadorModalProps> = ({ isOpen, onClos
             rel="noopener noreferrer"
             className="w-full py-3.5 px-6 rounded-full bg-[#F2542D] hover:bg-[#D9421E] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors"
           >
-            <MessageCircle className="w-4 h-4" />
+            <WhatsappLogo className="w-4 h-4" weight="duotone" />
             <span>Cadastrar meu link de Embaixador no WhatsApp</span>
           </a>
         </div>

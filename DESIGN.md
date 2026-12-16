@@ -66,7 +66,7 @@ Carregada via Google Fonts em `index.html`:
 
 ## 4. Regras Anti-Vibecoding Obrigatórias
 
-1. **Zero emojis como ícones de UI:** usar apenas ícones vetoriais `lucide-react` com tamanho e traço consistentes.
+1. **Zero emojis e zero ícones genéricos:** usar ícones autorais SVG multi-tom em `src/components/icons/BrandIcons.tsx` (`EditorialAudioWaveIcon`, `StorybookOpenIcon`, `FounderCrownEmblem`, `ParentalShieldEmblem`, `TrilingualGlobeEmblem`, `LabKidsBeakerEmblem`, `ColoringPaletteEmblem`, `BedtimeMoonEmblem`) combinados com `@phosphor-icons/react` (`weight="duotone"` / `"fill"` / `"bold"`).
 2. **Sem falsas urgências:** nada de notificações fictícias de compra ou contadores regressivos falsos.
 3. **Enquadramento humano:** retratos de personagens usam `object-cover` alinhado ao terço superior (`object-[50%_18%]`) para nunca cortar o topo da cabeça.
 4. **Hovers estáveis:** transições em cor/borda/imagem interna (`duration-200`) sem deslocar cards vizinhos.

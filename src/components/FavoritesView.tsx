@@ -2,7 +2,7 @@ import React from 'react';
 import { ALL_EPISODES, Episode } from '../data/catalog';
 import { PosterCard } from './ui/PosterCard';
 import { Button } from './ui/Button';
-import { Heart, Compass } from 'lucide-react';
+import { Heart, Compass } from '@phosphor-icons/react';
 
 interface FavoritesViewProps {
   favorites: string[];

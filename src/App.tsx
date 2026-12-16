@@ -19,7 +19,8 @@ import { cleanLabel } from './components/ui/label';
 import { matchRoute } from './routes';
 import { navigate, useRoute } from './lib/router';
 import { useDocumentHead } from './lib/useDocumentHead';
-import { Heart, BookOpen, ShieldCheck, Star, ArrowLeft, Headphones, Palette, Film, Languages } from 'lucide-react';
+import { IconContext, Heart, Star, ArrowLeft, FilmStrip, Translate } from '@phosphor-icons/react';
+import { StorybookOpenIcon, ParentalShieldEmblem, EditorialAudioWaveIcon, ColoringPaletteEmblem } from './components/icons/BrandIcons';
 
 const HeroesOfFaithSection = lazy(() =>
   import('./components/HeroesOfFaithSection').then((m) => ({ default: m.HeroesOfFaithSection }))
@@ -398,7 +399,8 @@ export default function App() {
       : 'bg-ink text-text pb-20 lg:pb-0';
 
   return (
-    <div className={`min-h-screen ${rootThemeClass} flex flex-col selection:bg-coral selection:text-white font-sans antialiased`}>
+    <IconContext.Provider value={{ weight: 'duotone' }}>
+      <div className={`min-h-screen ${rootThemeClass} flex flex-col selection:bg-coral selection:text-white font-sans antialiased`}>
       {/* Top Navbar */}
       <Navbar
         activeTab={activeTab}
@@ -751,7 +753,7 @@ export default function App() {
                         playerMode === 'video' ? 'bg-coral text-white' : 'text-muted hover:text-text'
                       }`}
                     >
-                      <Film className="w-3.5 h-3.5" />
+                      <FilmStrip className="w-3.5 h-3.5" />
                       <span>Vídeo HD</span>
                     </button>
                     <button
@@ -764,7 +766,7 @@ export default function App() {
                         playerMode === 'audio' ? 'bg-coral text-white' : 'text-muted hover:text-text'
                       }`}
                     >
-                      <Headphones className="w-3.5 h-3.5" />
+                      <EditorialAudioWaveIcon className="w-3.5 h-3.5" />
                       <span>Audiolivro</span>
                     </button>
                   </div>
@@ -772,7 +774,7 @@ export default function App() {
 
                 <div className="flex items-center gap-1 bg-surface p-1 rounded-[var(--radius-card)] border border-line">
                   <span className="text-[11px] font-bold text-muted px-2 hidden sm:inline-flex items-center gap-1">
-                    <Languages className="w-3.5 h-3.5 text-amber" />
+                    <Translate className="w-3.5 h-3.5 text-amber" />
                     Idioma:
                   </span>
                   {(['pt', 'en', 'es'] as const).map((langCode) => (
@@ -798,7 +800,7 @@ export default function App() {
                     rel="noopener noreferrer"
                     className="px-3.5 py-2 rounded-[var(--radius-card)] bg-surface hover:bg-raised text-text text-xs font-bold border border-line flex items-center gap-1.5"
                   >
-                    <BookOpen className="w-3.5 h-3.5 text-amber" />
+                    <StorybookOpenIcon className="w-3.5 h-3.5 text-amber" />
                     <span>Livro PDF</span>
                   </a>
                 )}
@@ -810,7 +812,7 @@ export default function App() {
                     rel="noopener noreferrer"
                     className="px-3.5 py-2 rounded-[var(--radius-card)] bg-surface hover:bg-raised text-text text-xs font-bold border border-line flex items-center gap-1.5"
                   >
-                    <Palette className="w-3.5 h-3.5 text-coral" />
+                    <ColoringPaletteEmblem className="w-3.5 h-3.5 text-coral" />
                     <span>Colorir PDF</span>
                   </a>
                 ) : (
@@ -819,7 +821,7 @@ export default function App() {
                     onClick={() => setIsColoringModalOpen(true)}
                     className="px-3.5 py-2 rounded-[var(--radius-card)] bg-surface hover:bg-raised text-text text-xs font-bold border border-line flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Palette className="w-3.5 h-3.5 text-coral" />
+                    <ColoringPaletteEmblem className="w-3.5 h-3.5 text-coral" />
                     <span>Estúdio de Pintura</span>
                   </button>
                 )}
@@ -829,7 +831,7 @@ export default function App() {
                   onClick={() => setActiveTab('script')}
                   className="px-3.5 py-2 rounded-[var(--radius-card)] bg-surface hover:bg-raised text-text text-xs font-bold border border-line flex items-center gap-1.5 cursor-pointer"
                 >
-                  <BookOpen className="w-3.5 h-3.5 text-amber" />
+                  <StorybookOpenIcon className="w-3.5 h-3.5 text-amber" />
                   <span>Roteiro</span>
                 </button>
                 <button
@@ -921,7 +923,7 @@ export default function App() {
               </div>
 
               <div className="bg-surface border border-line rounded-[var(--radius-card)] p-5 flex items-start gap-3.5">
-                <ShieldCheck className="w-5 h-5 text-amber shrink-0 mt-0.5" />
+                <ParentalShieldEmblem className="w-5 h-5 text-amber shrink-0 mt-0.5" />
                 <div>
                   <h2 className="font-bold text-text text-sm font-brand">Adequado para crianças</h2>
                   <p className="text-xs text-muted mt-1 leading-relaxed">
@@ -1204,6 +1206,7 @@ export default function App() {
 
       {/* Loading Transition Overlay */}
       {isLoadingTransition && <LoadingScreen />}
-    </div>
+      </div>
+    </IconContext.Provider>
   );
 }

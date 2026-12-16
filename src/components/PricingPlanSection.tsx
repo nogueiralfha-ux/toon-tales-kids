@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Check, Sparkles, Crown, Zap, ShieldCheck, ArrowRight, Loader2 } from 'lucide-react';
+import { Check, Sparkle, Lightning, ArrowRight, CircleNotch } from '@phosphor-icons/react';
+import { FounderCrownEmblem, ParentalShieldEmblem } from './icons/BrandIcons';
 import { motion } from 'motion/react';
 import { useAuth } from '../contexts/AuthContext';
 import { subscriptionService, SUBSCRIPTION_PLANS, PlanDetails } from '../services/subscriptionService';
@@ -58,7 +59,7 @@ export const PricingPlanSection: React.FC<PricingPlanSectionProps> = ({ onPlanSe
       {/* Header */}
       <div className="text-center max-w-3xl mx-auto mb-12 relative z-10">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 font-bold text-xs uppercase tracking-wider mb-4">
-          <Crown className="w-4 h-4 text-amber-400" /> Planos para Toda a Família
+          <FounderCrownEmblem className="w-4 h-4 text-amber-400" /> Planos para Toda a Família
         </div>
         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
           Investimento Eterno no{' '}
@@ -105,7 +106,7 @@ export const PricingPlanSection: React.FC<PricingPlanSectionProps> = ({ onPlanSe
                 {/* Plan Title */}
                 <div className="flex justify-between items-start mb-2">
                   <h3 className="text-xl font-bold text-white">{plan.name}</h3>
-                  {isHighlight && <Sparkles className="w-5 h-5 text-amber-400 shrink-0" />}
+                  {isHighlight && <Sparkle className="w-5 h-5 text-amber-400 shrink-0" />}
                 </div>
 
                 <p className="text-xs text-slate-400 min-h-[36px] mb-6">{plan.description}</p>
@@ -147,11 +148,11 @@ export const PricingPlanSection: React.FC<PricingPlanSectionProps> = ({ onPlanSe
                 >
                   {loadingPlan === plan.slug ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin" /> Processando...
+                      <CircleNotch className="w-4 h-4 animate-spin" /> Processando...
                     </>
                   ) : isCurrentPlan ? (
                     <>
-                      <ShieldCheck className="w-4 h-4" /> Plano Atual Ativo
+                      <ParentalShieldEmblem className="w-4 h-4" /> Plano Atual Ativo
                     </>
                   ) : isHighlight ? (
                     <>
@@ -171,7 +172,7 @@ export const PricingPlanSection: React.FC<PricingPlanSectionProps> = ({ onPlanSe
 
       {/* Security note */}
       <div className="mt-8 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
-        <ShieldCheck className="w-4 h-4 text-emerald-400" />
+        <ParentalShieldEmblem className="w-4 h-4 text-emerald-400" />
         <span>Garantia incondicional de 7 dias • Pagamento seguro e criptografado</span>
       </div>
     </section>

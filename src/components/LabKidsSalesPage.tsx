@@ -1,31 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Sparkles,
-  Play,
-  CheckCircle2,
-  Lock,
-  Unlock,
-  ShieldCheck,
-  Star,
-  Award,
-  Zap,
-  ArrowRight,
-  Tv,
-  Smartphone,
-  Tablet,
-  Laptop,
-  HelpCircle,
-  MessageCircle,
-  Flame,
-  Rocket,
-  HeartPulse,
-  Cpu,
-  Leaf,
-  Clock,
-  Gift,
-  ChevronDown,
-  Volume2,
-} from 'lucide-react';
+import { Sparkle, Play, CheckCircle, LockKey, LockOpen, Star, Medal, Lightning, ArrowRight, Television, DeviceMobile, DeviceTablet, Laptop, Question, ChatCircle, Flame, RocketLaunch, Heartbeat, Cpu, Plant, Clock, Gift, CaretDown, SpeakerHigh } from '@phosphor-icons/react';
+import { ParentalShieldEmblem } from './icons/BrandIcons';
 import { motion, AnimatePresence } from 'motion/react';
 import { LAB_KIDS_EPISODES, SCIENCE_TRACKS } from '../data/labKidsData';
 import { CheckoutLeadModal } from './CheckoutLeadModal';
@@ -129,7 +104,7 @@ export const LabKidsSalesPage: React.FC<LabKidsSalesPageProps> = ({
       {/* 1. TOPO DE URGÊNCIA & NOTIFICAÇÃO                            */}
       {/* ------------------------------------------------------------- */}
       <div className="w-full bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 text-white py-2 px-4 text-center text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-md">
-        <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
+        <Sparkle className="w-4 h-4 text-amber-300 animate-pulse" />
         <span>OFERTA DE LANÇAMENTO LAB KIDS • 30 VÍDEOS + QUIZZES COM 70% OFF</span>
         <span className="hidden md:inline font-mono bg-black/30 px-2 py-0.5 rounded-md border border-white/20">
           ⏰ Encerra em: {String(timeLeft.hours).padStart(2, '0')}h : {String(timeLeft.minutes).padStart(2, '0')}m : {String(timeLeft.seconds).padStart(2, '0')}s
@@ -176,7 +151,7 @@ export const LabKidsSalesPage: React.FC<LabKidsSalesPageProps> = ({
             }}
             className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white text-xs font-black uppercase tracking-wider shadow-md shadow-emerald-400/30 hover:scale-105 active:scale-95 transition-all flex items-center gap-1"
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkle className="w-3.5 h-3.5" />
             <span>Garantir Vaga</span>
           </button>
         </div>
@@ -189,7 +164,7 @@ export const LabKidsSalesPage: React.FC<LabKidsSalesPageProps> = ({
         
         {/* Headline Badge */}
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-100 border border-purple-300 text-purple-800 text-xs sm:text-sm font-extrabold shadow-xs">
-          <Sparkles className="w-4 h-4 text-purple-600 animate-spin" />
+          <Sparkle className="w-4 h-4 text-purple-600 animate-spin" />
           <span>O Melhor e Mais Completo Conteúdo Educativo Infantil do Brasil</span>
         </div>
 
@@ -233,21 +208,21 @@ export const LabKidsSalesPage: React.FC<LabKidsSalesPageProps> = ({
             }}
             className="w-full py-4 px-8 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-400 hover:to-teal-400 text-white font-black text-lg sm:text-xl uppercase tracking-wider shadow-xl shadow-emerald-500/30 hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2 ring-4 ring-emerald-200"
           >
-            <Sparkles className="w-6 h-6 fill-current" />
+            <Sparkle className="w-6 h-6 fill-current" />
             <span>QUERO ACESSO IMEDIATO AO LAB KIDS</span>
           </button>
 
           <div className="flex items-center justify-center gap-4 text-xs text-slate-500 font-bold">
             <span className="flex items-center gap-1 text-emerald-600">
-              <ShieldCheck className="w-4 h-4" /> 7 Dias de Garantia
+              <ParentalShieldEmblem className="w-4 h-4" /> 7 Dias de Garantia
             </span>
             <span>•</span>
             <span className="flex items-center gap-1 text-purple-600">
-              <Zap className="w-4 h-4" /> Acesso Imediato
+              <Lightning className="w-4 h-4" /> Acesso Imediato
             </span>
             <span>•</span>
             <span className="flex items-center gap-1 text-indigo-600">
-              <Lock className="w-4 h-4" /> Pagamento 100% Seguro
+              <LockKey className="w-4 h-4" /> Pagamento 100% Seguro
             </span>
           </div>
         </div>
@@ -344,7 +319,7 @@ export const LabKidsSalesPage: React.FC<LabKidsSalesPageProps> = ({
                   <div className="pt-2 space-y-1 border-t border-white/10 text-xs text-slate-300">
                     {episodesInTrack.slice(0, 3).map((ep) => (
                       <div key={ep.id} className="flex items-center gap-1.5 truncate">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                        <CheckCircle className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                         <span className="truncate">{ep.title}</span>
                       </div>
                     ))}
@@ -382,7 +357,7 @@ export const LabKidsSalesPage: React.FC<LabKidsSalesPageProps> = ({
               href="#oferta"
               className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-base uppercase tracking-wider shadow-xl shadow-orange-500/30 hover:scale-105 active:scale-95 transition-all"
             >
-              <Sparkles className="w-5 h-5 fill-current" />
+              <Sparkle className="w-5 h-5 fill-current" />
               <span>Quero Desbloquear Todas as 30 Aulas Agora</span>
             </a>
           </div>
@@ -407,15 +382,15 @@ export const LabKidsSalesPage: React.FC<LabKidsSalesPageProps> = ({
 
             <div className="grid grid-cols-2 gap-4 pt-2">
               <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center gap-3">
-                <Smartphone className="w-6 h-6 text-purple-600" />
+                <DeviceMobile className="w-6 h-6 text-purple-600" />
                 <span className="text-xs font-bold text-slate-800">Android & iPhone</span>
               </div>
               <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center gap-3">
-                <Tablet className="w-6 h-6 text-indigo-600" />
+                <DeviceTablet className="w-6 h-6 text-indigo-600" />
                 <span className="text-xs font-bold text-slate-800">iPads & Tablets</span>
               </div>
               <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center gap-3">
-                <Tv className="w-6 h-6 text-amber-600" />
+                <Television className="w-6 h-6 text-amber-600" />
                 <span className="text-xs font-bold text-slate-800">Smart TVs</span>
               </div>
               <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center gap-3">
@@ -519,23 +494,23 @@ export const LabKidsSalesPage: React.FC<LabKidsSalesPageProps> = ({
               {/* Feature List */}
               <div className="space-y-2.5 pt-4 border-t border-slate-100 text-xs font-semibold text-slate-700">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
                   <span>30 Aulas Animadas em Full HD com Dublagem PT-BR</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
                   <span>5 Trilhas Científicas (Corpo, Espaço, Terra, Clima, Tech)</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
                   <span>90 Quizzes Interativos com XP e Medalhas</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
                   <span>Acesso em Celular, Tablet, Computador e Smart TV</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
                   <span>Garantia de 7 Dias com Risco Zero</span>
                 </div>
               </div>
@@ -557,7 +532,7 @@ export const LabKidsSalesPage: React.FC<LabKidsSalesPageProps> = ({
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="p-8 rounded-3xl bg-emerald-50 border-2 border-emerald-300 flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left shadow-md">
           <div className="w-20 h-20 rounded-3xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/30">
-            <ShieldCheck className="w-12 h-12" />
+            <ParentalShieldEmblem className="w-12 h-12" />
           </div>
           <div className="space-y-2">
             <h3 className="text-xl font-black text-slate-900">Garantia Blindada de 7 Dias (100% de Reembolso)</h3>
@@ -588,7 +563,7 @@ export const LabKidsSalesPage: React.FC<LabKidsSalesPageProps> = ({
                 className="w-full p-4 sm:p-5 text-left font-black text-sm sm:text-base text-slate-900 flex items-center justify-between gap-4 hover:bg-purple-50/50 transition-colors"
               >
                 <span>{faq.q}</span>
-                <ChevronDown
+                <CaretDown
                   className={`w-5 h-5 text-purple-600 transition-transform duration-300 ${
                     openFaq === index ? 'rotate-180' : ''
                   }`}
@@ -624,7 +599,7 @@ export const LabKidsSalesPage: React.FC<LabKidsSalesPageProps> = ({
         className="fixed bottom-6 right-6 z-50 p-4 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white shadow-2xl hover:scale-110 active:scale-95 transition-all flex items-center gap-2 group ring-4 ring-emerald-200"
         title="Fale Conosco pelo WhatsApp"
       >
-        <MessageCircle className="w-6 h-6 fill-current" />
+        <ChatCircle className="w-6 h-6 fill-current" />
         <span className="hidden group-hover:inline text-xs font-black uppercase tracking-wider pr-1">
           Dúvidas? Fale no WhatsApp
         </span>

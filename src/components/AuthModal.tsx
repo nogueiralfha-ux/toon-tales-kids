@@ -1,21 +1,6 @@
 import React, { useState } from 'react';
-import {
-  X,
-  Lock,
-  Mail,
-  User,
-  Phone,
-  Sparkles,
-  Crown,
-  CheckCircle2,
-  AlertCircle,
-  Eye,
-  EyeOff,
-  ArrowRight,
-  Shield,
-  Heart,
-  Smile,
-} from 'lucide-react';
+import { X, LockKey, EnvelopeSimple, User, Phone, Sparkle, CheckCircle, WarningCircle, Eye, EyeSlash, ArrowRight, Heart, Smiley } from '@phosphor-icons/react';
+import { FounderCrownEmblem, ParentalShieldEmblem } from './icons/BrandIcons';
 import { motion, AnimatePresence } from 'motion/react';
 import { authService, UserAccount, PlanType } from '../services/authService';
 
@@ -130,7 +115,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {/* Modal Header */}
         <div className="text-center space-y-2 mb-6">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-black uppercase font-brand">
-            <Crown className="w-3.5 h-3.5 text-amber-600" />
+            <FounderCrownEmblem className="w-3.5 h-3.5 text-amber-600" />
             <span>Toon Tales Kids • Área de Membros</span>
           </div>
 
@@ -174,14 +159,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {/* Notifications */}
         {errorMessage && (
           <div className="mb-4 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
+            <WarningCircle className="w-4 h-4 shrink-0 text-rose-500" />
             <span>{errorMessage}</span>
           </div>
         )}
 
         {successMessage && (
           <div className="mb-4 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
+            <CheckCircle className="w-4 h-4 shrink-0 text-emerald-500" />
             <span>{successMessage}</span>
           </div>
         )}
@@ -192,7 +177,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div className="space-y-1">
               <label className="text-xs font-bold text-slate-700 font-brand">E-mail Cadastrado:</label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
+                <EnvelopeSimple className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
                 <input
                   type="email"
                   required
@@ -209,7 +194,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <label className="text-xs font-bold text-slate-700 font-brand">Sua Senha:</label>
               </div>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
+                <LockKey className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
@@ -223,7 +208,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600"
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? <EyeSlash className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
@@ -232,7 +217,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               type="submit"
               className="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm font-brand uppercase tracking-wider shadow-lg shadow-orange-500/30 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
             >
-              <Crown className="w-4 h-4" />
+              <FounderCrownEmblem className="w-4 h-4" />
               <span>Entrar na Plataforma</span>
             </button>
 
@@ -272,7 +257,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-700 font-brand">E-mail de Acesso:</label>
                 <div className="relative">
-                  <Mail className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
+                  <EnvelopeSimple className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
                   <input
                     type="email"
                     required
@@ -302,7 +287,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div className="space-y-1">
               <label className="text-xs font-bold text-slate-700 font-brand">Crie uma Senha:</label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
+                <LockKey className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
@@ -316,7 +301,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600"
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? <EyeSlash className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
@@ -324,7 +309,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             {/* Kid Profile Setup */}
             <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-3">
               <div className="flex items-center gap-2 text-xs font-black text-amber-900 font-brand">
-                <Smile className="w-4 h-4 text-amber-600" />
+                <Smiley className="w-4 h-4 text-amber-600" />
                 <span>Primeiro Perfil Infantil:</span>
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -353,7 +338,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               type="submit"
               className="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-600 to-emerald-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-sm font-brand uppercase tracking-wider shadow-lg shadow-emerald-500/30 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
             >
-              <CheckCircle2 className="w-4 h-4" />
+              <CheckCircle className="w-4 h-4" />
               <span>Finalizar Cadastro e Entrar</span>
             </button>
           </form>

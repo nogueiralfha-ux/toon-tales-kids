@@ -2,7 +2,7 @@ import React from 'react';
 import { Episode } from '../data/catalog';
 import { ToonTalesArtwork } from './ToonTalesArtwork';
 import { cleanLabel } from './ui/label';
-import { Play, Heart, Lock } from 'lucide-react';
+import { Play, Heart, LockKey } from '@phosphor-icons/react';
 
 interface EpisodeCardProps {
   episode: Episode;
@@ -67,7 +67,7 @@ export const EpisodeCard: React.FC<EpisodeCardProps> = ({
           </button>
         ) : (
           <span className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-ink/85 text-muted flex items-center justify-center">
-            <Lock className="w-3.5 h-3.5" />
+            <LockKey className="w-3.5 h-3.5" />
           </span>
         )}
       </div>

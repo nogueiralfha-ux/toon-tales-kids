@@ -16,16 +16,28 @@
 }
 
 @layer base {
-  html {
+  html,
+  body {
     background-color: var(--color-ink);
     color: var(--color-text);
     font-family: var(--font-sans);
     color-scheme: dark;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--color-coral);
+    color: #FAF5EC;
+  }
+
+  input,
+  textarea {
+    caret-color: var(--color-coral);
   }
 
   :focus-visible {
     outline: 2px solid var(--color-amber);
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
 }
 
@@ -97,11 +109,28 @@
   background: rgba(255, 255, 255, 0.28);
 }
 
+/* Marquee contínua na faixa ondulada da landing */
+@keyframes wave-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-wave-marquee {
+  animation: wave-marquee 34s linear infinite;
+  will-change: transform;
+}
+
+.wave-marquee-wrap:hover .animate-wave-marquee {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  .animate-wave-marquee {
+    animation: none !important;
+    transform: none !important;
   }
 }

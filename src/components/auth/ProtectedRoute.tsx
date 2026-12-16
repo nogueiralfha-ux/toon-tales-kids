@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { AppModule } from '../../services/authService';
-import { Lock, Sparkles, Shield, ArrowRight, Star } from 'lucide-react';
+import { LockKey, Sparkle, ArrowRight, Star } from '@phosphor-icons/react';
+import { ParentalShieldEmblem } from '../icons/BrandIcons';
 import { ParentAuthModal } from './ParentAuthModal';
 
 interface ProtectedRouteProps {
@@ -36,7 +37,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center p-6 text-center max-w-lg mx-auto">
         <div className="w-16 h-16 rounded-3xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4 shadow-xl shadow-amber-500/10">
-          <Lock className="w-8 h-8" />
+          <LockKey className="w-8 h-8" />
         </div>
         <h3 className="text-2xl font-black text-white mb-2">Área Exclusiva para Famílias</h3>
         <p className="text-slate-300 text-sm mb-6">
@@ -49,7 +50,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
             onClick={() => setIsAuthModalOpen(true)}
             className="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition-transform hover:scale-105"
           >
-            <Sparkles className="w-5 h-5" /> Entrar ou Cadastrar
+            <Sparkle className="w-5 h-5" /> Entrar ou Cadastrar
           </button>
           {onNavigateToPlans && (
             <button
@@ -74,7 +75,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     return (
       <div className="min-h-[50vh] flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
         <div className="w-16 h-16 rounded-3xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 mb-4">
-          <Shield className="w-8 h-8" />
+          <ParentalShieldEmblem className="w-8 h-8" />
         </div>
         <h3 className="text-xl font-bold text-white mb-2">Acesso Restrito ao Administrador</h3>
         <p className="text-slate-400 text-sm">Esta seção é reservada exclusivamente para a equipe de moderação e gestão da plataforma.</p>

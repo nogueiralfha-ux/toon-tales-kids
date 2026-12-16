@@ -1,5 +1,6 @@
 import React from 'react';
-import { Sparkles, BookOpen, Volume2, Award, Headphones, Moon, Sliders, Shield } from 'lucide-react';
+import { Sparkle, SpeakerHigh, Medal, Faders } from '@phosphor-icons/react';
+import { StorybookOpenIcon, EditorialAudioWaveIcon, BedtimeMoonEmblem, ParentalShieldEmblem } from './icons/BrandIcons';
 
 interface HeaderProps {
   currentMeta: any;
@@ -53,7 +54,7 @@ export const Header: React.FC<HeaderProps> = ({
                 : 'text-slate-600 hover:text-orange-600 hover:bg-white'
             }`}
           >
-            <BookOpen className="w-4 h-4" />
+            <StorybookOpenIcon className="w-4 h-4" />
             <span>Catálogo</span>
           </button>
 
@@ -66,7 +67,7 @@ export const Header: React.FC<HeaderProps> = ({
                 : 'text-slate-600 hover:text-orange-600 hover:bg-white'
             }`}
           >
-            <Headphones className="w-4 h-4" />
+            <EditorialAudioWaveIcon className="w-4 h-4" />
             <span>Episódio Atual</span>
           </button>
 
@@ -79,7 +80,7 @@ export const Header: React.FC<HeaderProps> = ({
                 : 'text-slate-600 hover:text-orange-600 hover:bg-white'
             }`}
           >
-            <Sparkles className="w-4 h-4" />
+            <Sparkle className="w-4 h-4" />
             <span>Roteiro</span>
           </button>
 
@@ -92,7 +93,7 @@ export const Header: React.FC<HeaderProps> = ({
                 : 'text-slate-600 hover:text-orange-600 hover:bg-white'
             }`}
           >
-            <Volume2 className="w-4 h-4" />
+            <SpeakerHigh className="w-4 h-4" />
             <span>Mixer Foley</span>
           </button>
 
@@ -105,7 +106,7 @@ export const Header: React.FC<HeaderProps> = ({
                 : 'text-slate-600 hover:text-orange-600 hover:bg-white'
             }`}
           >
-            <Award className="w-4 h-4" />
+            <Medal className="w-4 h-4" />
             <span>Quiz</span>
           </button>
         </nav>
@@ -123,7 +124,7 @@ export const Header: React.FC<HeaderProps> = ({
             title="Mesa de Mixagem de Áudio"
             className="p-2.5 rounded-2xl bg-white hover:bg-orange-50 text-slate-700 hover:text-orange-600 border-2 border-slate-200 transition-colors shadow-sm flex items-center gap-1 text-xs font-bold"
           >
-            <Sliders className="w-4 h-4 text-orange-500" />
+            <Faders className="w-4 h-4 text-orange-500" />
             <span className="hidden sm:inline">Mixer</span>
           </button>
 
@@ -136,7 +137,7 @@ export const Header: React.FC<HeaderProps> = ({
                 : 'bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border-slate-200'
             }`}
           >
-            <Moon className={`w-4 h-4 ${bedtimeActive ? 'text-white' : 'text-indigo-500'}`} />
+            <BedtimeMoonEmblem className={`w-4 h-4 ${bedtimeActive ? 'text-white' : 'text-indigo-500'}`} />
             <span className="hidden sm:inline">Sono</span>
           </button>
         </div>

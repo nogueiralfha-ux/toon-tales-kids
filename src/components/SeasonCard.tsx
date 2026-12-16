@@ -1,7 +1,7 @@
 import React from 'react';
 import { Season } from '../data/catalog';
 import { ToonTalesArtwork } from './ToonTalesArtwork';
-import { Play } from 'lucide-react';
+import { Play } from '@phosphor-icons/react';
 
 interface SeasonCardProps {
   season: Season;

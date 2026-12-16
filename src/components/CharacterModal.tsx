@@ -2,7 +2,8 @@ import React from 'react';
 import { BiblicalCharacter } from '../data/charactersData';
 import { Episode, getEpisodeById } from '../data/catalog';
 import { ToonTalesArtwork } from './ToonTalesArtwork';
-import { X, Play, Heart, BookOpen, Quote } from 'lucide-react';
+import { X, Play, Heart, Quotes } from '@phosphor-icons/react';
+import { StorybookOpenIcon } from './icons/BrandIcons';
 
 interface CharacterModalProps {
   character: BiblicalCharacter | null;
@@ -77,7 +78,7 @@ export const CharacterModal: React.FC<CharacterModalProps> = ({
 
         <div className="p-6 sm:p-8 space-y-6 overflow-y-auto flex-1">
           <div className="bg-raised border border-line rounded-[var(--radius-card)] p-4 flex items-start gap-3">
-            <Quote className="w-5 h-5 text-amber shrink-0 mt-0.5" />
+            <Quotes className="w-5 h-5 text-amber shrink-0 mt-0.5" />
             <div className="space-y-1">
               <p className="text-text text-sm italic leading-relaxed">
                 "{character.keyVerse}"
@@ -88,7 +89,7 @@ export const CharacterModal: React.FC<CharacterModalProps> = ({
 
           <div className="space-y-2">
             <h3 className="text-base font-bold text-text flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-coral" />
+              <StorybookOpenIcon className="w-4 h-4 text-coral" />
               <span>Quem foi {character.name}</span>
             </h3>
             <p className="text-sm text-muted leading-relaxed">{character.fullBio}</p>

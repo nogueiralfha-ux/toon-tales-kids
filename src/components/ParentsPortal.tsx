@@ -1,25 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Shield,
-  Lock,
-  Unlock,
-  Clock,
-  Heart,
-  BookOpen,
-  Moon,
-  CheckCircle2,
-  Sliders,
-  AlertCircle,
-  Settings,
-  Users,
-  MessageCircle,
-  DollarSign,
-  Download,
-  Trash2,
-  RefreshCw,
-  ExternalLink,
-  Crown,
-} from 'lucide-react';
+import { LockKey, LockOpen, Clock, Heart, CheckCircle, Faders, WarningCircle, Gear, UsersThree, ChatCircle, CurrencyDollar, DownloadSimple, Trash, ArrowsClockwise, ArrowSquareOut } from '@phosphor-icons/react';
+import { ParentalShieldEmblem, StorybookOpenIcon, BedtimeMoonEmblem, FounderCrownEmblem } from './icons/BrandIcons';
 import { motion } from 'motion/react';
 import { getCapturedLeads, CapturedLead, CHECKOUT_PLANS_CONFIG } from '../config/checkoutConfig';
 
@@ -80,7 +61,7 @@ export const ParentsPortal: React.FC<ParentsPortalProps> = ({
     return (
       <div className="max-w-md mx-auto my-12 p-8 bg-white border-2 border-slate-200 rounded-[32px] shadow-lg text-center space-y-6 animate-fade-in">
         <div className="w-16 h-16 mx-auto rounded-3xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100 shadow-inner">
-          <Shield className="w-8 h-8" />
+          <ParentalShieldEmblem className="w-8 h-8" />
         </div>
 
         <div className="space-y-2">
@@ -105,7 +86,7 @@ export const ParentsPortal: React.FC<ParentsPortalProps> = ({
             />
             {pinError && (
               <p className="text-xs font-bold text-rose-500 flex items-center justify-center gap-1">
-                <AlertCircle className="w-3.5 h-3.5" /> PIN incorreto. Tente "1234"
+                <WarningCircle className="w-3.5 h-3.5" /> PIN incorreto. Tente "1234"
               </p>
             )}
           </div>
@@ -136,7 +117,7 @@ export const ParentsPortal: React.FC<ParentsPortalProps> = ({
                 Controle Parental & Vendas
               </span>
               <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Autenticado
+                <CheckCircle className="w-3.5 h-3.5" /> Autenticado
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 font-brand">
@@ -151,7 +132,7 @@ export const ParentsPortal: React.FC<ParentsPortalProps> = ({
             onClick={() => setIsUnlocked(false)}
             className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition-colors flex items-center gap-1.5 shrink-0"
           >
-            <Lock className="w-3.5 h-3.5" />
+            <LockKey className="w-3.5 h-3.5" />
             <span>Bloquear Painel</span>
           </button>
         </div>
@@ -181,7 +162,7 @@ export const ParentsPortal: React.FC<ParentsPortalProps> = ({
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            <Users className="w-4 h-4" />
+            <UsersThree className="w-4 h-4" />
             <span>Leads & Carrinhos ({leadsList.length})</span>
           </button>
 
@@ -193,7 +174,7 @@ export const ParentsPortal: React.FC<ParentsPortalProps> = ({
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            <DollarSign className="w-4 h-4" />
+            <CurrencyDollar className="w-4 h-4" />
             <span>Configuração Asaas</span>
           </button>
         </div>
@@ -218,7 +199,7 @@ export const ParentsPortal: React.FC<ParentsPortalProps> = ({
             <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-2">
               <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
                 <span>Histórias Concluídas</span>
-                <BookOpen className="w-4 h-4 text-emerald-500" />
+                <StorybookOpenIcon className="w-4 h-4 text-emerald-500" />
               </div>
               <p className="text-3xl font-bold text-slate-900 font-mono">
                 {completedEpisodesCount || 18} <span className="text-base font-normal text-slate-500">aventuras</span>
@@ -300,7 +281,7 @@ export const ParentsPortal: React.FC<ParentsPortalProps> = ({
 
             <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2 font-brand">
-                <Moon className="w-5 h-5 text-indigo-600" />
+                <BedtimeMoonEmblem className="w-5 h-5 text-indigo-600" />
                 Modo Hora de Dormir & Sons Relaxantes
               </h3>
               <p className="text-xs text-slate-500">
@@ -312,7 +293,7 @@ export const ParentsPortal: React.FC<ParentsPortalProps> = ({
                   onClick={onOpenBedtime}
                   className="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs border border-indigo-200 transition-colors flex items-center gap-1.5 font-brand"
                 >
-                  <Moon className="w-4 h-4" />
+                  <BedtimeMoonEmblem className="w-4 h-4" />
                   <span>Configurar Timer de Sono</span>
                 </button>
 
@@ -320,7 +301,7 @@ export const ParentsPortal: React.FC<ParentsPortalProps> = ({
                   onClick={onOpenMixer}
                   className="px-4 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs border border-slate-200 transition-colors flex items-center gap-1.5 font-brand"
                 >
-                  <Sliders className="w-4 h-4" />
+                  <Faders className="w-4 h-4" />
                   <span>Ajustar Mixagem</span>
                 </button>
               </div>
@@ -336,7 +317,7 @@ export const ParentsPortal: React.FC<ParentsPortalProps> = ({
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-lg sm:text-xl font-black text-slate-900 font-brand flex items-center gap-2">
-                  <Users className="w-5 h-5 text-orange-500" />
+                  <UsersThree className="w-5 h-5 text-orange-500" />
                   Painel de Leads & Recuperação de Carrinhos
                 </h3>
                 <p className="text-xs text-slate-500">
@@ -349,7 +330,7 @@ export const ParentsPortal: React.FC<ParentsPortalProps> = ({
                   onClick={loadLeads}
                   className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors flex items-center gap-1.5"
                 >
-                  <RefreshCw className="w-3.5 h-3.5" />
+                  <ArrowsClockwise className="w-3.5 h-3.5" />
                   <span>Atualizar</span>
                 </button>
                 {leadsList.length > 0 && (
@@ -357,7 +338,7 @@ export const ParentsPortal: React.FC<ParentsPortalProps> = ({
                     onClick={handleClearLeads}
                     className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-colors flex items-center gap-1.5"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash className="w-3.5 h-3.5" />
                     <span>Limpar Lista</span>
                   </button>
                 )}
@@ -366,7 +347,7 @@ export const ParentsPortal: React.FC<ParentsPortalProps> = ({
 
             {leadsList.length === 0 ? (
               <div className="text-center py-12 border-2 border-dashed border-slate-200 rounded-2xl space-y-2">
-                <Users className="w-10 h-10 text-slate-300 mx-auto" />
+                <UsersThree className="w-10 h-10 text-slate-300 mx-auto" />
                 <p className="font-brand font-black text-slate-700 text-sm">Nenhum lead capturado ainda</p>
                 <p className="text-xs text-slate-400 max-w-sm mx-auto">
                   Assim que um visitante clicar em "Assinar" na página de vendas e preencher o nome e WhatsApp, ele aparecerá aqui com 1 clique para você contatá-lo.
@@ -426,7 +407,7 @@ export const ParentsPortal: React.FC<ParentsPortalProps> = ({
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs font-brand uppercase tracking-wider shadow-sm transition-all"
                             >
-                              <MessageCircle className="w-3.5 h-3.5" />
+                              <ChatCircle className="w-3.5 h-3.5" />
                               <span>Chamar no WhatsApp</span>
                             </a>
                           </td>

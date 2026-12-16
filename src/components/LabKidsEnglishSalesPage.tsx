@@ -1,31 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Sparkles,
-  Play,
-  CheckCircle2,
-  Lock,
-  Unlock,
-  ShieldCheck,
-  Star,
-  Award,
-  Zap,
-  ArrowRight,
-  Tv,
-  Smartphone,
-  Tablet,
-  Laptop,
-  HelpCircle,
-  MessageCircle,
-  Flame,
-  Rocket,
-  HeartPulse,
-  Cpu,
-  Leaf,
-  Clock,
-  Gift,
-  ChevronDown,
-  Volume2,
-} from 'lucide-react';
+import { Sparkle, Play, CheckCircle, LockKey, LockOpen, Star, Medal, Lightning, ArrowRight, Television, DeviceMobile, DeviceTablet, Laptop, Question, ChatCircle, Flame, RocketLaunch, Heartbeat, Cpu, Plant, Clock, Gift, CaretDown, SpeakerHigh } from '@phosphor-icons/react';
+import { ParentalShieldEmblem } from './icons/BrandIcons';
 import { motion, AnimatePresence } from 'motion/react';
 import { LAB_KIDS_EPISODES, SCIENCE_TRACKS } from '../data/labKidsData';
 import { SocialProofNotification } from './SocialProofNotification';
@@ -123,7 +98,7 @@ export const LabKidsEnglishSalesPage: React.FC<LabKidsEnglishSalesPageProps> = (
       {/* 1. URGENCY TOP NOTIFICATION BAR                               */}
       {/* ------------------------------------------------------------- */}
       <div className="w-full bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 text-white py-2 px-4 text-center text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-md">
-        <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
+        <Sparkle className="w-4 h-4 text-amber-300 animate-pulse" />
         <span>OFFICIAL LAB KIDS LAUNCH • 30 FULL HD STEM VIDEOS + 90 QUIZZES (70% OFF)</span>
         <span className="hidden md:inline font-mono bg-black/30 px-2 py-0.5 rounded-md border border-white/20">
           ⏰ Ends in: {String(timeLeft.hours).padStart(2, '0')}h : {String(timeLeft.minutes).padStart(2, '0')}m : {String(timeLeft.seconds).padStart(2, '0')}s
@@ -169,7 +144,7 @@ export const LabKidsEnglishSalesPage: React.FC<LabKidsEnglishSalesPageProps> = (
             }}
             className="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white text-xs font-black uppercase tracking-wider shadow-md shadow-emerald-400/30 hover:scale-105 active:scale-95 transition-all flex items-center gap-1"
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkle className="w-3.5 h-3.5" />
             <span>Get Instant Access</span>
           </button>
         </div>
@@ -182,7 +157,7 @@ export const LabKidsEnglishSalesPage: React.FC<LabKidsEnglishSalesPageProps> = (
         
         {/* Headline Badge */}
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-100 border border-purple-300 text-purple-800 text-xs sm:text-sm font-extrabold shadow-xs">
-          <Sparkles className="w-4 h-4 text-purple-600 animate-spin" />
+          <Sparkle className="w-4 h-4 text-purple-600 animate-spin" />
           <span>The #1 Science & STEM Learning Series for Kids</span>
         </div>
 
@@ -226,21 +201,21 @@ export const LabKidsEnglishSalesPage: React.FC<LabKidsEnglishSalesPageProps> = (
             }}
             className="w-full py-4 px-8 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-400 hover:to-teal-400 text-white font-black text-lg sm:text-xl uppercase tracking-wider shadow-xl shadow-emerald-500/30 hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2 ring-4 ring-emerald-200"
           >
-            <Sparkles className="w-6 h-6 fill-current" />
+            <Sparkle className="w-6 h-6 fill-current" />
             <span>GET INSTANT ACCESS TO LAB KIDS</span>
           </button>
 
           <div className="flex items-center justify-center gap-4 text-xs text-slate-500 font-bold">
             <span className="flex items-center gap-1 text-emerald-600">
-              <ShieldCheck className="w-4 h-4" /> 30-Day Guarantee
+              <ParentalShieldEmblem className="w-4 h-4" /> 30-Day Guarantee
             </span>
             <span>•</span>
             <span className="flex items-center gap-1 text-purple-600">
-              <Zap className="w-4 h-4" /> Instant Delivery
+              <Lightning className="w-4 h-4" /> Instant Delivery
             </span>
             <span>•</span>
             <span className="flex items-center gap-1 text-indigo-600">
-              <Lock className="w-4 h-4" /> 100% Secure Payment (Asaas)
+              <LockKey className="w-4 h-4" /> 100% Secure Payment (Asaas)
             </span>
           </div>
         </div>
@@ -368,7 +343,7 @@ export const LabKidsEnglishSalesPage: React.FC<LabKidsEnglishSalesPageProps> = (
               href="#offer"
               className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-base uppercase tracking-wider shadow-xl shadow-orange-500/30 hover:scale-105 active:scale-95 transition-all"
             >
-              <Sparkles className="w-5 h-5 fill-current" />
+              <Sparkle className="w-5 h-5 fill-current" />
               <span>Unlock All 30 STEM Episodes Now</span>
             </a>
           </div>
@@ -393,15 +368,15 @@ export const LabKidsEnglishSalesPage: React.FC<LabKidsEnglishSalesPageProps> = (
 
             <div className="grid grid-cols-2 gap-4 pt-2">
               <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center gap-3">
-                <Smartphone className="w-6 h-6 text-purple-600" />
+                <DeviceMobile className="w-6 h-6 text-purple-600" />
                 <span className="text-xs font-bold text-slate-800">Android & iPhone</span>
               </div>
               <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center gap-3">
-                <Tablet className="w-6 h-6 text-indigo-600" />
+                <DeviceTablet className="w-6 h-6 text-indigo-600" />
                 <span className="text-xs font-bold text-slate-800">iPads & Tablets</span>
               </div>
               <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center gap-3">
-                <Tv className="w-6 h-6 text-amber-600" />
+                <Television className="w-6 h-6 text-amber-600" />
                 <span className="text-xs font-bold text-slate-800">Smart TVs</span>
               </div>
               <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center gap-3">
@@ -507,23 +482,23 @@ export const LabKidsEnglishSalesPage: React.FC<LabKidsEnglishSalesPageProps> = (
               {/* Feature List */}
               <div className="space-y-2.5 pt-4 border-t border-slate-100 text-xs font-semibold text-slate-700">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
                   <span>30 Animated Lessons in Full HD (English Voiceover)</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
                   <span>5 STEM Science Tracks (Body, Space, Earth, Weather, Tech)</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
                   <span>90 Interactive Quizzes with Badges and XP Points</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
                   <span>Access on Mobile, Tablet, Computer, and Smart TV</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
                   <span>7-Day 100% Risk-Free Guarantee</span>
                 </div>
               </div>
@@ -545,7 +520,7 @@ export const LabKidsEnglishSalesPage: React.FC<LabKidsEnglishSalesPageProps> = (
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="p-8 rounded-3xl bg-emerald-50 border-2 border-emerald-300 flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left shadow-md">
           <div className="w-20 h-20 rounded-3xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/30">
-            <ShieldCheck className="w-12 h-12" />
+            <ParentalShieldEmblem className="w-12 h-12" />
           </div>
           <div className="space-y-2">
             <h3 className="text-xl font-black text-slate-900">30-Day Money-Back Guarantee!</h3>
@@ -576,7 +551,7 @@ export const LabKidsEnglishSalesPage: React.FC<LabKidsEnglishSalesPageProps> = (
                 className="w-full p-4 sm:p-5 text-left font-black text-sm sm:text-base text-slate-900 flex items-center justify-between gap-4 hover:bg-purple-50/50 transition-colors"
               >
                 <span>{faq.q}</span>
-                <ChevronDown
+                <CaretDown
                   className={`w-5 h-5 text-purple-600 transition-transform duration-300 ${
                     openFaq === index ? 'rotate-180' : ''
                   }`}
@@ -612,7 +587,7 @@ export const LabKidsEnglishSalesPage: React.FC<LabKidsEnglishSalesPageProps> = (
         className="fixed bottom-6 right-6 z-50 p-4 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white shadow-2xl hover:scale-110 active:scale-95 transition-all flex items-center gap-2 group ring-4 ring-emerald-200"
         title="Chat on WhatsApp"
       >
-        <MessageCircle className="w-6 h-6 fill-current" />
+        <ChatCircle className="w-6 h-6 fill-current" />
         <span className="hidden group-hover:inline text-xs font-black uppercase tracking-wider pr-1">
           Need Help? Chat with Us
         </span>

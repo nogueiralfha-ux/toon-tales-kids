@@ -1,27 +1,6 @@
 import React, { useState, useRef } from 'react';
-import {
-  X,
-  Palette,
-  Download,
-  Printer,
-  RotateCcw,
-  Sparkles,
-  CheckCircle2,
-  Brush,
-  PaintBucket,
-  Undo,
-  Heart,
-  Crown,
-  FileDown,
-  BookOpen,
-  FileText,
-  Check,
-  Layers,
-  HelpCircle,
-  PenTool,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react';
+import { X, DownloadSimple, Printer, ArrowCounterClockwise, Sparkle, CheckCircle, PaintBrush, PaintBucket, ArrowUUpLeft, Heart, FileArrowDown, FileText, Check, Stack, Question, PenNib, CaretLeft, CaretRight } from '@phosphor-icons/react';
+import { ColoringPaletteEmblem, FounderCrownEmblem, StorybookOpenIcon } from './icons/BrandIcons';
 import { motion } from 'motion/react';
 import { audioEngine } from '../services/audioEngine';
 import { PRINTABLE_ACTIVITIES_100, PrintableActivity } from '../data/printableActivitiesData';
@@ -262,7 +241,7 @@ export const ColoringStudioModal: React.FC<ColoringStudioModalProps> = ({ isOpen
         <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white p-4 sm:p-6 flex items-center justify-between shadow-md">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center shadow-inner">
-              <Palette className="w-6 h-6 text-white" />
+              <ColoringPaletteEmblem className="w-6 h-6 text-white" />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -308,7 +287,7 @@ export const ColoringStudioModal: React.FC<ColoringStudioModalProps> = ({ isOpen
                   : 'bg-white text-slate-700 hover:bg-slate-200'
               }`}
             >
-              <BookOpen className="w-4 h-4" />
+              <StorybookOpenIcon className="w-4 h-4" />
               <span>📚 Kit 100 Atividades Bíblicas (Para Imprimir A4)</span>
             </button>
 
@@ -320,7 +299,7 @@ export const ColoringStudioModal: React.FC<ColoringStudioModalProps> = ({ isOpen
                   : 'bg-white text-slate-700 hover:bg-slate-200'
               }`}
             >
-              <Palette className="w-4 h-4" />
+              <ColoringPaletteEmblem className="w-4 h-4" />
               <span>🎨 Estúdio de Pintura Online</span>
             </button>
           </div>
@@ -468,14 +447,14 @@ export const ColoringStudioModal: React.FC<ColoringStudioModalProps> = ({ isOpen
                       onClick={() => setSelectedActivityIndex((p) => Math.max(0, p - 1))}
                       className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-700"
                     >
-                      <ChevronLeft className="w-4 h-4" />
+                      <CaretLeft className="w-4 h-4" />
                     </button>
                     <button
                       disabled={selectedActivityIndex === filteredActivities.length - 1}
                       onClick={() => setSelectedActivityIndex((p) => Math.min(filteredActivities.length - 1, p + 1))}
                       className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-700"
                     >
-                      <ChevronRight className="w-4 h-4" />
+                      <CaretRight className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
@@ -595,7 +574,7 @@ export const ColoringStudioModal: React.FC<ColoringStudioModalProps> = ({ isOpen
                   href="/#planos"
                   className="w-full sm:w-1/2 py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 via-amber-500 to-orange-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-xs font-brand uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 active:scale-95 transition-all"
                 >
-                  <Sparkles className="w-4 h-4 text-yellow-200" />
+                  <Sparkle className="w-4 h-4 text-yellow-200" />
                   <span>Comprar Kit Completo (R$ 27,90)</span>
                 </a>
               </div>
@@ -621,7 +600,7 @@ export const ColoringStudioModal: React.FC<ColoringStudioModalProps> = ({ isOpen
                         : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                     }`}
                   >
-                    <Sparkles className="w-3.5 h-3.5" />
+                    <Sparkle className="w-3.5 h-3.5" />
                     <span>{t.title}</span>
                   </button>
                 ))}
@@ -659,7 +638,7 @@ export const ColoringStudioModal: React.FC<ColoringStudioModalProps> = ({ isOpen
                   onClick={handleResetColors}
                   className="px-3 py-1 rounded-xl bg-white hover:bg-amber-100 text-slate-700 font-bold transition-colors flex items-center gap-1 border border-amber-300"
                 >
-                  <RotateCcw className="w-3.5 h-3.5 text-amber-600" />
+                  <ArrowCounterClockwise className="w-3.5 h-3.5 text-amber-600" />
                   <span>Limpar Cores</span>
                 </button>
               </div>
@@ -668,7 +647,7 @@ export const ColoringStudioModal: React.FC<ColoringStudioModalProps> = ({ isOpen
             <div className="lg:col-span-4 space-y-4">
               <div className="bg-white border-2 border-slate-200 rounded-3xl p-5 shadow-sm space-y-3">
                 <h4 className="text-xs font-black uppercase font-brand text-slate-900 flex items-center gap-2">
-                  <Brush className="w-4 h-4 text-orange-500" /> Paleta de Cores
+                  <PaintBrush className="w-4 h-4 text-orange-500" /> Paleta de Cores
                 </h4>
                 <div className="grid grid-cols-4 gap-2.5">
                   {COLOR_PALETTE.map((color) => (
@@ -684,7 +663,7 @@ export const ColoringStudioModal: React.FC<ColoringStudioModalProps> = ({ isOpen
                       title={color.name}
                     >
                       {selectedColor === color.hex && (
-                        <CheckCircle2
+                        <CheckCircle
                           className={`w-5 h-5 drop-shadow-md ${
                             ['#FFFFFF', '#FDE047', '#FCD34D'].includes(color.hex)
                               ? 'text-slate-900'
@@ -702,14 +681,14 @@ export const ColoringStudioModal: React.FC<ColoringStudioModalProps> = ({ isOpen
                   onClick={handleDownloadColored}
                   className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs font-brand uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 transition-all active:scale-95"
                 >
-                  <Download className="w-4 h-4" />
+                  <DownloadSimple className="w-4 h-4" />
                   <span>Salvar Desenho Colorido (PNG)</span>
                 </button>
                 <button
                   onClick={handleDownloadBlackAndWhite}
                   className="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 border-2 border-amber-400/50 font-black text-xs font-brand uppercase tracking-wider shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95"
                 >
-                  <FileDown className="w-4 h-4 text-amber-400" />
+                  <FileArrowDown className="w-4 h-4 text-amber-400" />
                   <span>Baixar em Preto e Branco (P&B)</span>
                 </button>
               </div>
@@ -720,7 +699,7 @@ export const ColoringStudioModal: React.FC<ColoringStudioModalProps> = ({ isOpen
         {/* Toast feedback */}
         {isSavedToast && (
           <div className="absolute bottom-6 left-1/2 -translate-x-1/2 px-6 py-3 rounded-2xl bg-emerald-600 text-white font-black font-brand text-xs shadow-2xl flex items-center gap-2 animate-bounce">
-            <CheckCircle2 className="w-4 h-4" />
+            <CheckCircle className="w-4 h-4" />
             <span>{isSavedToast}</span>
           </div>
         )}

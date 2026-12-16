@@ -7,22 +7,24 @@ import { SocialProofSection } from './SocialProofSection';
 import { SupportedCurrency } from '../config/checkoutConfig';
 import {
   ArrowRight,
-  Video,
-  Headphones,
-  Palette,
-  FlaskConical,
-  ShieldCheck,
-  Crown,
-  ChevronDown,
-  MessageCircle,
+  FilmStrip,
+  CaretDown,
+  WhatsappLogo,
   X,
-  Layers,
-  ExternalLink,
-  Smartphone,
-  Tv,
-  Tablet,
-  Globe,
-} from 'lucide-react';
+  Stack,
+  ArrowSquareOut,
+  DeviceMobile,
+  Television,
+  DeviceTablet,
+} from '@phosphor-icons/react';
+import {
+  EditorialAudioWaveIcon,
+  ColoringPaletteEmblem,
+  LabKidsBeakerEmblem,
+  ParentalShieldEmblem,
+  FounderCrownEmblem,
+  TrilingualGlobeEmblem,
+} from './icons/BrandIcons';
 
 const CheckoutLeadModal = lazy(() =>
   import('./CheckoutLeadModal').then((m) => ({ default: m.CheckoutLeadModal }))
@@ -164,7 +166,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
               onClick={() => setIsVideoOpen(true)}
               className="inline-flex items-center justify-center gap-2 h-13 px-6 rounded-full bg-white/12 hover:bg-white/20 backdrop-blur-sm border border-white/25 text-[#FAF5EC] font-semibold text-sm transition-colors cursor-pointer"
             >
-              <Video className="w-4 h-4 text-[#D4942A]" />
+              <FilmStrip className="w-4 h-4 text-[#D4942A]" weight="duotone" />
               <span>Assistir trailer</span>
             </button>
           </div>
@@ -174,13 +176,13 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
               <span>6 a 12 anos</span>
               <span className="text-white/30" aria-hidden="true">|</span>
               <span className="inline-flex items-center gap-1.5">
-                <Smartphone className="w-3.5 h-3.5 text-[#D4942A]" /> Celular
+                <DeviceMobile className="w-3.5 h-3.5 text-[#D4942A]" weight="duotone" /> Celular
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Tablet className="w-3.5 h-3.5 text-[#D4942A]" /> Tablet
+                <DeviceTablet className="w-3.5 h-3.5 text-[#D4942A]" weight="duotone" /> Tablet
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Tv className="w-3.5 h-3.5 text-[#D4942A]" /> Smart TV
+                <Television className="w-3.5 h-3.5 text-[#D4942A]" weight="duotone" /> Smart TV
               </span>
             </div>
             {onEnterPlatform && (
@@ -248,7 +250,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
               onClick={scrollToDemo}
               className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full border border-white/25 hover:bg-white/10 text-[#FAF5EC] font-semibold text-sm transition-colors cursor-pointer"
             >
-              <Headphones className="w-4 h-4 text-[#D4942A]" />
+              <EditorialAudioWaveIcon className="w-4 h-4 text-[#D4942A]" />
               <span>Ouvir prévia gratuita</span>
             </button>
           </div>
@@ -393,7 +395,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
             </div>
 
             <div className="lg:col-span-7">
-              <div className="bg-[#FFFDF9] rounded-[24px] p-6 sm:p-8 border border-[#E4DAC8] shadow-[0_14px_40px_rgba(28,25,23,0.06)] space-y-5">
+              <div className="bg-[#FFFDF9] rounded-[24px] p-6 sm:p-8 border border-[#E4DAC8] shadow-[0_14px_40px_rgba(28,25,23,0.06)] space-y-6">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4DAC8] pb-4">
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#2A6F5B]">
@@ -408,8 +410,8 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="p-4 rounded-2xl bg-[#FAF5EC] border border-[#E4DAC8] space-y-1.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#E4DAC8]">
+                  <div className="pb-4 sm:pb-0 sm:pr-6 space-y-1.5">
                     <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#F2542D]">
                       Pergunte hoje à noite
                     </p>
@@ -417,7 +419,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
                       &ldquo;Por que Davi confiou mais em cinco pedrinhas com Deus do que na armadura pesada do rei?&rdquo;
                     </p>
                   </div>
-                  <div className="p-4 rounded-2xl bg-[#FAF5EC] border border-[#E4DAC8] space-y-1.5">
+                  <div className="pt-4 sm:pt-0 sm:pl-6 space-y-1.5">
                     <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#57534E]">
                       Leiam e pintem juntos
                     </p>
@@ -438,21 +440,21 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
             <div className="lg:col-span-7 order-2 lg:order-1">
               <div className="bg-[#FFFDF9] rounded-[24px] p-6 sm:p-8 border border-[#E4DAC8] shadow-[0_14px_40px_rgba(28,25,23,0.06)] grid grid-cols-1 sm:grid-cols-3 gap-5">
                 <div className="space-y-2">
-                  <ShieldCheck className="w-5 h-5 text-[#2A6F5B]" />
+                  <ParentalShieldEmblem className="w-5 h-5 text-[#2A6F5B]" />
                   <p className="font-bold text-sm text-[#1C1917]">Área dos Pais com PIN</p>
                   <p className="text-xs text-[#57534E] leading-relaxed">
                     Perfis individuais, controle de tempo de tela e progresso por história.
                   </p>
                 </div>
                 <div className="space-y-2">
-                  <Globe className="w-5 h-5 text-[#F2542D]" />
+                  <TrilingualGlobeEmblem className="w-5 h-5 text-[#F2542D]" />
                   <p className="font-bold text-sm text-[#1C1917]">Modo Dormir & 3 Idiomas</p>
                   <p className="text-xs text-[#57534E] leading-relaxed">
                     Timer automático e contato natural com Português, Inglês e Espanhol.
                   </p>
                 </div>
                 <div className="space-y-2">
-                  <FlaskConical className="w-5 h-5 text-[#D4942A]" />
+                  <LabKidsBeakerEmblem className="w-5 h-5 text-[#D4942A]" />
                   <p className="font-bold text-sm text-[#1C1917]">Bônus LabKids Ciências</p>
                   <p className="text-xs text-[#57534E] leading-relaxed">
                     30 aulas animadas sobre natureza, universo e corpo humano no Plano Fundador.
@@ -475,27 +477,41 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
           </div>
         </section>
 
-        {/* DIVISÓRIA ONDULADA EDITORIAL */}
-        <div className="relative py-5 overflow-hidden border-y border-[#E4DAC8] bg-[#FFFDF9]">
-          <svg
-            viewBox="0 0 1440 70"
-            className="w-full h-14"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path
-              id="storyQuestionsWave"
-              d="M0,38 Q220,10 440,38 T880,38 T1320,38"
-              fill="none"
-              stroke="rgba(242,84,45,0.22)"
-              strokeWidth="1.5"
-            />
-            <text fill="#F2542D" fontSize="13" fontWeight="700" letterSpacing="2">
-              <textPath href="#storyQuestionsWave" startOffset="4%">
-                COMO DAVI VENCEU O GIGANTE?  ·  QUANTOS ANIMAIS ENTRARAM NA ARCA?  ·  POR QUE O MAR VERMELHO SE ABRIU?
-              </textPath>
-            </text>
-          </svg>
+        {/* DIVISÓRIA ONDULADA EDITORIAL ANIMADA EM LOOP NA FAIXA TODA */}
+        <div
+          className="relative w-full py-3 overflow-hidden border-y border-[#E4DAC8] bg-[#FFFDF9] wave-marquee-wrap"
+          aria-hidden="true"
+        >
+          <div className="flex w-max animate-wave-marquee">
+            {[0, 1].map((tileIdx) => (
+              <svg
+                key={tileIdx}
+                width="1440"
+                height="72"
+                viewBox="0 0 1440 72"
+                className="shrink-0 block"
+              >
+                <path
+                  id={`storyQuestionsWave-${tileIdx}`}
+                  d="M0,38 Q180,12 360,38 T720,38 T1080,38 T1440,38"
+                  fill="none"
+                  stroke="rgba(242,84,45,0.24)"
+                  strokeWidth="1.5"
+                />
+                <text
+                  fill="#F2542D"
+                  fontSize="13"
+                  fontWeight="700"
+                  letterSpacing="2.2"
+                  textLength="1410"
+                >
+                  <textPath href={`#storyQuestionsWave-${tileIdx}`} startOffset="1%">
+                    COMO DAVI VENCEU O GIGANTE?  ·  QUANTOS ANIMAIS ENTRARAM NA ARCA?  ·  POR QUE O MAR VERMELHO SE ABRIU?  ·  COMO DANIEL SAIU DA COVA DOS LEÕES?  ·
+                  </textPath>
+                </text>
+              </svg>
+            ))}
+          </div>
         </div>
 
         {/* 4. DEMO INTERATIVA REAL (MESMO TEMA VERDE-FLORESTA NOTURNO DO APP /app) */}
@@ -518,13 +534,11 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
             {/* Janela Showcase do App (/app) em Verde-Floresta Noturno #081813 */}
             <div className="rounded-[28px] bg-[#081813] text-[#FAF5EC] border border-white/10 shadow-[0_28px_72px_rgba(9,28,22,0.26)] overflow-hidden">
               <div className="px-5 sm:px-8 py-4 border-b border-white/[0.08] flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-[#0E231C]">
-                <div className="flex items-center gap-3 text-xs text-white/60 font-mono">
-                  <span className="inline-flex gap-1.5" aria-hidden="true">
-                    <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
-                  </span>
-                  <span className="truncate">toon-tales-kids.vercel.app/app</span>
+                <div className="flex items-center gap-2.5 text-xs text-[#A9BDB5] font-medium">
+                  <EditorialAudioWaveIcon className="w-4 h-4 text-[#D4942A] shrink-0" />
+                  <span className="truncate text-[#FAF5EC] font-bold">Player Toon Tales Kids</span>
+                  <span className="text-white/25" aria-hidden="true">/</span>
+                  <span className="truncate">Catálogo Oficial · 3 Idiomas</span>
                 </div>
 
                 <div
@@ -533,10 +547,10 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
                   aria-label="Demonstração do aplicativo"
                 >
                   {[
-                    { id: 'audio' as ShowcaseTab, label: 'Prévia Trilíngue', icon: Headphones },
-                    { id: 'seasons' as ShowcaseTab, label: '5 Temporadas', icon: Layers },
-                    { id: 'books' as ShowcaseTab, label: 'Livros & Colorir', icon: Palette },
-                    { id: 'labkids' as ShowcaseTab, label: 'LabKids Ciências', icon: FlaskConical },
+                    { id: 'audio' as ShowcaseTab, label: 'Prévia Trilíngue', icon: EditorialAudioWaveIcon },
+                    { id: 'seasons' as ShowcaseTab, label: '5 Temporadas', icon: Stack },
+                    { id: 'books' as ShowcaseTab, label: 'Livros & Colorir', icon: ColoringPaletteEmblem },
+                    { id: 'labkids' as ShowcaseTab, label: 'LabKids Ciências', icon: LabKidsBeakerEmblem },
                   ].map((tab) => {
                     const Icon = tab.icon;
                     const active = showcaseTab === tab.id;
@@ -657,7 +671,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
                             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D4942A] hover:text-white transition-colors cursor-pointer"
                           >
                             <span>Abrir streaming completo (/app)</span>
-                            <ExternalLink className="w-3.5 h-3.5" />
+                            <ArrowSquareOut className="w-3.5 h-3.5" weight="duotone" />
                           </button>
                         )}
                       </div>
@@ -752,7 +766,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
                     </div>
                     <div className="md:col-span-7 space-y-3">
                       <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#D4942A]">
-                        <FlaskConical className="w-4 h-4" />
+                        <LabKidsBeakerEmblem className="w-4 h-4" />
                         <span>Bônus Incluso no Fundador Pioneiro</span>
                       </span>
                       <h3 className="font-editorial text-2xl sm:text-3xl font-medium text-white">
@@ -823,7 +837,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
             <div className="bg-[#0E2921] text-white rounded-[24px] p-7 sm:p-9 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-[0_20px_50px_rgba(9,28,22,0.2)]">
               <div className="space-y-1.5 max-w-xl">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#D4942A]">
-                  <Crown className="w-4 h-4" />
+                  <FounderCrownEmblem className="w-4 h-4" />
                   <span>Programa de Embaixadores</span>
                 </span>
                 <h3 className="font-editorial text-2xl sm:text-3xl text-white">
@@ -838,7 +852,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
                 onClick={() => setIsAmbassadorOpen(true)}
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#FAF5EC] hover:bg-white text-[#091C16] font-bold text-xs sm:text-sm transition-colors cursor-pointer shrink-0"
               >
-                <Crown className="w-4 h-4 text-[#F2542D]" />
+                <FounderCrownEmblem className="w-4 h-4 text-[#F2542D]" />
                 <span>Conhecer programa</span>
               </button>
             </div>
@@ -877,7 +891,8 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
                       <span className="font-bold text-sm sm:text-base text-[#1C1917]">
                         {item.q}
                       </span>
-                      <ChevronDown
+                      <CaretDown
+                        weight="bold"
                         className={`w-4 h-4 text-[#57534E] shrink-0 transition-transform duration-200 ${
                           isOpen ? 'rotate-180 text-[#1C1917]' : ''
                         }`}
@@ -919,7 +934,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
                   className="inline-flex items-center justify-center gap-2 h-13 px-7 rounded-full border border-[#1C1917]/20 bg-white hover:bg-[#0E2921] hover:text-white text-[#1C1917] font-bold text-sm transition-colors cursor-pointer"
                 >
                   <span>Entrar no App (/app)</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4" weight="bold" />
                 </button>
               )}
             </div>
@@ -1023,7 +1038,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#F2542D] hover:bg-[#D9421E] text-white font-bold transition-colors"
               >
-                <MessageCircle className="w-4 h-4" />
+                <WhatsappLogo className="w-4 h-4" weight="duotone" />
                 <span>Falar no WhatsApp</span>
               </a>
               <p>
@@ -1068,7 +1083,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
                 aria-label="Fechar trailer"
                 className="w-8 h-8 rounded-full hover:bg-white/10 text-white flex items-center justify-center cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" weight="bold" />
               </button>
             </div>
             <div className="aspect-video bg-black">

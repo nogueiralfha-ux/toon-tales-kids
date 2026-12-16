@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { SUPPORTED_LANGUAGES, Language } from '../i18n/translations';
-import { Globe, ChevronDown, Check } from 'lucide-react';
+import { CaretDown, Check } from '@phosphor-icons/react';
+import { TrilingualGlobeEmblem } from './icons/BrandIcons';
 
 interface LanguageSelectorProps {
   variant?: 'pill' | 'compact' | 'minimal' | 'light';
@@ -43,9 +44,9 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
           aria-label="Selecionar idioma"
           aria-expanded={isOpen}
         >
-          <Globe className="w-3.5 h-3.5 text-amber" />
+          <TrilingualGlobeEmblem className="w-3.5 h-3.5 text-amber" />
           <span>{currentOption.code.toUpperCase()}</span>
-          <ChevronDown
+          <CaretDown
             className={`w-3.5 h-3.5 text-white/60 transition-transform duration-200 ${
               isOpen ? 'rotate-180 text-white' : ''
             }`}
@@ -73,9 +74,9 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
           aria-label="Selecionar idioma"
           aria-expanded={isOpen}
         >
-          <Globe className="w-3.5 h-3.5 text-[#C98212]" />
+          <TrilingualGlobeEmblem className="w-3.5 h-3.5 text-[#C98212]" />
           <span>{currentOption.code.toUpperCase()}</span>
-          <ChevronDown
+          <CaretDown
             className={`w-3.5 h-3.5 text-[#645E6D] transition-transform duration-200 ${
               isOpen ? 'rotate-180 text-[#16141B]' : ''
             }`}
@@ -96,7 +97,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
               variant === 'light' ? 'border-[#E5DACA] text-[#645E6D]' : 'border-line text-muted'
             }`}
           >
-            <Globe className={`w-3 h-3 ${variant === 'light' ? 'text-[#C98212]' : 'text-amber'}`} />
+            <TrilingualGlobeEmblem className={`w-3 h-3 ${variant === 'light' ? 'text-[#C98212]' : 'text-amber'}`} />
             <span>Idioma</span>
           </div>
 

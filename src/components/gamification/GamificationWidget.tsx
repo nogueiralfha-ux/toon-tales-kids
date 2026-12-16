@@ -1,5 +1,6 @@
 import React from 'react';
-import { Sparkles, Trophy, Award, Star, CheckCircle, BookOpen, ChevronRight } from 'lucide-react';
+import { Sparkle, Trophy, Medal, Star, CheckCircle, CaretRight } from '@phosphor-icons/react';
+import { StorybookOpenIcon } from '../icons/BrandIcons';
 import { motion } from 'motion/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { gamificationService } from '../../services/gamificationService';
@@ -42,7 +43,7 @@ export const GamificationWidget: React.FC<GamificationWidgetProps> = ({ onSelect
 
         {/* Total XP Counter */}
         <div className="px-4 py-2 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-amber-400" />
+          <Sparkle className="w-5 h-5 text-amber-400" />
           <div>
             <div className="text-xs text-slate-400 font-medium">XP Total Acumulado</div>
             <div className="text-lg font-black text-amber-400">{xp} XP</div>
@@ -111,7 +112,7 @@ export const GamificationWidget: React.FC<GamificationWidgetProps> = ({ onSelect
       {completedEpisodes.length > 0 && (
         <div className="pt-4 border-t border-slate-800">
           <div className="flex items-center gap-2 text-sm font-bold text-white mb-3">
-            <BookOpen className="w-4 h-4 text-emerald-400" /> Histórias Bíblicas Completadas ({completedEpisodes.length})
+            <StorybookOpenIcon className="w-4 h-4 text-emerald-400" /> Histórias Bíblicas Completadas ({completedEpisodes.length})
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {completedEpisodes.map((epId) => {
@@ -128,7 +129,7 @@ export const GamificationWidget: React.FC<GamificationWidgetProps> = ({ onSelect
                       {ep?.title || `Episódio ${epId}`}
                     </span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-amber-400 transition-colors" />
+                  <CaretRight className="w-4 h-4 text-slate-500 group-hover:text-amber-400 transition-colors" />
                 </div>
               );
             })}

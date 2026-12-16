@@ -32,6 +32,9 @@ export default defineConfig(({ isSsrBuild }) => {
                   ) {
                     return 'react';
                   }
+                  if (id.includes('node_modules/@phosphor-icons/')) {
+                    return 'phosphor-icons';
+                  }
                 },
               },
             },

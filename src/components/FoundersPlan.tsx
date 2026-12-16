@@ -1,5 +1,6 @@
 import React from 'react';
-import { Crown, Check, ShieldCheck, Users } from 'lucide-react';
+import { CheckCircle, UsersThree } from '@phosphor-icons/react';
+import { FounderCrownEmblem, ParentalShieldEmblem } from './icons/BrandIcons';
 import type { PlanType } from './SalesLandingPage';
 
 interface FoundersPlanProps {
@@ -63,7 +64,7 @@ export const FoundersPlan: React.FC<FoundersPlanProps> = ({ onCheckout }) => {
                   'Quizzes bíblicos interativos e Modo Hora de Dormir',
                 ].map((feat, idx) => (
                   <li key={idx} className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-[#F2542D] shrink-0 mt-0.5" />
+                    <CheckCircle className="w-4 h-4 text-[#F2542D] shrink-0 mt-0.5" weight="duotone" />
                     <span>{feat}</span>
                   </li>
                 ))}
@@ -122,7 +123,7 @@ export const FoundersPlan: React.FC<FoundersPlanProps> = ({ onCheckout }) => {
                   'Quizzes bíblicos, conquistas e Modo Dormir',
                 ].map((feat, idx) => (
                   <li key={idx} className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-[#F2542D] shrink-0 mt-0.5" />
+                    <CheckCircle className="w-4 h-4 text-[#F2542D] shrink-0 mt-0.5" weight="duotone" />
                     <span>{feat}</span>
                   </li>
                 ))}
@@ -146,7 +147,7 @@ export const FoundersPlan: React.FC<FoundersPlanProps> = ({ onCheckout }) => {
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#D4942A]">
-                    <Crown className="w-3.5 h-3.5" />
+                    <FounderCrownEmblem className="w-4 h-4" />
                     <span>Lote Fundador · 3 Anos</span>
                   </span>
                   <span className="px-3 py-0.5 rounded-full bg-[#D4942A] text-[#091C16] text-[10px] font-extrabold uppercase tracking-wider">
@@ -184,14 +185,14 @@ export const FoundersPlan: React.FC<FoundersPlanProps> = ({ onCheckout }) => {
                   'Certificado Fundador Pioneiro e grupo VIP no WhatsApp',
                 ].map((feat, idx) => (
                   <li key={idx} className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-[#D4942A] shrink-0 mt-0.5" />
+                    <CheckCircle className="w-4 h-4 text-[#D4942A] shrink-0 mt-0.5" weight="duotone" />
                     <span>{feat}</span>
                   </li>
                 ))}
               </ul>
 
               <div className="p-3 rounded-xl bg-white/[0.06] border border-white/10 text-xs text-white/90 flex items-center gap-2">
-                <Users className="w-4 h-4 text-[#D4942A] shrink-0" />
+                <UsersThree className="w-4 h-4 text-[#D4942A] shrink-0" weight="duotone" />
                 <span>
                   Lote limitado: <strong>{spotsLeft} de 100 vagas</strong> disponíveis.
                 </span>
@@ -211,7 +212,7 @@ export const FoundersPlan: React.FC<FoundersPlanProps> = ({ onCheckout }) => {
         </div>
 
         <div className="text-center text-xs sm:text-sm text-[#57534E] font-medium flex items-center justify-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-[#2A6F5B] shrink-0" />
+          <ParentalShieldEmblem className="w-4 h-4 text-[#2A6F5B] shrink-0" />
           <span>Zero anúncios · Apenas pais gerenciam a assinatura · Pagamento seguro via Asaas (PIX e Cartão)</span>
         </div>
       </div>

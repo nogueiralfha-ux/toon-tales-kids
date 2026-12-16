@@ -3,7 +3,8 @@ import { Episode, getSeasonById } from '../data/catalog';
 import { ToonTalesArtwork } from './ToonTalesArtwork';
 import { Button } from './ui/Button';
 import { cleanLabel } from './ui/label';
-import { X, Play, Heart, Star, BookOpen, Clock, ShieldCheck, Check, Plus, Palette, Film } from 'lucide-react';
+import { X, Play, Heart, Star, Clock, Check, Plus, FilmStrip } from '@phosphor-icons/react';
+import { StorybookOpenIcon, ParentalShieldEmblem, ColoringPaletteEmblem } from './icons/BrandIcons';
 import { useLanguage } from '../contexts/LanguageContext';
 
 interface EpisodeModalProps {
@@ -120,7 +121,7 @@ export const EpisodeModal: React.FC<EpisodeModalProps> = ({
                 onClose();
               }}
             >
-              {episode.videoUrl ? <Film className="w-4 h-4" /> : <Play className="w-4 h-4 fill-current" />}
+              {episode.videoUrl ? <FilmStrip className="w-4 h-4" /> : <Play className="w-4 h-4 fill-current" />}
               <span>
                 {episode.videoUrl
                   ? language === 'en'
@@ -164,7 +165,7 @@ export const EpisodeModal: React.FC<EpisodeModalProps> = ({
               }}
               className="border border-line text-text"
             >
-              <BookOpen className="w-4 h-4 text-amber" />
+              <StorybookOpenIcon className="w-4 h-4 text-amber" />
               <span>{language === 'en' ? 'Script' : language === 'es' ? 'Guion' : 'Roteiro'}</span>
             </Button>
 
@@ -188,7 +189,7 @@ export const EpisodeModal: React.FC<EpisodeModalProps> = ({
                 rel="noopener noreferrer"
                 className="px-3.5 py-2 rounded-[var(--radius-card)] bg-surface hover:bg-ink text-text font-semibold text-xs border border-line inline-flex items-center gap-1.5"
               >
-                <BookOpen className="w-3.5 h-3.5 text-amber" />
+                <StorybookOpenIcon className="w-3.5 h-3.5 text-amber" />
                 <span>{language === 'en' ? 'Book' : language === 'es' ? 'Libro' : 'Livro PDF'}</span>
               </a>
             )}
@@ -200,7 +201,7 @@ export const EpisodeModal: React.FC<EpisodeModalProps> = ({
                 rel="noopener noreferrer"
                 className="px-3.5 py-2 rounded-[var(--radius-card)] bg-surface hover:bg-ink text-text font-semibold text-xs border border-line inline-flex items-center gap-1.5"
               >
-                <Palette className="w-3.5 h-3.5 text-coral" />
+                <ColoringPaletteEmblem className="w-3.5 h-3.5 text-coral" />
                 <span>{language === 'en' ? 'Coloring' : language === 'es' ? 'Colorear' : 'Colorir'}</span>
               </a>
             )}
@@ -217,7 +218,7 @@ export const EpisodeModal: React.FC<EpisodeModalProps> = ({
           </div>
 
           <div className="bg-raised border border-line rounded-[var(--radius-card)] p-4 flex items-start gap-3">
-            <ShieldCheck className="w-5 h-5 text-amber shrink-0 mt-0.5" />
+            <ParentalShieldEmblem className="w-5 h-5 text-amber shrink-0 mt-0.5" />
             <div className="space-y-1">
               <h3 className="text-xs font-bold text-amber uppercase tracking-wider">
                 {language === 'en'

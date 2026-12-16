@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Moon, X, Clock, Check, Sparkles, VolumeX } from 'lucide-react';
+import { X, Clock, Check, Sparkle, SpeakerSlash } from '@phosphor-icons/react';
+import { BedtimeMoonEmblem } from './icons/BrandIcons';
 import { audioEngine } from '../services/audioEngine';
 
 interface BedtimeModeModalProps {
@@ -33,7 +34,7 @@ export const BedtimeModeModal: React.FC<BedtimeModeModalProps> = ({
         <div className="flex items-center justify-between border-b-2 border-slate-100 pb-4">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-2xl bg-indigo-100 text-indigo-700 border border-indigo-200 shadow-sm">
-              <Moon className="w-5 h-5" />
+              <BedtimeMoonEmblem className="w-5 h-5" />
             </div>
             <div>
               <h3 className="text-lg font-black text-slate-900 font-brand">Modo Hora de Dormir</h3>

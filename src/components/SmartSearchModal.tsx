@@ -2,7 +2,8 @@ import React, { useState, useMemo } from 'react';
 import { ALL_EPISODES, BIBLE_SEASONS, Episode, Season } from '../data/catalog';
 import { CHARACTERS_DATA, BiblicalCharacter } from '../data/charactersData';
 import { CATEGORIES_DATA } from '../data/categoriesData';
-import { Search, X, Play, BookOpen, Shield, Sparkles, Flame, Heart, Compass, Star } from 'lucide-react';
+import { MagnifyingGlass, X, Play, Sparkle, Flame, Heart, Compass, Star } from '@phosphor-icons/react';
+import { StorybookOpenIcon, ParentalShieldEmblem } from './icons/BrandIcons';
 import { motion, AnimatePresence } from 'motion/react';
 
 interface SmartSearchModalProps {
@@ -94,7 +95,7 @@ export const SmartSearchModal: React.FC<SmartSearchModalProps> = ({
           {/* Search Header Bar */}
           <div className="p-4 sm:p-6 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 border-b border-orange-400">
             <div className="relative flex items-center">
-              <Search className="absolute left-4 w-6 h-6 text-orange-400" />
+              <MagnifyingGlass className="absolute left-4 w-6 h-6 text-orange-400" />
               <input
                 type="text"
                 autoFocus
@@ -142,7 +143,7 @@ export const SmartSearchModal: React.FC<SmartSearchModalProps> = ({
             {!query.trim() ? (
               <div className="text-center py-10 space-y-3">
                 <div className="w-16 h-16 mx-auto rounded-3xl bg-amber-100 text-amber-600 flex items-center justify-center shadow-inner">
-                  <Sparkles className="w-8 h-8" />
+                  <Sparkle className="w-8 h-8" />
                 </div>
                 <h3 className="text-base font-black text-slate-800 font-brand">
                   Explore o Universo Toon Tales
@@ -157,7 +158,7 @@ export const SmartSearchModal: React.FC<SmartSearchModalProps> = ({
                 {searchResults.characters.length > 0 && (
                   <div className="space-y-2.5">
                     <h4 className="text-xs font-black uppercase tracking-wider text-orange-600 flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <Sparkle className="w-3.5 h-3.5" />
                       Personagens ({searchResults.characters.length})
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -237,7 +238,7 @@ export const SmartSearchModal: React.FC<SmartSearchModalProps> = ({
                 {searchResults.seasons.length > 0 && (
                   <div className="space-y-2.5">
                     <h4 className="text-xs font-black uppercase tracking-wider text-orange-600 flex items-center gap-1.5">
-                      <BookOpen className="w-3.5 h-3.5" />
+                      <StorybookOpenIcon className="w-3.5 h-3.5" />
                       Temporadas ({searchResults.seasons.length})
                     </h4>
                     <div className="space-y-2">
@@ -273,7 +274,7 @@ export const SmartSearchModal: React.FC<SmartSearchModalProps> = ({
                   searchResults.seasons.length === 0 && (
                     <div className="text-center py-10 space-y-3">
                       <div className="w-14 h-14 mx-auto rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
-                        <Search className="w-7 h-7" />
+                        <MagnifyingGlass className="w-7 h-7" />
                       </div>
                       <h4 className="text-sm font-bold text-slate-700 font-brand">
                         Nenhuma aventura encontrada para "{query}"

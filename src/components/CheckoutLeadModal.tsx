@@ -1,16 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import {
   X,
-  ShieldCheck,
-  CheckCircle2,
-  Lock,
+  CheckCircle,
+  LockKey,
   ArrowRight,
-  MessageCircle,
+  WhatsappLogo,
   CreditCard,
   QrCode,
-  Crown,
-  AlertCircle,
-} from 'lucide-react';
+  WarningCircle,
+} from '@phosphor-icons/react';
+import { FounderCrownEmblem, ParentalShieldEmblem } from './icons/BrandIcons';
 import {
   CHECKOUT_PLANS_CONFIG,
   saveLeadCapture,
@@ -228,7 +227,7 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
         <div className="bg-[#0E2921] text-white px-5 py-4 sm:px-7 sm:py-5 flex items-center justify-between gap-4 border-b border-white/10">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
-              <Crown className="w-5 h-5 text-[#D4942A]" />
+              <FounderCrownEmblem className="w-5 h-5 text-[#D4942A]" />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 mb-0.5">
@@ -264,7 +263,7 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
             aria-label="Fechar janela"
             className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" weight="bold" />
           </button>
         </div>
 
@@ -299,7 +298,7 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
                   role="alert"
                   className="p-3.5 rounded-xl bg-[#FEECE8] border border-[#F2542D]/40 text-[#99250A] text-xs font-semibold flex items-start gap-2.5"
                 >
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#F2542D]" />
+                  <WarningCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#F2542D]" weight="duotone" />
                   <span>{errorMessage}</span>
                 </div>
               )}
@@ -315,7 +314,7 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2A6F5B] hover:bg-[#215948] text-white font-bold transition-colors"
                     >
-                      <MessageCircle className="w-3.5 h-3.5" />
+                      <WhatsappLogo className="w-3.5 h-3.5" weight="duotone" />
                       <span>Concluir via WhatsApp</span>
                     </a>
                     <button
@@ -407,7 +406,7 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
                           : 'border-[#E4DAC8] bg-[#FFFDF9] text-[#57534E] hover:border-[#1C1917]/30'
                       }`}
                     >
-                      <QrCode className="w-4 h-4 text-[#2A6F5B]" />
+                      <QrCode className="w-4 h-4 text-[#2A6F5B]" weight="duotone" />
                       <span>PIX Instantâneo</span>
                     </button>
 
@@ -420,7 +419,7 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
                           : 'border-[#E4DAC8] bg-[#FFFDF9] text-[#57534E] hover:border-[#1C1917]/30'
                       }`}
                     >
-                      <CreditCard className="w-4 h-4 text-[#F2542D]" />
+                      <CreditCard className="w-4 h-4 text-[#F2542D]" weight="duotone" />
                       <span>Cartão de Crédito</span>
                     </button>
                   </div>
@@ -428,7 +427,7 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
               </div>
 
               <div className="p-3.5 rounded-xl bg-[#F1E9DC] border border-[#E4DAC8] flex items-center gap-3 text-xs text-[#57534E]">
-                <ShieldCheck className="w-5 h-5 text-[#2A6F5B] shrink-0" />
+                <ParentalShieldEmblem className="w-5 h-5 text-[#2A6F5B] shrink-0" />
                 <div>
                   <p className="font-bold text-[#1C1917]">
                     Garantia de 7 dias · Cobrança processada via Asaas
@@ -444,17 +443,17 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
                 disabled={isSubmitting}
                 className="w-full py-3.5 px-6 rounded-full bg-[#F2542D] hover:bg-[#D9421E] disabled:opacity-60 text-white font-bold text-sm shadow-[0_10px_26px_rgba(242,84,45,0.28)] transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
-                <Lock className="w-4 h-4" />
+                <LockKey className="w-4 h-4" weight="duotone" />
                 <span>
                   {isSubmitting ? 'Gerando fatura segura no Asaas...' : 'Ir para pagamento seguro (Asaas)'}
                 </span>
-                {!isSubmitting && <ArrowRight className="w-4 h-4" />}
+                {!isSubmitting && <ArrowRight className="w-4 h-4" weight="bold" />}
               </button>
             </form>
           ) : (
             <div className="text-center py-8 space-y-4">
               <div className="w-16 h-16 mx-auto rounded-full bg-[#2A6F5B]/15 text-[#2A6F5B] flex items-center justify-center">
-                <CheckCircle2 className="w-10 h-10" />
+                <CheckCircle className="w-10 h-10" weight="duotone" />
               </div>
               <h3 className="font-editorial text-2xl sm:text-3xl text-[#1C1917]">
                 Acesso confirmado para {name || 'sua família'}
@@ -488,7 +487,7 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
                 rel="noopener noreferrer"
                 className="w-full py-3.5 rounded-full bg-[#F2542D] hover:bg-[#D9421E] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors"
               >
-                <MessageCircle className="w-4 h-4" />
+                <WhatsappLogo className="w-4 h-4" weight="duotone" />
                 <span>Tirar dúvidas no WhatsApp</span>
               </a>
               <button

@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Scene, ScriptLine } from '../types';
 import { audioEngine } from '../services/audioEngine';
-import { Sparkles, BookOpen, Volume2, Sun, Moon, Compass, Heart, Wind, Waves, Trees, Crown, HelpCircle, Check, MessageCircle, FastForward, Shield, Flame, Star, Award } from 'lucide-react';
+import { Sparkle, SpeakerHigh, Sun, Compass, Heart, Wind, Waves, Tree, Question, Check, ChatCircle, FastForward, Flame, Star, Medal } from '@phosphor-icons/react';
+import { StorybookOpenIcon, BedtimeMoonEmblem, FounderCrownEmblem, ParentalShieldEmblem } from './icons/BrandIcons';
 import { motion, AnimatePresence } from 'motion/react';
 
 interface CinematicSceneViewProps {
@@ -133,7 +134,7 @@ export const CinematicSceneView: React.FC<CinematicSceneViewProps> = ({
                 transition={{ duration: 1.2 }}
                 className="w-24 h-24 mx-auto mb-6 rounded-full bg-indigo-950/80 border border-indigo-500/30 flex items-center justify-center shadow-2xl shadow-indigo-500/10"
               >
-                <Sparkles className="w-10 h-10 text-indigo-300 animate-spin" style={{ animationDuration: '12s' }} />
+                <Sparkle className="w-10 h-10 text-indigo-300 animate-spin" style={{ animationDuration: '12s' }} />
               </motion.div>
               <h3 className="text-xl sm:text-2xl font-bold text-indigo-100 tracking-wide mb-2 font-brand">
                 No Princípio...
@@ -196,7 +197,7 @@ export const CinematicSceneView: React.FC<CinematicSceneViewProps> = ({
             <div className="absolute bottom-0 inset-x-0 h-40 bg-gradient-to-t from-emerald-800/80 to-transparent" />
             <div className="relative z-10 text-center px-6">
               <div className="w-20 h-20 mx-auto mb-4 rounded-3xl bg-emerald-500/20 border border-emerald-300/40 backdrop-blur-md flex items-center justify-center shadow-lg">
-                <Trees className="w-10 h-10 text-emerald-300" />
+                <Tree className="w-10 h-10 text-emerald-300" />
               </div>
               <h3 className="text-2xl font-bold text-emerald-100 font-brand">A Terra Fica Verde</h3>
               <p className="text-sm text-emerald-200/90 mt-1">Árvores, flores perfumadas, sementes e campos verdejantes</p>
@@ -212,11 +213,11 @@ export const CinematicSceneView: React.FC<CinematicSceneViewProps> = ({
               <Sun className="w-10 h-10 text-amber-950" />
             </div>
             <div className="absolute top-14 right-20 w-16 h-16 rounded-full bg-slate-200/90 shadow-[0_0_40px_10px_rgba(226,232,240,0.4)] flex items-center justify-center">
-              <Moon className="w-8 h-8 text-slate-800" />
+              <BedtimeMoonEmblem className="w-8 h-8 text-slate-800" />
             </div>
             <div className="relative z-10 text-center px-6 mt-16">
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-900/60 border border-indigo-400/40 text-amber-200 text-xs font-semibold mb-3">
-                <Sparkles className="w-4 h-4 text-amber-400" />
+                <Sparkle className="w-4 h-4 text-amber-400" />
                 <span>"Deus conhece cada uma das estrelas"</span>
               </div>
               <h3 className="text-2xl font-bold text-white font-brand">Sol, Lua e Constelações</h3>
@@ -243,7 +244,7 @@ export const CinematicSceneView: React.FC<CinematicSceneViewProps> = ({
           <div className="relative w-full h-full flex items-center justify-center overflow-hidden bg-gradient-to-b from-amber-950 via-stone-900 to-emerald-950">
             <div className="relative z-10 text-center px-6">
               <div className="w-20 h-20 mx-auto mb-4 rounded-3xl bg-amber-500/20 border border-amber-300/40 backdrop-blur-md flex items-center justify-center shadow-lg">
-                <Crown className="w-10 h-10 text-amber-300" />
+                <FounderCrownEmblem className="w-10 h-10 text-amber-300" />
               </div>
               <h3 className="text-2xl font-bold text-amber-100 font-brand">Os Animais da Terra</h3>
               <p className="text-sm text-amber-200/90 mt-1">Leões, elefantes, girafas, cavalos e coelhos — cada um especial!</p>
@@ -339,7 +340,7 @@ export const CinematicSceneView: React.FC<CinematicSceneViewProps> = ({
                 transition={{ repeat: Infinity, duration: 4 }}
                 className="w-20 h-20 mx-auto mb-4 rounded-3xl bg-amber-500/20 border border-amber-400/40 backdrop-blur-md flex items-center justify-center shadow-2xl shadow-amber-500/20"
               >
-                <BookOpen className="w-10 h-10 text-amber-300" />
+                <StorybookOpenIcon className="w-10 h-10 text-amber-300" />
               </motion.div>
               <span className="inline-block px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-[11px] font-bold text-amber-300 uppercase tracking-widest mb-2">
                 O Chamado das Páginas Sagradas
@@ -360,7 +361,7 @@ export const CinematicSceneView: React.FC<CinematicSceneViewProps> = ({
             </div>
             <div className="relative z-10 text-center px-6 max-w-lg">
               <div className="w-16 h-16 mx-auto mb-3 rounded-2xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center">
-                <Sparkles className="w-8 h-8 text-sky-300" />
+                <Sparkle className="w-8 h-8 text-sky-300" />
               </div>
               <h3 className="text-2xl sm:text-3xl font-black text-white font-brand">
                 Você Já Imaginou?
@@ -410,7 +411,7 @@ export const CinematicSceneView: React.FC<CinematicSceneViewProps> = ({
           <div className="relative w-full h-full flex items-center justify-center overflow-hidden bg-gradient-to-b from-purple-950 via-rose-950 to-amber-950">
             <div className="relative z-10 text-center px-6">
               <div className="w-20 h-20 mx-auto mb-4 rounded-3xl bg-rose-500/20 border border-rose-300/40 backdrop-blur-md flex items-center justify-center shadow-lg">
-                <Crown className="w-10 h-10 text-amber-300" />
+                <FounderCrownEmblem className="w-10 h-10 text-amber-300" />
               </div>
               <h3 className="text-2xl sm:text-3xl font-black text-rose-100 font-brand">
                 Ester, Rute e Maria
@@ -543,7 +544,7 @@ export const CinematicSceneView: React.FC<CinematicSceneViewProps> = ({
           <div className="relative w-full h-full flex items-center justify-center overflow-hidden bg-gradient-to-b from-emerald-900 via-teal-900 to-amber-950">
             <div className="relative z-10 text-center px-6">
               <div className="w-16 h-16 mx-auto mb-3 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center">
-                <Trees className="w-8 h-8 text-emerald-300" />
+                <Tree className="w-8 h-8 text-emerald-300" />
               </div>
               <h3 className="text-2xl font-black text-white font-brand">
                 Amizade na Vida Real
@@ -560,7 +561,7 @@ export const CinematicSceneView: React.FC<CinematicSceneViewProps> = ({
           <div className="relative w-full h-full flex items-center justify-center overflow-hidden bg-gradient-to-b from-stone-900 via-slate-900 to-indigo-950">
             <div className="relative z-10 text-center px-6 max-w-md">
               <div className="w-16 h-16 mx-auto mb-3 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center">
-                <Shield className="w-8 h-8 text-amber-400" />
+                <ParentalShieldEmblem className="w-8 h-8 text-amber-400" />
               </div>
               <h3 className="text-2xl font-black text-slate-100 font-brand">
                 Firme Diante da Zombaria
@@ -636,7 +637,7 @@ export const CinematicSceneView: React.FC<CinematicSceneViewProps> = ({
           <div className="relative w-full h-full flex items-center justify-center overflow-hidden bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-900">
             <div className="relative z-10 text-center px-6 max-w-md">
               <div className="w-16 h-16 mx-auto mb-3 rounded-2xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center">
-                <Award className="w-8 h-8 text-amber-300" />
+                <Medal className="w-8 h-8 text-amber-300" />
               </div>
               <span className="inline-block px-3 py-1 rounded-full bg-indigo-900/60 border border-indigo-400/40 text-[11px] font-bold text-amber-200 uppercase tracking-wider mb-2">
                 Hebreus 11:5
@@ -693,7 +694,7 @@ export const CinematicSceneView: React.FC<CinematicSceneViewProps> = ({
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-amber-500/10 via-slate-950/60 to-black animate-pulse" style={{ animationDuration: '8s' }} />
             <div className="relative z-10 text-center px-6 max-w-lg">
               <div className="w-20 h-20 mx-auto mb-4 rounded-3xl bg-white/10 border border-amber-300/30 backdrop-blur-md flex items-center justify-center shadow-lg">
-                <Sparkles className="w-10 h-10 text-amber-300" />
+                <Sparkle className="w-10 h-10 text-amber-300" />
               </div>
               <h3 className="text-2xl sm:text-3xl font-black text-white font-brand drop-shadow-md">
                 {scene.title}
@@ -726,7 +727,7 @@ export const CinematicSceneView: React.FC<CinematicSceneViewProps> = ({
             {scene.biblicalDay || `Cena ${scene.sceneNumber}`}
           </span>
           <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-800 font-bold bg-white/90 px-3.5 py-1 rounded-full border border-slate-200 backdrop-blur-md shadow-sm">
-            <BookOpen className="w-3.5 h-3.5 text-orange-500" />
+            <StorybookOpenIcon className="w-3.5 h-3.5 text-orange-500" />
             <span>{scene.biblicalRef}</span>
           </div>
         </div>
@@ -762,7 +763,7 @@ export const CinematicSceneView: React.FC<CinematicSceneViewProps> = ({
                   {/* Interactive Question Badge */}
                   <div className="flex flex-wrap items-center justify-center gap-2">
                     <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black bg-amber-500 text-slate-950 uppercase tracking-wider shadow-sm animate-pulse">
-                      <Sparkles className="w-3.5 h-3.5 text-yellow-100 fill-current" />
+                      <Sparkle className="w-3.5 h-3.5 text-yellow-100 fill-current" />
                       Momento Interativo • Sua Vez de Falar!
                     </span>
                     <span className="text-[11px] font-bold text-amber-900 bg-amber-200/80 px-2.5 py-0.5 rounded-full border border-amber-300">
@@ -779,7 +780,7 @@ export const CinematicSceneView: React.FC<CinematicSceneViewProps> = ({
                   {currentLine.interactiveOptions && currentLine.interactiveOptions.length > 0 && (
                     <div className="pt-2 border-t border-amber-200/80">
                       <p className="text-xs text-amber-950 font-bold mb-2 flex items-center justify-center gap-1.5">
-                        <HelpCircle className="w-3.5 h-3.5 text-amber-600" />
+                        <Question className="w-3.5 h-3.5 text-amber-600" />
                         Escolha uma opção ou fale em voz alta:
                       </p>
                       <div className="flex flex-wrap items-center justify-center gap-2">
@@ -808,7 +809,7 @@ export const CinematicSceneView: React.FC<CinematicSceneViewProps> = ({
                   {/* Bottom helper and skip pause button */}
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-amber-900 font-semibold border-t border-amber-200/60">
                     <span className="flex items-center gap-1 text-[11px] text-amber-800">
-                      <Volume2 className="w-3.5 h-3.5 text-amber-600" />
+                      <SpeakerHigh className="w-3.5 h-3.5 text-amber-600" />
                       {selectedOption ? (
                         <span className="text-emerald-700 font-bold">
                           Você escolheu <strong>{selectedOption}</strong>! A criança vai responder...
@@ -855,7 +856,7 @@ export const CinematicSceneView: React.FC<CinematicSceneViewProps> = ({
 
                   {currentLine.emotionGuide && (
                     <p className="text-xs text-orange-700 font-medium italic mt-1.5 flex items-center justify-center gap-1">
-                      <Volume2 className="w-3.5 h-3.5 text-orange-500" />
+                      <SpeakerHigh className="w-3.5 h-3.5 text-orange-500" />
                       Direção vocal: {currentLine.emotionGuide}
                     </p>
                   )}

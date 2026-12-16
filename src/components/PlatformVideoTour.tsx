@@ -1,24 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  Play,
-  Pause,
-  RotateCcw,
-  Volume2,
-  VolumeX,
-  Sparkles,
-  CheckCircle2,
-  Trophy,
-  Moon,
-  ShieldCheck,
-  Crown,
-  ChevronRight,
-  Star,
-  Film,
-  Layers,
-  Users,
-  Headphones,
-  BookOpen,
-} from 'lucide-react';
+import { Play, Pause, ArrowCounterClockwise, SpeakerHigh, SpeakerSlash, Sparkle, CheckCircle, Trophy, CaretRight, Star, FilmStrip, Stack, UsersThree } from '@phosphor-icons/react';
+import { BedtimeMoonEmblem, ParentalShieldEmblem, FounderCrownEmblem, EditorialAudioWaveIcon, StorybookOpenIcon } from './icons/BrandIcons';
 import { motion, AnimatePresence } from 'motion/react';
 
 interface PlatformVideoTourProps {
@@ -57,7 +39,7 @@ export const PlatformVideoTour: React.FC<PlatformVideoTourProps> = ({ onClose, o
       description: 'Cada história é narrada como um filme de cinema da Disney/Pixar, prendendo a atenção das crianças com lições de fé e coragem.',
       image: '/characters/david.jpg',
       tagline: 'Superprodução Davi e Golias • 1 Samuel 17',
-      icon: <Headphones className="w-5 h-5 text-amber-300" />,
+      icon: <EditorialAudioWaveIcon className="w-5 h-5 text-amber-300" />,
       sceneFeatures: ['Vozes de Cinema PT-BR', 'Efeitos Sonoros Imersivos', 'Lições Bíblicas Ilustradas'],
     },
     {
@@ -70,7 +52,7 @@ export const PlatformVideoTour: React.FC<PlatformVideoTourProps> = ({ onClose, o
       description: 'Uma biblioteca rica e estruturada para toda a infância: Gênesis, Heróis da Fé, Toda a Vida de Jesus e a Igreja Primitiva.',
       image: '/characters/jesus.jpg',
       tagline: '34 Aventuras Bíblicas Liberadas no Acesso',
-      icon: <Layers className="w-5 h-5 text-sky-300" />,
+      icon: <Stack className="w-5 h-5 text-sky-300" />,
       sceneFeatures: ['T1: Gênesis (5 eps)', 'T2: Aventuras da Fé (5 eps)', 'T3: Jesus (9 eps)', 'T4: Apóstolos (10 eps)'],
     },
     {
@@ -83,7 +65,7 @@ export const PlatformVideoTour: React.FC<PlatformVideoTourProps> = ({ onClose, o
       description: 'Cards colecionáveis em arte 3D com versículos bíblicos de cada personagem para inspirar seus filhos no dia a dia.',
       image: '/characters/moses.jpg',
       tagline: 'Moisés e a Abertura do Mar Vermelho',
-      icon: <Users className="w-5 h-5 text-emerald-300" />,
+      icon: <UsersThree className="w-5 h-5 text-emerald-300" />,
       sceneFeatures: ['Modelagem 3D Estilizada', 'Versículos para Memorizar', 'Biografias Acessíveis'],
     },
     {
@@ -109,7 +91,7 @@ export const PlatformVideoTour: React.FC<PlatformVideoTourProps> = ({ onClose, o
       description: 'Trilhas orquestrais suaves que acalmam as crianças antes de dormir. Controle total dos pais sem nenhum anúncio ou distração.',
       image: '/characters/paul.jpg',
       tagline: 'Ambiente Seguro • Zero Anúncios • Timer Noturno',
-      icon: <Moon className="w-5 h-5 text-indigo-300" />,
+      icon: <BedtimeMoonEmblem className="w-5 h-5 text-indigo-300" />,
       sceneFeatures: ['Timer de Sono (15, 30, 45 min)', 'Painel Parental com Senha', '100% Protegido sem Links Externos'],
     },
   ];
@@ -221,7 +203,7 @@ export const PlatformVideoTour: React.FC<PlatformVideoTourProps> = ({ onClose, o
                   key={idx}
                   className="px-2.5 py-1 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 text-white text-[10px] sm:text-xs font-bold flex items-center gap-1"
                 >
-                  <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
+                  <CheckCircle className="w-3 h-3 text-emerald-400 shrink-0" />
                   {feat}
                 </span>
               ))}
@@ -274,7 +256,7 @@ export const PlatformVideoTour: React.FC<PlatformVideoTourProps> = ({ onClose, o
               title="Reiniciar Tour"
               className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition-colors"
             >
-              <RotateCcw className="w-4 h-4" />
+              <ArrowCounterClockwise className="w-4 h-4" />
             </button>
 
             <span className="text-xs text-slate-400 font-medium hidden sm:inline-block">
@@ -291,7 +273,7 @@ export const PlatformVideoTour: React.FC<PlatformVideoTourProps> = ({ onClose, o
               }}
               className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black font-brand uppercase text-xs tracking-wider shadow-md hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5 ring-2 ring-amber-300"
             >
-              <Crown className="w-3.5 h-3.5 fill-current" />
+              <FounderCrownEmblem className="w-3.5 h-3.5 fill-current" />
               <span>Quero o Plano Fundador Pioneiro</span>
             </a>
           </div>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { BIBLE_SEASONS, Episode } from '../data/catalog';
-import { Play, Lock, BookOpen, Clock, Sparkles } from 'lucide-react';
+import { Play, LockKey, Clock, Sparkle } from '@phosphor-icons/react';
+import { StorybookOpenIcon } from './icons/BrandIcons';
 import { motion } from 'motion/react';
 
 interface EpisodeCatalogProps {
@@ -12,7 +13,7 @@ export const EpisodeCatalog: React.FC<EpisodeCatalogProps> = ({ onSelectEpisode 
     <div className="space-y-8 animate-fade-in">
       <div className="bg-white border-2 border-orange-200 rounded-[28px] p-6 sm:p-8 shadow-md">
         <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-brand flex items-center gap-2">
-          <BookOpen className="w-8 h-8 text-orange-500" />
+          <StorybookOpenIcon className="w-8 h-8 text-orange-500" />
           A Bíblia em Temporadas
         </h2>
         <p className="text-slate-600 mt-2 text-sm sm:text-base max-w-3xl leading-relaxed">
@@ -58,7 +59,7 @@ export const EpisodeCatalog: React.FC<EpisodeCatalogProps> = ({ onSelectEpisode 
                         </div>
                       ) : (
                         <div className="w-6 h-6 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center">
-                          <Lock className="w-3 h-3" />
+                          <LockKey className="w-3 h-3" />
                         </div>
                       )}
                     </div>
@@ -74,7 +75,7 @@ export const EpisodeCatalog: React.FC<EpisodeCatalogProps> = ({ onSelectEpisode 
                   <div className="mt-3 flex items-center justify-between text-[11px] font-bold">
                     {ep.isAvailable ? (
                       <span className="text-orange-600 flex items-center gap-1">
-                        <Sparkles className="w-3 h-3" /> Tocar agora
+                        <Sparkle className="w-3 h-3" /> Tocar agora
                       </span>
                     ) : (
                       <span className="text-slate-400">Em produção</span>

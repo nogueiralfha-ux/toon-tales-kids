@@ -1,7 +1,7 @@
 import React from 'react';
 import { AudioMixSettings } from '../types';
 import { audioEngine } from '../services/audioEngine';
-import { Sliders, X, Volume2, Music, Trees, Sparkles, Mic, RotateCcw, Check } from 'lucide-react';
+import { Faders, X, SpeakerHigh, MusicNote, Tree, Sparkle, Microphone, ArrowCounterClockwise, Check } from '@phosphor-icons/react';
 
 interface AudioMixerModalProps {
   isOpen: boolean;
@@ -37,7 +37,7 @@ export const AudioMixerModal: React.FC<AudioMixerModalProps> = ({
         <div className="flex items-center justify-between border-b-2 border-slate-100 pb-4">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-2xl bg-orange-100 text-orange-600 border border-orange-200 shadow-sm">
-              <Sliders className="w-5 h-5" />
+              <Faders className="w-5 h-5" />
             </div>
             <div>
               <h3 className="text-lg font-black text-slate-900 font-brand">Mesa de Mixagem Cinematográfica</h3>
@@ -64,7 +64,7 @@ export const AudioMixerModal: React.FC<AudioMixerModalProps> = ({
           <div className="space-y-2 bg-slate-50 p-4 rounded-2xl border-2 border-slate-100">
             <div className="flex items-center justify-between text-xs font-bold text-slate-800">
               <span className="flex items-center gap-1.5 text-orange-600 font-black">
-                <Mic className="w-4 h-4" />
+                <Microphone className="w-4 h-4" />
                 1. Voz dos Personagens (Narrador, Deus, Criança)
               </span>
               <span className="font-mono text-orange-600 font-black text-sm">{Math.round(settings.voice * 100)}%</span>
@@ -84,7 +84,7 @@ export const AudioMixerModal: React.FC<AudioMixerModalProps> = ({
           <div className="space-y-2 bg-slate-50 p-4 rounded-2xl border-2 border-slate-100">
             <div className="flex items-center justify-between text-xs font-bold text-slate-800">
               <span className="flex items-center gap-1.5 text-purple-600 font-black">
-                <Music className="w-4 h-4" />
+                <MusicNote className="w-4 h-4" />
                 2. Trilha Sonora Orquestral
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 border border-purple-200 font-bold">
                   Ideal 15–25%
@@ -107,7 +107,7 @@ export const AudioMixerModal: React.FC<AudioMixerModalProps> = ({
           <div className="space-y-2 bg-slate-50 p-4 rounded-2xl border-2 border-slate-100">
             <div className="flex items-center justify-between text-xs font-bold text-slate-800">
               <span className="flex items-center gap-1.5 text-emerald-600 font-black">
-                <Trees className="w-4 h-4" />
+                <Tree className="w-4 h-4" />
                 3. Ambientes Naturais (Ondas, Vento, Floresta)
               </span>
               <span className="font-mono text-emerald-600 font-black text-sm">{Math.round(settings.ambience * 100)}%</span>
@@ -127,7 +127,7 @@ export const AudioMixerModal: React.FC<AudioMixerModalProps> = ({
           <div className="space-y-2 bg-slate-50 p-4 rounded-2xl border-2 border-slate-100">
             <div className="flex items-center justify-between text-xs font-bold text-slate-800">
               <span className="flex items-center gap-1.5 text-sky-600 font-black">
-                <Sparkles className="w-4 h-4" />
+                <Sparkle className="w-4 h-4" />
                 4. Efeitos Especiais & Foley (Luz, Estrelas, Animais)
               </span>
               <span className="font-mono text-sky-600 font-black text-sm">{Math.round(settings.sfx * 100)}%</span>
@@ -226,7 +226,7 @@ export const AudioMixerModal: React.FC<AudioMixerModalProps> = ({
             onClick={handleResetDefaults}
             className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-orange-600 font-bold transition-colors"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <ArrowCounterClockwise className="w-3.5 h-3.5" />
             <span>Restaurar Padrão Master</span>
           </button>
           <button

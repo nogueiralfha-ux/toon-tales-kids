@@ -1,22 +1,6 @@
 import React, { useEffect } from 'react';
-import {
-  CheckCircle2,
-  Sparkles,
-  Crown,
-  BookOpen,
-  Headphones,
-  Download,
-  ShieldCheck,
-  MessageCircle,
-  Play,
-  Heart,
-  Star,
-  Lock,
-  ArrowRight,
-  Smartphone,
-  Gift,
-  Palette,
-} from 'lucide-react';
+import { CheckCircle, Sparkle, DownloadSimple, ChatCircle, Play, Heart, Star, LockKey, ArrowRight, DeviceMobile, Gift } from '@phosphor-icons/react';
+import { FounderCrownEmblem, StorybookOpenIcon, EditorialAudioWaveIcon, ParentalShieldEmblem, ColoringPaletteEmblem } from './icons/BrandIcons';
 import { motion } from 'motion/react';
 
 interface ThankYouPageViewProps {
@@ -54,11 +38,11 @@ export const ThankYouPageView: React.FC<ThankYouPageViewProps> = ({
 
         <div className="space-y-4 max-w-2xl mx-auto relative z-10">
           <div className="w-20 h-20 mx-auto rounded-3xl bg-white text-emerald-600 flex items-center justify-center shadow-xl text-3xl">
-            <CheckCircle2 className="w-12 h-12 stroke-[2.5]" />
+            <CheckCircle className="w-12 h-12 stroke-[2.5]" />
           </div>
 
           <span className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-white/20 text-white border border-white/40 text-xs font-black uppercase font-brand tracking-wider">
-            <Crown className="w-3.5 h-3.5 text-amber-300" />
+            <FounderCrownEmblem className="w-3.5 h-3.5 text-amber-300" />
             Compra Aprovada com Sucesso!
           </span>
 
@@ -115,7 +99,7 @@ export const ThankYouPageView: React.FC<ThankYouPageViewProps> = ({
             </p>
           </div>
           <div className="pt-2 border-t border-slate-100 flex items-center gap-2 text-xs font-bold text-indigo-600">
-            <Smartphone className="w-4 h-4" />
+            <DeviceMobile className="w-4 h-4" />
             <span>100% Compatível com iOS e Android</span>
           </div>
         </div>
@@ -138,7 +122,7 @@ export const ThankYouPageView: React.FC<ThankYouPageViewProps> = ({
               onClick={onOpenColoringStudio}
               className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs font-brand uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors shadow-xs"
             >
-              <Palette className="w-3.5 h-3.5" />
+              <ColoringPaletteEmblem className="w-3.5 h-3.5" />
               <span>Abrir Estúdio de Pintura</span>
             </button>
           </div>
@@ -158,7 +142,7 @@ export const ThankYouPageView: React.FC<ThankYouPageViewProps> = ({
             </p>
           </div>
           <div className="pt-2 border-t border-slate-100 flex items-center gap-2 text-xs font-bold text-slate-600">
-            <Lock className="w-4 h-4 text-indigo-500" />
+            <LockKey className="w-4 h-4 text-indigo-500" />
             <span>PIN Padrão: 1234</span>
           </div>
         </div>
@@ -169,7 +153,7 @@ export const ThankYouPageView: React.FC<ThankYouPageViewProps> = ({
       <div className="bg-slate-900 text-white border-2 border-emerald-400 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-6">
         <div className="space-y-1 text-center sm:text-left">
           <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-bold">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+            <ParentalShieldEmblem className="w-3.5 h-3.5 text-emerald-400" />
             Suporte VIP Dedicado
           </div>
           <h3 className="text-xl sm:text-2xl font-black font-brand text-amber-300">
@@ -186,7 +170,7 @@ export const ThankYouPageView: React.FC<ThankYouPageViewProps> = ({
           rel="noopener noreferrer"
           className="px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs sm:text-sm font-brand uppercase tracking-wider shadow-lg flex items-center gap-2 hover:scale-105 active:scale-95 transition-all shrink-0"
         >
-          <MessageCircle className="w-4 h-4 fill-current" />
+          <ChatCircle className="w-4 h-4 fill-current" />
           <span>Falar com o Suporte</span>
         </a>
       </div>

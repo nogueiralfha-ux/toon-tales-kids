@@ -61,8 +61,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         onToggleFavorite={onToggleFavorite}
       />
 
-      {/* Trilhos sobem suavemente sobre a base esmaecida do Hero */}
-      <div className="relative z-20 -mt-12 sm:-mt-16 pb-14 space-y-10 sm:space-y-12">
+      {/* Trilhos sobem suavemente logo após a dobra inferior do Hero Full-Div */}
+      <div className="relative z-20 -mt-6 sm:-mt-8 pb-14 space-y-10 sm:space-y-12">
         {/* 2. Continue Ouvindo (widescreen com barra inferior) */}
         {listeningProgress.length > 0 && (
           <ContinueListening

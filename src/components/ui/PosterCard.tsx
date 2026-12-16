@@ -1,7 +1,7 @@
 import React from 'react';
 import { Episode } from '../../data/catalog';
 import { ToonTalesArtwork } from '../ToonTalesArtwork';
-import { Play, Heart, Lock } from 'lucide-react';
+import { Play, Heart, LockKey } from '@phosphor-icons/react';
 
 interface PosterCardProps {
   episode: Episode;
@@ -74,14 +74,14 @@ export const PosterCard: React.FC<PosterCardProps> = ({
                 : 'bg-[#081813]/80 text-white/80 hover:text-white opacity-100 lg:opacity-0 lg:group-hover:opacity-100'
             }`}
           >
-            <Heart className={`w-3.5 h-3.5 ${isFavorite ? 'fill-current' : ''}`} />
+            <Heart className="w-3.5 h-3.5" weight={isFavorite ? 'fill' : 'duotone'} />
           </button>
         ) : (
           <span
             aria-label="Episódio em breve"
             className="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#081813]/80 text-muted flex items-center justify-center"
           >
-            <Lock className="w-3.5 h-3.5" />
+            <LockKey className="w-3.5 h-3.5" weight="duotone" />
           </span>
         )}
 
@@ -105,7 +105,7 @@ export const PosterCard: React.FC<PosterCardProps> = ({
               aria-label={`Assistir ou ouvir ${episode.title}`}
               className="w-8 h-8 rounded-full bg-[#FAF5EC] hover:bg-coral text-[#081813] hover:text-white flex items-center justify-center shrink-0 lg:opacity-0 lg:group-hover:opacity-100 transition-all cursor-pointer shadow-lg"
             >
-              <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+              <Play className="w-3.5 h-3.5 ml-0.5" weight="fill" />
             </button>
           )}
         </div>

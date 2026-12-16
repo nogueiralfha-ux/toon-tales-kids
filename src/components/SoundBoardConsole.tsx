@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { SOUND_EFFECTS_CATALOG } from '../data/creationScript';
 import { audioEngine } from '../services/audioEngine';
-import { Sun, Waves, Wind, Sprout, Sparkles, Feather, Fish, Crown, Zap, Music, Volume2, Sparkle } from 'lucide-react';
+import { Sun, Waves, Wind, Plant, Sparkle, Feather, Fish, Lightning, MusicNote, SpeakerHigh } from '@phosphor-icons/react';
+import { FounderCrownEmblem } from './icons/BrandIcons';
 
 export const SoundBoardConsole: React.FC = () => {
   const [activeSfx, setActiveSfx] = useState<string | null>(null);
@@ -11,15 +12,15 @@ export const SoundBoardConsole: React.FC = () => {
       case 'Sun': return <Sun className="w-6 h-6 text-amber-400" />;
       case 'Waves': return <Waves className="w-6 h-6 text-cyan-400" />;
       case 'Wind': return <Wind className="w-6 h-6 text-sky-400" />;
-      case 'Sprout': return <Sprout className="w-6 h-6 text-emerald-400" />;
-      case 'Sparkles': return <Sparkles className="w-6 h-6 text-yellow-300" />;
+      case 'Sprout': return <Plant className="w-6 h-6 text-emerald-400" />;
+      case 'Sparkles': return <Sparkle className="w-6 h-6 text-yellow-300" />;
       case 'Feather': return <Feather className="w-6 h-6 text-rose-300" />;
       case 'Fish': return <Fish className="w-6 h-6 text-blue-400" />;
-      case 'Crown': return <Crown className="w-6 h-6 text-amber-500" />;
-      case 'Zap': return <Zap className="w-6 h-6 text-orange-400" />;
-      case 'Music': return <Music className="w-6 h-6 text-purple-400" />;
+      case 'Crown': return <FounderCrownEmblem className="w-6 h-6 text-amber-500" />;
+      case 'Zap': return <Lightning className="w-6 h-6 text-orange-400" />;
+      case 'Music': return <MusicNote className="w-6 h-6 text-purple-400" />;
       case 'Sparkle': return <Sparkle className="w-6 h-6 text-pink-400" />;
-      default: return <Volume2 className="w-6 h-6 text-slate-300" />;
+      default: return <SpeakerHigh className="w-6 h-6 text-slate-300" />;
     }
   };
 
@@ -36,7 +37,7 @@ export const SoundBoardConsole: React.FC = () => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b-2 border-slate-100 pb-5 mb-6">
         <div>
           <h3 className="text-xl font-black text-slate-900 flex items-center gap-2 font-brand">
-            <Volume2 className="w-5 h-5 text-orange-500" />
+            <SpeakerHigh className="w-5 h-5 text-orange-500" />
             Mesa de Efeitos Sonoros & Foley Interativo
           </h3>
           <p className="text-xs text-slate-500 font-semibold mt-0.5">

@@ -1,24 +1,24 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import {
-  Search,
+  MagnifyingGlass,
   Heart,
-  Moon,
-  Sliders,
-  Shield,
-  BookOpen,
-  Users,
-  Home,
-  Layers,
-  ChevronDown,
-  LogIn,
-  LogOut,
-  Crown,
-  Palette,
-  UserCheck,
-  Smartphone,
-  Sparkles,
-  User,
-} from 'lucide-react';
+  Faders,
+  UsersThree,
+  HouseLine,
+  Stack,
+  CaretDown,
+  SignIn,
+  SignOut,
+  DeviceMobile,
+  UserCircle,
+} from '@phosphor-icons/react';
+import {
+  BedtimeMoonEmblem,
+  ColoringPaletteEmblem,
+  FounderCrownEmblem,
+  ParentalShieldEmblem,
+  StorybookOpenIcon,
+} from './icons/BrandIcons';
 import { UserAccount } from '../services/authService';
 import { useLanguage } from '../contexts/LanguageContext';
 import { LanguageSelector } from './LanguageSelector';
@@ -157,7 +157,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onClick={onOpenAdmin}
                   className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-black/25 hover:bg-white/15 text-[#D4942A] text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  <Crown className="w-3.5 h-3.5 shrink-0" />
+                  <FounderCrownEmblem className="w-3.5 h-3.5 shrink-0" />
                   <span>{t('nav_admin', 'Admin')}</span>
                 </button>
               )}
@@ -186,7 +186,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       : 'bg-[#091C16]/45 hover:bg-[#091C16]/75 backdrop-blur-sm text-[#FAF5EC]/90 hover:text-white'
                   }`}
                 >
-                  <LogIn className="w-3.5 h-3.5 shrink-0" />
+                  <SignIn className="w-3.5 h-3.5 shrink-0" weight="bold" />
                   <span className="hidden sm:inline">Entrar</span>
                 </button>
               )}
@@ -293,7 +293,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               aria-label="Buscar histórias e personagens"
               className="w-9 h-9 rounded-full hover:bg-white/10 text-white/85 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             >
-              <Search className="w-[18px] h-[18px]" />
+              <MagnifyingGlass className="w-[18px] h-[18px]" weight="bold" />
             </button>
 
             <button
@@ -306,7 +306,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   : 'hover:bg-white/10 text-white/80 hover:text-white'
               }`}
             >
-              <Moon className="w-[18px] h-[18px]" />
+              <BedtimeMoonEmblem className="w-[18px] h-[18px]" />
             </button>
 
             <div className="relative">
@@ -320,7 +320,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span className="w-7 h-7 rounded-full bg-coral text-white flex items-center justify-center text-xs font-extrabold">
                   {userInitial}
                 </span>
-                <ChevronDown className="w-3.5 h-3.5 text-white/70" />
+                <CaretDown className="w-3.5 h-3.5 text-white/70" weight="bold" />
               </button>
 
               {isProfileOpen && (
@@ -334,7 +334,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       }}
                       className="w-full text-left px-3 py-2 rounded-[6px] hover:bg-white/10 text-xs font-bold text-amber flex items-center gap-2.5 cursor-pointer"
                     >
-                      <Crown className="w-4 h-4" />
+                      <FounderCrownEmblem className="w-4 h-4" />
                       <span>Painel Admin</span>
                     </button>
                   )}
@@ -348,7 +348,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     className="w-full text-left px-3 py-2 rounded-[6px] hover:bg-white/10 text-xs font-semibold text-text flex items-center justify-between cursor-pointer"
                   >
                     <span className="flex items-center gap-2.5">
-                      <Heart className="w-4 h-4 text-coral" />
+                      <Heart className="w-4 h-4 text-coral" weight="duotone" />
                       <span>Minha Lista</span>
                     </span>
                     {favoritesCount > 0 && (
@@ -364,7 +364,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }}
                     className="w-full text-left px-3 py-2 rounded-[6px] hover:bg-white/10 text-xs font-semibold text-text flex items-center gap-2.5 cursor-pointer"
                   >
-                    <Shield className="w-4 h-4 text-amber" />
+                    <FounderCrownEmblem className="w-4 h-4 text-amber" />
                     <span>Heróis da Fé</span>
                   </button>
 
@@ -377,7 +377,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       }}
                       className="w-full text-left px-3 py-2 rounded-[6px] hover:bg-white/10 text-xs font-semibold text-text flex items-center gap-2.5 cursor-pointer"
                     >
-                      <Palette className="w-4 h-4 text-muted" />
+                      <ColoringPaletteEmblem className="w-4 h-4 text-muted" />
                       <span>Estúdio de Pintura</span>
                     </button>
                   )}
@@ -390,7 +390,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }}
                     className="w-full text-left px-3 py-2 rounded-[6px] hover:bg-white/10 text-xs font-semibold text-text flex items-center gap-2.5 cursor-pointer"
                   >
-                    <Sliders className="w-4 h-4 text-muted" />
+                    <Faders className="w-4 h-4 text-muted" weight="duotone" />
                     <span>Mesa de Mixagem</span>
                   </button>
 
@@ -402,7 +402,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }}
                     className="w-full text-left px-3 py-2 rounded-[6px] hover:bg-white/10 text-xs font-semibold text-text flex items-center gap-2.5 cursor-pointer"
                   >
-                    <Smartphone className="w-4 h-4 text-muted" />
+                    <DeviceMobile className="w-4 h-4 text-muted" weight="duotone" />
                     <span>{t('nav_install_app', 'Instalar app')}</span>
                   </button>
 
@@ -414,7 +414,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }}
                     className="w-full text-left px-3 py-2 rounded-[6px] hover:bg-white/10 text-xs font-semibold text-text flex items-center gap-2.5 cursor-pointer"
                   >
-                    <User className="w-4 h-4 text-muted" />
+                    <UserCircle className="w-4 h-4 text-muted" weight="duotone" />
                     <span>Meu Perfil</span>
                   </button>
 
@@ -426,7 +426,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }}
                     className="w-full text-left px-3 py-2 rounded-[6px] hover:bg-white/10 text-xs font-semibold text-text flex items-center gap-2.5 cursor-pointer"
                   >
-                    <Shield className="w-4 h-4 text-muted" />
+                    <ParentalShieldEmblem className="w-4 h-4 text-muted" />
                     <span>Área dos Pais</span>
                   </button>
 
@@ -440,7 +440,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         }}
                         className="w-full text-left px-3 py-2 rounded-[6px] hover:bg-white/10 text-xs font-semibold text-coral flex items-center gap-2.5 cursor-pointer"
                       >
-                        <LogOut className="w-4 h-4" />
+                        <SignOut className="w-4 h-4" weight="bold" />
                         <span>Sair da Conta</span>
                       </button>
                     ) : (
@@ -452,7 +452,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         }}
                         className="w-full text-left px-3 py-2 rounded-[6px] bg-coral/15 hover:bg-coral/25 text-xs font-bold text-coral flex items-center gap-2.5 cursor-pointer"
                       >
-                        <LogIn className="w-4 h-4" />
+                        <SignIn className="w-4 h-4" weight="bold" />
                         <span>Entrar na Conta</span>
                       </button>
                     )}
@@ -479,7 +479,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               activeTab === 'dashboard' ? 'text-white' : 'text-white/55'
             }`}
           >
-            <Home className={`w-5 h-5 ${activeTab === 'dashboard' ? 'text-coral' : ''}`} />
+            <HouseLine
+              className={`w-5 h-5 ${activeTab === 'dashboard' ? 'text-coral' : ''}`}
+              weight={activeTab === 'dashboard' ? 'duotone' : 'regular'}
+            />
             <span>Início</span>
           </a>
 
@@ -493,7 +496,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               activeTab === 'catalog' ? 'text-white' : 'text-white/55'
             }`}
           >
-            <BookOpen className={`w-5 h-5 ${activeTab === 'catalog' ? 'text-coral' : ''}`} />
+            <StorybookOpenIcon className={`w-5 h-5 ${activeTab === 'catalog' ? 'text-coral' : ''}`} />
             <span>Catálogo</span>
           </a>
 
@@ -507,7 +510,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               activeTab === 'seasons' ? 'text-white' : 'text-white/55'
             }`}
           >
-            <Layers className={`w-5 h-5 ${activeTab === 'seasons' ? 'text-coral' : ''}`} />
+            <Stack
+              className={`w-5 h-5 ${activeTab === 'seasons' ? 'text-coral' : ''}`}
+              weight={activeTab === 'seasons' ? 'duotone' : 'regular'}
+            />
             <span>Temporadas</span>
           </a>
 
@@ -521,7 +527,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               activeTab === 'characters' ? 'text-white' : 'text-white/55'
             }`}
           >
-            <Users className={`w-5 h-5 ${activeTab === 'characters' ? 'text-coral' : ''}`} />
+            <UsersThree
+              className={`w-5 h-5 ${activeTab === 'characters' ? 'text-coral' : ''}`}
+              weight={activeTab === 'characters' ? 'duotone' : 'regular'}
+            />
             <span>Personagens</span>
           </a>
         </nav>
