@@ -7,8 +7,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#090d16",
-  "theme_color": "#090d16",
+  "background_color": "#09090D",
+  "theme_color": "#09090D",
   "lang": "pt-BR",
   "categories": ["kids", "education", "entertainment", "books"],
   "icons": [

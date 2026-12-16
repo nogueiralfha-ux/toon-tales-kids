@@ -15,3 +15,5 @@ coverage/
 *.pdf
 EDITORIAL_LIBRARY/
 .temp*
+__pycache__/
+*.pyc
