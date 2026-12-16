@@ -10,9 +10,9 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   cinema:
-    'bg-white hover:bg-white/90 text-[#09090D] font-extrabold transition-colors shadow-[0_6px_20px_rgba(0,0,0,0.35)]',
+    'bg-[#FAF5EC] hover:bg-white text-[#081813] font-extrabold transition-colors shadow-[0_6px_20px_rgba(0,0,0,0.35)]',
   primary:
-    'bg-coral hover:bg-[#ff6258] text-white font-bold transition-colors shadow-[0_6px_20px_rgba(255,77,66,0.28)]',
+    'bg-coral hover:bg-[#D9421E] text-white font-bold transition-colors shadow-[0_6px_20px_rgba(242,84,45,0.28)]',
   secondary:
     'bg-white/15 hover:bg-white/25 text-white backdrop-blur-sm font-semibold transition-colors',
   ghost:

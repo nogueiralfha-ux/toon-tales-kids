@@ -74,7 +74,7 @@ export const LabKidsEnglishSalesPage: React.FC<LabKidsEnglishSalesPageProps> = (
   const faqs = [
     {
       q: 'How will I receive access to Lab Kids?',
-      a: 'Access is immediate! As soon as your Hotmart order is approved, you will receive your login and password via email and WhatsApp to start watching right away.',
+      a: 'Access is immediate! As soon as your payment is confirmed via Asaas or card, you will receive your login and password via email and WhatsApp to start watching right away.',
     },
     {
       q: 'What is the recommended age group?',
@@ -86,7 +86,7 @@ export const LabKidsEnglishSalesPage: React.FC<LabKidsEnglishSalesPageProps> = (
     },
     {
       q: 'What if my child does not like it? Is there a guarantee?',
-      a: 'You have a 100% risk-free 30-Day Money-Back Guarantee. If for any reason you or your child are not delighted, simply request a refund via Hotmart for a full refund.',
+      a: 'You have a 100% risk-free 30-Day Money-Back Guarantee. If for any reason you or your child are not delighted, simply request a full refund with our support.',
     },
   ];
 
@@ -240,7 +240,7 @@ export const LabKidsEnglishSalesPage: React.FC<LabKidsEnglishSalesPageProps> = (
             </span>
             <span>•</span>
             <span className="flex items-center gap-1 text-indigo-600">
-              <Lock className="w-4 h-4" /> 100% Secure via Hotmart
+              <Lock className="w-4 h-4" /> 100% Secure Payment (Asaas)
             </span>
           </div>
         </div>
@@ -461,7 +461,7 @@ export const LabKidsEnglishSalesPage: React.FC<LabKidsEnglishSalesPageProps> = (
       </section>
 
       {/* ------------------------------------------------------------- */}
-      {/* 8. OFFICIAL HOTMART CHECKOUT & PRICING TABLE                  */}
+      {/* 8. OFFICIAL ASAAS CHECKOUT & PRICING TABLE                    */}
       {/* ------------------------------------------------------------- */}
       <section id="offer" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
         <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
@@ -550,7 +550,7 @@ export const LabKidsEnglishSalesPage: React.FC<LabKidsEnglishSalesPageProps> = (
           <div className="space-y-2">
             <h3 className="text-xl font-black text-slate-900">30-Day Money-Back Guarantee!</h3>
             <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-              Try it completely risk-free. If our product does not meet your expectations or if our support team cannot resolve your issue, we will gladly refund your purchase via Hotmart. We are committed to your satisfaction!
+              Try it completely risk-free. If our product does not meet your expectations or if our support team cannot resolve your issue, we will gladly issue a full refund. We are committed to your satisfaction!
             </p>
           </div>
         </div>

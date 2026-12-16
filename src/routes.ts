@@ -291,7 +291,7 @@ export function normalizePathname(pathname: string): string {
 }
 
 /**
- * Preserva entradas antigas baseadas em query string ou hash (Hotmart, Meta Ads, links salvos).
+ * Preserva entradas antigas baseadas em query string ou hash (Asaas, Meta Ads, links salvos).
  */
 export function resolveLegacyEntry(pathname: string, search: string, hash: string): RouteMeta | null {
   const p = normalizePathname(pathname);

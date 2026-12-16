@@ -1,5 +1,4 @@
-// Configuração Oficial de Checkout Multimoeda e Gateways Globais (Hotmart / Stripe / Asaas)
-// Valores e links 100% integrados com a Hotmart
+// Configuração Oficial de Planos e Checkout via Asaas API v3
 
 export type SupportedCurrency = 'BRL' | 'USD' | 'EUR';
 
@@ -16,13 +15,9 @@ export interface PlanConfig {
   name: string;
   badge: string;
   billingType: 'recorrente_mensal' | 'taxa_unica_anual' | 'vitalicio_taxa_unica';
+  asaasMode: 'subscription' | 'payment';
+  maxInstallments?: number;
   prices: Record<SupportedCurrency, CurrencyPricing>;
-  
-  // Links de Pagamento / Gateways Oficiais Hotmart
-  hotmartCheckoutUrl?: string; // Link global da Hotmart (detecta moeda automaticamente)
-  stripeCheckoutUrl?: string;  // Link do Stripe Checkout
-  asaasPaymentLink?: string;   // Link do Asaas (específico para BRL / PIX)
-  
   features: string[];
 }
 
@@ -32,6 +27,7 @@ export const CHECKOUT_PLANS_CONFIG: Record<string, PlanConfig> = {
     name: 'Plano Pessoal Mensal (1 Filho)',
     badge: 'Cobrança Mensal',
     billingType: 'recorrente_mensal',
+    asaasMode: 'subscription',
     prices: {
       BRL: {
         currency: 'BRL',
@@ -55,22 +51,21 @@ export const CHECKOUT_PLANS_CONFIG: Record<string, PlanConfig> = {
         installmentPrice: '€ 6.90/mois',
       },
     },
-    hotmartCheckoutUrl: 'https://pay.hotmart.com/T107380286O?off=bi2vx944',
-    stripeCheckoutUrl: '',
-    asaasPaymentLink: '',
     features: [
-      '1 Perfil Individual para seu Filho',
-      'Catálogo Completo em Áudio 3D (34 Histórias Ilimitadas)',
-      '2 Histórias Personalizadas por IA por mês (Créditos de Criação)',
-      'Estúdio de Pintura 3D + Caderno P&B para Imprimir',
-      'Quizzes Bíblicos Interativos e Modo Hora de Dormir',
+      '1 perfil individual para seu filho',
+      'Catálogo completo em áudio e vídeo HD (Português)',
+      'Livros ilustrados em PDF e caderno P&B para imprimir',
+      'Estúdio de Pintura online e Modo Hora de Dormir',
+      'Quizzes bíblicos interativos',
     ],
   },
   pessoal_anual: {
     id: 'pessoal_anual',
-    name: 'Combo VIP Campeão Anual Pessoal (1 Filho)',
-    badge: '⭐ COMBO VIP • ANUAL INDIVIDUAL',
+    name: 'Combo Anual Pessoal (1 Filho)',
+    badge: 'Anual Individual',
     billingType: 'taxa_unica_anual',
+    asaasMode: 'payment',
+    maxInstallments: 12,
     prices: {
       BRL: {
         currency: 'BRL',
@@ -82,35 +77,32 @@ export const CHECKOUT_PLANS_CONFIG: Record<string, PlanConfig> = {
       USD: {
         currency: 'USD',
         symbol: '$',
-        priceDisplay: '$ 118.80 / year (VIP)',
+        priceDisplay: '$ 118.80 / year',
         cashPrice: 118.8,
         installmentPrice: '$ 118.80/yr',
       },
       EUR: {
         currency: 'EUR',
         symbol: '€',
-        priceDisplay: '€ 106.80 / an (VIP)',
+        priceDisplay: '€ 106.80 / an',
         cashPrice: 106.8,
         installmentPrice: '€ 106.80/an',
       },
     },
-    hotmartCheckoutUrl: 'https://pay.hotmart.com/T107380286O?off=0wee11gn',
-    stripeCheckoutUrl: '',
-    asaasPaymentLink: '',
     features: [
-      '1 Perfil Individual para seu Filho',
-      'Catálogo Completo em Áudio 3D (34 Histórias Ilimitadas)',
-      'BÔNUS: 30 Aulas Lab Kids em Português',
-      'Kit 100 Atividades em PDF A4 + Estúdio de Pintura 3D',
-      '30 Histórias Personalizadas por IA no ano',
-      'Modo Hora de Dormir com Timer e Quizzes',
+      '1 perfil individual para seu filho',
+      'Catálogo completo em áudio e vídeo HD (Português)',
+      'Bônus: 30 aulas LabKids Ciências em Português',
+      'Kit 100 Atividades A4 e Estúdio de Pintura online',
+      'Modo Hora de Dormir com timer e quizzes',
     ],
   },
   familiar_mensal: {
     id: 'familiar_mensal',
     name: 'Plano Familiar Mensal (Até 3 Filhos)',
-    badge: 'Cobrança Mensal Família',
+    badge: 'Mais Escolhido · Família',
     billingType: 'recorrente_mensal',
+    asaasMode: 'subscription',
     prices: {
       BRL: {
         currency: 'BRL',
@@ -134,22 +126,21 @@ export const CHECKOUT_PLANS_CONFIG: Record<string, PlanConfig> = {
         installmentPrice: '€ 14.90/mois',
       },
     },
-    hotmartCheckoutUrl: 'https://pay.hotmart.com/T107380286O?off=j8cnv1bc',
-    stripeCheckoutUrl: '',
-    asaasPaymentLink: '',
     features: [
-      'Até 3 Perfis Simultâneos para os Filhos',
-      'Catálogo Completo em Áudio 3D (34 Histórias Ilimitadas)',
-      '6 Histórias Personalizadas por IA por mês (Créditos de Criação)',
-      'Painel dos Pais com Trava por PIN e Controle de Tempo',
-      'Estúdio de Pintura 3D + Caderno P&B para Imprimir',
+      'Até 3 perfis simultâneos para os filhos',
+      'Catálogo completo em áudio e vídeo HD (Português)',
+      'Painel dos Pais com senha PIN e controle de tempo',
+      'Estúdio de Pintura online e caderno P&B para imprimir',
+      'Quizzes bíblicos e Modo Hora de Dormir',
     ],
   },
   familiar_anual: {
     id: 'familiar_anual',
-    name: 'Combo VIP Campeão Anual Familiar (3 Filhos)',
-    badge: '⭐ MAIS POPULAR • ANUAL FAMÍLIA',
+    name: 'Combo Anual Familiar (Até 3 Filhos)',
+    badge: 'Anual Família',
     billingType: 'taxa_unica_anual',
+    asaasMode: 'payment',
+    maxInstallments: 12,
     prices: {
       BRL: {
         currency: 'BRL',
@@ -173,23 +164,21 @@ export const CHECKOUT_PLANS_CONFIG: Record<string, PlanConfig> = {
         installmentPrice: '€ 214.80/an',
       },
     },
-    hotmartCheckoutUrl: 'https://pay.hotmart.com/T107380286O?off=h6td6b5r',
-    stripeCheckoutUrl: '',
-    asaasPaymentLink: '',
     features: [
-      'Até 3 Perfis Simultâneos para os Filhos',
-      'Catálogo Completo em Áudio 3D (34 Histórias Ilimitadas)',
-      'BÔNUS: 30 Aulas Lab Kids em Português',
-      'Kit 100 Atividades em PDF A4 + Estúdio de Pintura 3D',
-      '80 Histórias Personalizadas por IA no ano',
-      'Painel dos Pais com Trava por PIN e Relatórios',
+      'Até 3 perfis simultâneos para os filhos',
+      'Catálogo completo em áudio e vídeo HD (Português)',
+      'Bônus: 30 aulas LabKids Ciências em Português',
+      'Kit 100 Atividades A4 + Estúdio de Pintura online',
+      'Painel dos Pais com senha PIN e relatórios',
     ],
   },
   vitalicio: {
     id: 'vitalicio',
-    name: '👑 Plano Fundador Pioneiro (Acesso por 3 Anos • Família)',
-    badge: '👑 PLANO FUNDADOR PIONEIRO • 3 ANOS',
+    name: 'Plano Fundador Pioneiro (3 Anos · Família)',
+    badge: 'Lote Fundador · 3 Anos',
     billingType: 'vitalicio_taxa_unica',
+    asaasMode: 'payment',
+    maxInstallments: 12,
     prices: {
       BRL: {
         currency: 'BRL',
@@ -201,37 +190,34 @@ export const CHECKOUT_PLANS_CONFIG: Record<string, PlanConfig> = {
       USD: {
         currency: 'USD',
         symbol: '$',
-        priceDisplay: '$ 299.00 (Founders Access • One-time)',
+        priceDisplay: '$ 299.00 (Founders Access • 3 Years)',
         cashPrice: 299.0,
         installmentPrice: '$ 299.00',
       },
       EUR: {
         currency: 'EUR',
         symbol: '€',
-        priceDisplay: '€ 269.00 (Accès Fondateur • Unique)',
+        priceDisplay: '€ 269.00 (Accès Fondateur • 3 Ans)',
         cashPrice: 269.0,
         installmentPrice: '€ 269.00',
       },
     },
-    hotmartCheckoutUrl: 'https://pay.hotmart.com/T107380286O?off=pflzun2m',
-    stripeCheckoutUrl: '',
-    asaasPaymentLink: '',
     features: [
-      'Acesso Fundador Pioneiro (Acesso Completo por 3 Anos Sem Mensalidades)',
-      '🔥 Apenas 100 Vagas Disponíveis neste Lote Exclusivo de Lançamento',
-      'Todas as 5 Temporadas + Todos os Lançamentos Futuros Garantidos',
-      'Histórias Personalizadas por IA sem Expiração (Créditos de Criação)',
-      'Módulo Trilíngue Completo (Português, Inglês e Espanhol)',
-      'Download dos Áudios em MP3 para Ouvir no Carro e Viagens Offline',
-      'Perfis Familiares Ilimitados para Todos os Filhos da Casa',
-      'Certificados de Conclusão Personalizados e Grupo VIP de Famílias',
+      'Acesso completo por 3 anos sem mensalidades',
+      'Lote limitado de 100 famílias fundadoras',
+      'Todas as 5 temporadas + lançamentos futuros',
+      'Módulo Trilíngue completo (Português, Inglês e Espanhol)',
+      'Canal LabKids Ciências (Português e Inglês) incluso',
+      'Kit 100 Atividades A4 e downloads em MP3 para viagens',
     ],
   },
   kit_atividades_100: {
     id: 'kit_atividades_100',
-    name: 'Kit 100 Aventuras Bíblicas para Imprimir (Caderno A4)',
-    badge: '🔥 OFERTA ESPECIAL • R$ 27,90',
+    name: 'Kit 100 Aventuras Bíblicas para Imprimir (A4)',
+    badge: 'Material Impresso A4',
     billingType: 'vitalicio_taxa_unica',
+    asaasMode: 'payment',
+    maxInstallments: 3,
     prices: {
       BRL: {
         currency: 'BRL',
@@ -255,23 +241,20 @@ export const CHECKOUT_PLANS_CONFIG: Record<string, PlanConfig> = {
         installmentPrice: '€ 4.90',
       },
     },
-    hotmartCheckoutUrl: 'https://pay.hotmart.com/W107385181M?off=n1vhx6nj',
-    stripeCheckoutUrl: '',
-    asaasPaymentLink: '',
     features: [
-      '100 Páginas de Atividades em Formato A4 Pronto para Imprimir',
-      '30 Desenhos para Colorir em Line Art (Economia de Tinta)',
-      '30 Labirintos & Caça-Palavras Bíblicos dos Heróis da Fé',
-      '20 Quizzes & Desafios da Verdade Bíblica',
-      '20 Páginas de Caligrafia e Memorização de Versículos',
-      'Acesso Imediato ao Arquivo Digital em Alta Resolução (PDF)',
+      '100 páginas de atividades em formato A4 para imprimir',
+      '30 desenhos para colorir em traço limpo (economia de tinta)',
+      '30 labirintos e caça-palavras bíblicos',
+      '20 quizzes e 20 páginas de caligrafia bíblica',
     ],
   },
   labkids_unico: {
     id: 'labkids_unico',
-    name: 'Lab Kids (Pagamento Único)',
-    badge: '🔥 ACESSO FUNDADOR LAB KIDS',
+    name: 'LabKids Ciências (Pagamento Único)',
+    badge: 'Acesso Fundador LabKids',
     billingType: 'vitalicio_taxa_unica',
+    asaasMode: 'payment',
+    maxInstallments: 6,
     prices: {
       BRL: {
         currency: 'BRL',
@@ -295,21 +278,20 @@ export const CHECKOUT_PLANS_CONFIG: Record<string, PlanConfig> = {
         installmentPrice: '€ 11.90',
       },
     },
-    hotmartCheckoutUrl: '',
-    stripeCheckoutUrl: '',
-    asaasPaymentLink: '',
     features: [
-      'Acesso Completo às 30 Aulas Animadas em Full HD',
-      '5 Trilhas Científicas',
-      '90 Quizzes Interativos com XP',
-      'Garantia de 7 Dias',
+      'Acesso completo às 30 aulas animadas em Full HD',
+      '5 trilhas científicas adaptadas para crianças',
+      '90 quizzes interativos com XP',
+      'Garantia de 7 dias',
     ],
   },
   combo_labkids_unico: {
     id: 'combo_labkids_unico',
-    name: 'Combo VIP Tudo (Lab Kids + Histórias)',
-    badge: '👑 COMBO VIP TUDO',
+    name: 'Combo Tudo (LabKids + Histórias)',
+    badge: 'Combo Completo',
     billingType: 'vitalicio_taxa_unica',
+    asaasMode: 'payment',
+    maxInstallments: 10,
     prices: {
       BRL: {
         currency: 'BRL',
@@ -333,14 +315,11 @@ export const CHECKOUT_PLANS_CONFIG: Record<string, PlanConfig> = {
         installmentPrice: '€ 17.90',
       },
     },
-    hotmartCheckoutUrl: '',
-    stripeCheckoutUrl: '',
-    asaasPaymentLink: '',
     features: [
-      '30 Aulas Lab Kids de Ciências',
-      '34 Histórias Bíblicas em Áudio 3D',
-      'Kit 100 Atividades em PDF A4 + Estúdio de Pintura 3D',
-      'Acesso Ilimitado em Português Nativo',
+      '30 aulas LabKids de ciências',
+      'Histórias bíblicas em áudio cinematográfico',
+      'Kit 100 Atividades em PDF A4 + Estúdio de Pintura online',
+      'Acesso imediato em Português',
     ],
   },
 };
@@ -350,6 +329,7 @@ export interface CapturedLead {
   name: string;
   email: string;
   phone: string;
+  cpfCnpj?: string;
   planId: string;
   planName: string;
   planPrice: string;
@@ -369,9 +349,11 @@ export const saveLeadCapture = (leadData: Omit<CapturedLead, 'id' | 'createdAt'>
 
   try {
     const existingRaw = localStorage.getItem('toontales_captured_leads');
-    const leads: CapturedLead[] = existingRaw ? JSON.parse(existingRaw) : [];
-    
-    const existingIndex = leads.findIndex((l) => l.email === newLead.email || l.phone === newLead.phone);
+    const leads: CapturedLead[] = existingRaw ? (JSON.parse(existingRaw) as CapturedLead[]) : [];
+
+    const existingIndex = leads.findIndex(
+      (l) => l.email === newLead.email || l.phone === newLead.phone
+    );
     if (existingIndex >= 0) {
       leads[existingIndex] = { ...leads[existingIndex], ...newLead };
     } else {
@@ -389,7 +371,7 @@ export const saveLeadCapture = (leadData: Omit<CapturedLead, 'id' | 'createdAt'>
 export const getCapturedLeads = (): CapturedLead[] => {
   try {
     const existingRaw = localStorage.getItem('toontales_captured_leads');
-    return existingRaw ? JSON.parse(existingRaw) : [];
+    return existingRaw ? (JSON.parse(existingRaw) as CapturedLead[]) : [];
   } catch {
     return [];
   }

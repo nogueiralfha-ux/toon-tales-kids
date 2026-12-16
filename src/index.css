@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #09090D;
-  --color-surface: #13131A;
-  --color-raised: #1C1C26;
-  --color-line: rgba(255, 255, 255, 0.08);
-  --color-text: #F8FAFC;
-  --color-muted: #9CA3AF;
-  --color-coral: #FF4D42;
-  --color-amber: #F5B749;
-  --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-editorial: 'EB Garamond', Georgia, serif;
+  --color-ink: #081813;
+  --color-surface: #0E231C;
+  --color-raised: #153127;
+  --color-line: rgba(250, 245, 236, 0.09);
+  --color-text: #FAF5EC;
+  --color-muted: #A9BDB5;
+  --color-coral: #F2542D;
+  --color-amber: #D4942A;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-wordmark: 'Outfit', system-ui, sans-serif;
   --radius-card: 8px;
 }
 
@@ -34,7 +34,11 @@
 }
 
 .font-editorial {
-  font-family: var(--font-editorial);
+  font-family: var(--font-display);
+}
+
+.font-wordmark {
+  font-family: var(--font-wordmark);
 }
 
 /* Trilho horizontal cinematografico */
@@ -69,7 +73,7 @@
   font-family: var(--font-display);
   font-weight: 900;
   line-height: 0.82;
-  color: #09090D;
+  color: #081813;
   -webkit-text-stroke: 2.5px rgba(255, 255, 255, 0.42);
   user-select: none;
 }

@@ -42,8 +42,8 @@ export const ContinueListening: React.FC<ContinueListeningProps> = ({
                 alt={`Capa de ${episode.title}`}
                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-[#09090D]/30 group-hover:bg-[#09090D]/15 transition-colors flex items-center justify-center">
-                <span className="w-11 h-11 rounded-full bg-[#09090D]/80 group-hover:bg-coral text-white flex items-center justify-center ring-1 ring-white/40 transition-colors">
+              <div className="absolute inset-0 bg-[#081813]/30 group-hover:bg-[#081813]/15 transition-colors flex items-center justify-center">
+                <span className="w-11 h-11 rounded-full bg-[#081813]/80 group-hover:bg-coral text-white flex items-center justify-center ring-1 ring-white/40 transition-colors">
                   <Play className="w-4 h-4 fill-current ml-0.5" />
                 </span>
               </div>

@@ -68,9 +68,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           className="w-full h-full"
         />
         {/* Gradiente esquerdo e base para contraste WCAG sem apagar o rosto à direita */}
-        <div className="absolute inset-y-0 left-0 w-full lg:w-[68%] bg-gradient-to-r from-[#09090D] via-[#09090D]/75 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#09090D] via-[#09090D]/60 to-transparent" />
-        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#09090D]/75 to-transparent" />
+        <div className="absolute inset-y-0 left-0 w-full lg:w-[68%] bg-gradient-to-r from-[#081813] via-[#081813]/75 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#081813] via-[#081813]/60 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#081813]/75 to-transparent" />
       </div>
 
       {/* Conteúdo cinematográfico alinhado à grade dos trilhos */}

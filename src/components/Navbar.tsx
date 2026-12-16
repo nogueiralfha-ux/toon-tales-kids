@@ -103,11 +103,11 @@ export const Navbar: React.FC<NavbarProps> = ({
         <header
           className={`fixed top-0 inset-x-0 z-40 select-none transition-all duration-300 ${
             scrolled
-              ? 'bg-[#0B0D10]/96 backdrop-blur-md border-b border-white/[0.08] shadow-[0_8px_28px_rgba(0,0,0,0.32)]'
+              ? 'bg-[#091C16]/96 backdrop-blur-md border-b border-white/[0.08] shadow-[0_8px_28px_rgba(0,0,0,0.32)]'
               : 'bg-transparent border-b border-transparent'
           }`}
         >
-          <div className="max-w-[1360px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+          <div className="max-w-[1360px] mx-auto px-3 sm:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
             <a
               href="/"
               onClick={(e) => {
@@ -120,20 +120,33 @@ export const Navbar: React.FC<NavbarProps> = ({
               aria-hidden={!scrolled}
               tabIndex={scrolled ? 0 : -1}
             >
-              <span className="text-base sm:text-xl font-black tracking-[-0.04em] text-white font-brand uppercase leading-none">
+              <span className="text-sm sm:text-xl font-black tracking-[-0.04em] text-[#FAF5EC] font-wordmark uppercase leading-none">
                 TOON TALES
               </span>
             </a>
 
-            <p
-              className={`hidden lg:block text-xs font-semibold text-white/75 tracking-tight transition-opacity duration-300 ${
-                scrolled ? 'opacity-100' : 'opacity-0 pointer-events-none'
+            <nav
+              aria-label="Navegação da página"
+              className={`hidden lg:flex items-center gap-5 text-xs font-bold text-[#FAF5EC]/80 tracking-tight transition-opacity duration-300 whitespace-nowrap ${
+                scrolled ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
               }`}
+              aria-hidden={!scrolled}
             >
-              Histórias bíblicas em áudio 3D e vídeo para famílias
-            </p>
+              <a href="#ouca" className="hover:text-white transition-colors">
+                O App & Prévia
+              </a>
+              <a href="#depoimentos" className="hover:text-white transition-colors">
+                Avaliações
+              </a>
+              <a href="#planos" className="hover:text-white transition-colors">
+                Planos
+              </a>
+              <a href="#faq" className="hover:text-white transition-colors">
+                Dúvidas
+              </a>
+            </nav>
 
-            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 whitespace-nowrap ml-auto">
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 whitespace-nowrap ml-auto">
               <div className="hidden sm:block shrink-0">
                 <LanguageSelector variant="pill" />
               </div>
@@ -142,7 +155,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={onOpenAdmin}
-                  className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-black/25 hover:bg-white/15 text-amber text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-black/25 hover:bg-white/15 text-[#D4942A] text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Crown className="w-3.5 h-3.5 shrink-0" />
                   <span>{t('nav_admin', 'Admin')}</span>
@@ -152,13 +165,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectTab('dashboard')}
-                className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`inline-flex items-center gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-full text-[11px] sm:text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   scrolled
-                    ? 'border border-white/20 bg-white/5 hover:bg-white/15 text-white'
-                    : 'bg-[#041E36]/45 hover:bg-[#041E36]/70 backdrop-blur-sm border border-white/25 text-white'
+                    ? 'border border-white/20 bg-white/5 hover:bg-white/15 text-[#FAF5EC]'
+                    : 'bg-[#091C16]/55 hover:bg-[#091C16]/80 backdrop-blur-sm border border-white/25 text-[#FAF5EC]'
                 }`}
               >
-                <span>Abrir o App</span>
+                <span className="sm:hidden">{scrolled ? 'App' : 'Abrir o App'}</span>
+                <span className="hidden sm:inline">Abrir o App</span>
               </button>
 
               {!currentUser && (
@@ -166,10 +180,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                   type="button"
                   onClick={() => onOpenAuth('login')}
                   aria-label="Entrar na conta"
-                  className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`inline-flex items-center gap-1.5 h-8 sm:h-9 px-2 sm:px-3 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     scrolled
-                      ? 'text-white/80 hover:text-white hover:bg-white/10'
-                      : 'bg-[#041E36]/35 hover:bg-[#041E36]/60 backdrop-blur-sm text-white/90 hover:text-white'
+                      ? 'text-[#FAF5EC]/80 hover:text-white hover:bg-white/10'
+                      : 'bg-[#091C16]/45 hover:bg-[#091C16]/75 backdrop-blur-sm text-[#FAF5EC]/90 hover:text-white'
                   }`}
                 >
                   <LogIn className="w-3.5 h-3.5 shrink-0" />
@@ -180,9 +194,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               {scrolled && (
                 <a
                   href="#planos"
-                  className="inline-flex items-center h-9 px-4 sm:px-5 rounded-full bg-[#F5141C] hover:bg-[#d90f17] text-white font-bold text-xs tracking-wide shadow-[0_6px_18px_rgba(245,20,28,0.35)] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center h-8 sm:h-9 px-3 sm:px-5 rounded-full bg-[#F2542D] hover:bg-[#D9421E] text-white font-bold text-[11px] sm:text-xs tracking-wide shadow-[0_6px_18px_rgba(242,84,45,0.35)] transition-colors whitespace-nowrap shrink-0"
                 >
-                  Assinar agora
+                  <span className="sm:hidden">Assinar</span>
+                  <span className="hidden sm:inline">Assinar agora</span>
                 </a>
               )}
             </div>
@@ -212,8 +227,8 @@ export const Navbar: React.FC<NavbarProps> = ({
       <header
         className={`fixed top-0 inset-x-0 z-40 select-none transition-all duration-300 ${
           scrolled
-            ? 'bg-[#09090D]/92 backdrop-blur-md border-b border-white/[0.06]'
-            : 'bg-gradient-to-b from-[#09090D]/90 via-[#09090D]/45 to-transparent'
+            ? 'bg-[#081813]/92 backdrop-blur-md border-b border-white/[0.08]'
+            : 'bg-gradient-to-b from-[#081813]/90 via-[#081813]/45 to-transparent'
         }`}
       >
         <div className="px-4 sm:px-8 lg:px-14 h-16 flex items-center justify-between gap-4">
@@ -233,7 +248,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 height={32}
                 className="w-8 h-8 rounded-[6px] object-cover"
               />
-              <span className="text-base sm:text-lg font-extrabold tracking-tight text-white font-brand leading-none">
+              <span className="text-base sm:text-lg font-extrabold tracking-tight text-white font-wordmark leading-none">
                 Toon Tales <span className="text-coral">Kids</span>
               </span>
             </a>
@@ -287,7 +302,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               aria-label={bedtimeActive ? 'Modo dormir ativo' : 'Modo hora de dormir'}
               className={`hidden sm:flex w-9 h-9 rounded-full items-center justify-center transition-colors cursor-pointer ${
                 bedtimeActive
-                  ? 'bg-amber text-[#09090D]'
+                  ? 'bg-amber text-[#081813]'
                   : 'hover:bg-white/10 text-white/80 hover:text-white'
               }`}
             >
@@ -452,7 +467,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Barra inferior mobile (fora de <header> para nao ficar presa pelo backdrop-blur) */}
       <nav
         aria-label="Navegação móvel"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#09090D]/95 backdrop-blur-md border-t border-white/[0.08] px-2 py-2 flex items-center justify-around"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#081813]/96 backdrop-blur-md border-t border-white/[0.08] px-2 py-2 flex items-center justify-around"
       >
           <a
             href="/app"

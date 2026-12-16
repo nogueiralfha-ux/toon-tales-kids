@@ -50,9 +50,9 @@ export const PosterCard: React.FC<PosterCardProps> = ({
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
 
-        <div className="absolute inset-0 bg-gradient-to-t from-[#09090D] via-[#09090D]/25 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#081813] via-[#081813]/25 to-transparent pointer-events-none" />
 
-        <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-[#09090D]/75 text-amber text-[10px] font-bold tracking-wider">
+        <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-[#081813]/80 text-amber text-[10px] font-bold tracking-wider">
           T{episode.seasonNumber}·E{episode.episodeNumber}
         </span>
 
@@ -71,7 +71,7 @@ export const PosterCard: React.FC<PosterCardProps> = ({
             className={`absolute top-2 right-2 w-7 h-7 rounded-full flex items-center justify-center transition-opacity cursor-pointer ${
               isFavorite
                 ? 'bg-coral text-white opacity-100'
-                : 'bg-[#09090D]/75 text-white/80 hover:text-white opacity-100 lg:opacity-0 lg:group-hover:opacity-100'
+                : 'bg-[#081813]/80 text-white/80 hover:text-white opacity-100 lg:opacity-0 lg:group-hover:opacity-100'
             }`}
           >
             <Heart className={`w-3.5 h-3.5 ${isFavorite ? 'fill-current' : ''}`} />
@@ -79,7 +79,7 @@ export const PosterCard: React.FC<PosterCardProps> = ({
         ) : (
           <span
             aria-label="Episódio em breve"
-            className="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#09090D]/75 text-muted flex items-center justify-center"
+            className="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#081813]/80 text-muted flex items-center justify-center"
           >
             <Lock className="w-3.5 h-3.5" />
           </span>
@@ -103,7 +103,7 @@ export const PosterCard: React.FC<PosterCardProps> = ({
                 onPlay(episode);
               }}
               aria-label={`Assistir ou ouvir ${episode.title}`}
-              className="w-8 h-8 rounded-full bg-white hover:bg-coral text-[#09090D] hover:text-white flex items-center justify-center shrink-0 lg:opacity-0 lg:group-hover:opacity-100 transition-all cursor-pointer shadow-lg"
+              className="w-8 h-8 rounded-full bg-[#FAF5EC] hover:bg-coral text-[#081813] hover:text-white flex items-center justify-center shrink-0 lg:opacity-0 lg:group-hover:opacity-100 transition-all cursor-pointer shadow-lg"
             >
               <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
             </button>

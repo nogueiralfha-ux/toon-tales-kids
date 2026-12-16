@@ -25,11 +25,11 @@ export const SeasonCard: React.FC<SeasonCardProps> = ({
           theme={season.visualTheme}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#09090D] via-[#09090D]/55 to-[#09090D]/20" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#081813] via-[#081813]/55 to-[#081813]/20" />
       </div>
 
       <div className="relative z-10 p-4 flex items-center justify-between gap-2">
-        <span className="px-2 py-0.5 rounded bg-[#09090D]/80 text-amber text-[11px] font-bold uppercase tracking-wider">
+        <span className="px-2 py-0.5 rounded bg-[#081813]/80 text-amber text-[11px] font-bold uppercase tracking-wider">
           Temporada {season.seasonNumber}
         </span>
 
@@ -49,7 +49,7 @@ export const SeasonCard: React.FC<SeasonCardProps> = ({
 
         <div className="pt-2 flex items-center justify-between">
           <span className="text-xs font-bold text-amber">Explorar temporada</span>
-          <span className="w-8 h-8 rounded-full bg-white group-hover:bg-coral text-[#09090D] group-hover:text-white flex items-center justify-center transition-colors">
+          <span className="w-8 h-8 rounded-full bg-[#FAF5EC] group-hover:bg-coral text-[#081813] group-hover:text-white flex items-center justify-center transition-colors">
             <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
           </span>
         </div>

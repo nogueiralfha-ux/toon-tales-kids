@@ -19,7 +19,7 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
         aria-hidden="true"
         className="absolute inset-0 w-full h-full object-cover object-[50%_20%] opacity-20 blur-sm pointer-events-none"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#09090D] via-[#09090D]/75 to-[#09090D]/80 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#081813] via-[#081813]/75 to-[#081813]/80 pointer-events-none" />
 
       <div className="relative z-10 max-w-lg space-y-5">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber">

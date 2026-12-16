@@ -1,35 +1,62 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Toon Tales Kids
 
-# Run and deploy your AI Studio app
+Plataforma infantil de histórias bíblicas em áudio cinematográfico, animações em vídeo HD, livros ilustrados em PDF, quizzes interativos e Estúdio de Pintura em **Português, Inglês e Espanhol**.
 
-This contains everything you need to run your app locally.
+- **Produção:** https://toon-tales-kids.vercel.app
+- **Site Oficial / Planos:** `/`
+- **App Streaming:** `/app`
 
-View your app in AI Studio: https://ai.studio/apps/1cc13d25-675c-4fa2-acb6-18f9907dba4e
+---
 
-## Run Locally
+## Documentação
 
-**Prerequisites:**  Node.js
+- **[PRD.md](./PRD.md)** — Requisitos de produto, catálogo real, personas, planos Asaas e critérios de aceitação.
+- **[DESIGN.md](./DESIGN.md)** — Design System unificado baseado em Yoto + Wonderbly (`#0E2921` / `#FAF5EC` / `#F2542D` e `Fraunces` + `DM Sans`).
+- **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)** — Estrutura de pastas, rotas pré-renderizadas, Vercel Functions Asaas e pipeline de build.
 
+---
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Stack Principal
 
-## Prisma + Supabase
+- **Frontend:** React 19, TypeScript, Vite 6, Tailwind CSS v4, `lucide-react`
+- **SEO & Prerender:** SSR build + pré-renderização estática de 56 rotas públicas (`scripts/prerender.mjs`)
+- **Backend / Pagamentos:** Vercel Functions (`api/checkout.ts` e `api/webhooks/asaas.ts`) integradas à **Asaas API v3**
+- **Banco & Mídia:** Supabase + Prisma PostgreSQL + Cloudflare R2
 
-The database schema is in `prisma/schema.prisma` and uses PostgreSQL on Supabase.
+---
 
-1. Copy `.env.example` to `.env`.
-2. Replace `DATABASE_URL` and `DIRECT_URL` with the connection strings from Supabase. Keep the pooler URL for `DATABASE_URL` and the direct URL for `DIRECT_URL`.
-3. Install dependencies and generate the client:
-   `npm install && npm run prisma:generate`
-4. Validate the schema:
-   `npm run prisma:validate`
-5. Create the first migration against Supabase:
-   `npm run prisma:migrate`
+## Rodando Localmente
 
-For a deployed environment, use `npm run prisma:deploy` instead of `prisma:migrate`.
+```bash
+# 1. Instalar dependências
+npm install
+
+# 2. Copiar variáveis de ambiente e preencher conforme necessidade
+cp .env.example .env
+
+# 3. Iniciar servidor de desenvolvimento (porta 3000)
+npm run dev
+
+# 4. Verificar tipagem TypeScript
+npm run lint
+
+# 5. Gerar build de produção completo + pré-renderização das 56 rotas
+npm run build
+```
+
+> **Nota sobre `/api/checkout` local:** `npm run dev` e `vite preview` servem apenas o frontend estático; para testar as Serverless Functions `/api/checkout` e `/api/webhooks/asaas` localmente use `npx vercel dev`, ou teste diretamente no deploy da Vercel.
+
+---
+
+## Variáveis de Ambiente (Vercel)
+
+Consulte [`.env.example`](./.env.example). Em produção na Vercel configure:
+
+| Variável | Descrição |
+|---|---|
+| `ASAAS_API_KEY` | Chave da API do Asaas (mantenha apenas no servidor, nunca com prefixo `VITE_`) |
+| `ASAAS_ENV` | `sandbox` (padrão seguro) ou `production` |
+| `ASAAS_WEBHOOK_TOKEN` | Token validado no header `asaas-access-token` em `POST /api/webhooks/asaas` |
+| `VITE_SITE_URL` | Domínio canônico final (`https://toon-tales-kids.vercel.app`) |
+| `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` | Credenciais públicas do cliente Supabase |
+| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | Credenciais server-side usadas pelo webhook Asaas |

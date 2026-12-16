@@ -12,7 +12,7 @@ async function main() {
   await fs.mkdir(OG_DIR, { recursive: true });
 
   // 1. og-default.jpg (1200x630)
-  const bannerPath = path.join(PUBLIC_DIR, 'banner-oficial-hotmart.jpg');
+  const bannerPath = path.join(PUBLIC_DIR, 'banner-oficial.jpg');
   const ogDefaultPath = path.join(OG_DIR, 'og-default.jpg');
   await sharp(bannerPath)
     .resize(1200, 630, { fit: 'cover', position: 'center' })

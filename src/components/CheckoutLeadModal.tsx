@@ -4,25 +4,20 @@ import {
   ShieldCheck,
   CheckCircle2,
   Lock,
-  Sparkles,
   ArrowRight,
   MessageCircle,
   CreditCard,
   QrCode,
-  AlertTriangle,
-  Gift,
   Crown,
-  HeartHandshake,
-  Check,
-  Globe,
+  AlertCircle,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
 import {
   CHECKOUT_PLANS_CONFIG,
   saveLeadCapture,
   PlanConfig,
   SupportedCurrency,
 } from '../config/checkoutConfig';
+import { asaasApiService } from '../services/asaasApiService';
 
 interface CheckoutLeadModalProps {
   isOpen: boolean;
@@ -30,6 +25,21 @@ interface CheckoutLeadModalProps {
   planId: string;
   currency?: SupportedCurrency;
   onSuccessAccess: () => void;
+}
+
+function formatCpfCnpj(raw: string): string {
+  const digits = raw.replace(/\D/g, '').slice(0, 14);
+  if (digits.length <= 11) {
+    return digits
+      .replace(/(\d{3})(\d)/, '$1.$2')
+      .replace(/(\d{3})(\d)/, '$1.$2')
+      .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+  }
+  return digits
+    .replace(/^(\d{2})(\d)/, '$1.$2')
+    .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+    .replace(/\.(\d{3})(\d)/, '.$1/$2')
+    .replace(/(\d{4})(\d{1,2})$/, '$1-$2');
 }
 
 export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
@@ -42,9 +52,12 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
   const [name, setName] = useState<string>('');
   const [email, setEmail] = useState<string>('');
   const [phone, setPhone] = useState<string>('');
+  const [cpfCnpj, setCpfCnpj] = useState<string>('');
   const [activeCurrency, setActiveCurrency] = useState<SupportedCurrency>(currency);
-  const [paymentMethod, setPaymentMethod] = useState<'pix' | 'credit_card' | 'paypal'>('pix');
+  const [paymentMethod, setPaymentMethod] = useState<'PIX' | 'CREDIT_CARD'>('PIX');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [sandboxNotice, setSandboxNotice] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState<boolean>(false);
   const [showExitIntent, setShowExitIntent] = useState<boolean>(false);
 
@@ -70,31 +83,32 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, name, email, phone, isSuccess, onClose]);
 
-  // Auto-save lead capture as user types
   useEffect(() => {
     if (email.length > 5 || phone.length >= 8) {
       saveLeadCapture({
         name: name || 'Visitante',
         email,
         phone,
+        cpfCnpj: cpfCnpj.replace(/\D/g, ''),
         planId: plan.id,
         planName: plan.name,
         planPrice: currentPricing.priceDisplay,
         currency: activeCurrency,
         status: 'initiated',
-        lastStep: 'preenchendo_dados',
+        lastStep: 'preenchendo_dados_asaas',
       });
     }
-  }, [name, email, phone, plan, currentPricing, activeCurrency]);
+  }, [name, email, phone, cpfCnpj, plan, currentPricing, activeCurrency]);
 
   if (!isOpen) return null;
 
   const handleAttemptClose = () => {
-    if ((name || email || phone) && !isSuccess) {
+    if ((name || email || phone) && !isSuccess && !sandboxNotice) {
       saveLeadCapture({
         name: name || 'Responsável',
         email,
         phone,
+        cpfCnpj: cpfCnpj.replace(/\D/g, ''),
         planId: plan.id,
         planName: plan.name,
         planPrice: currentPricing.priceDisplay,
@@ -108,17 +122,26 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
     }
   };
 
-  const handleProceedToPayment = () => {
+  const handleProceedToPayment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage(null);
+    setSandboxNotice(null);
+
     if (!name.trim()) {
-      alert('Por favor, informe seu nome completo.');
+      setErrorMessage('Informe o nome completo do responsável.');
       return;
     }
     if (!email.includes('@')) {
-      alert('Por favor, informe um e-mail válido para receber o acesso.');
+      setErrorMessage('Informe um e-mail válido para receber o acesso.');
       return;
     }
-    if (phone.replace(/\D/g, '').length < 7) {
-      alert('Por favor, informe seu WhatsApp/Telefone com DDD ou código do país.');
+    if (phone.replace(/\D/g, '').length < 8) {
+      setErrorMessage('Informe seu WhatsApp/telefone com DDD.');
+      return;
+    }
+    const cleanDoc = cpfCnpj.replace(/\D/g, '');
+    if (cleanDoc.length !== 11 && cleanDoc.length !== 14) {
+      setErrorMessage('Informe um CPF (11 dígitos) ou CNPJ válido exigido pelo Asaas.');
       return;
     }
 
@@ -128,57 +151,64 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
       name,
       email,
       phone,
+      cpfCnpj: cleanDoc,
       planId: plan.id,
       planName: plan.name,
       planPrice: currentPricing.priceDisplay,
       currency: activeCurrency,
       status: 'completed',
-      lastStep: 'redirecionado_gateway',
+      lastStep: 'solicitando_checkout_asaas',
     });
 
-    // Trigger Meta Pixel InitiateCheckout Event
     try {
-      if (typeof window !== 'undefined' && (window as any).fbq) {
-        (window as any).fbq('track', 'InitiateCheckout', {
+      if (typeof window !== 'undefined' && (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq) {
+        (window as unknown as { fbq: (...args: unknown[]) => void }).fbq('track', 'InitiateCheckout', {
           content_name: plan.name,
-          content_category: 'Bible Audio Course',
+          content_category: 'Bible Audio Subscription',
           value: currentPricing.cashPrice,
           currency: activeCurrency,
         });
       }
     } catch {}
 
-    // Check for Hotmart Global Checkout Link
-    if (plan.hotmartCheckoutUrl && plan.hotmartCheckoutUrl.startsWith('http')) {
-      window.location.href = plan.hotmartCheckoutUrl;
+    const result = await asaasApiService.createCheckout({
+      planId: plan.id,
+      name: name.trim(),
+      email: email.trim(),
+      phone: phone.trim(),
+      cpfCnpj: cleanDoc,
+      billingType: paymentMethod,
+    });
+
+    setIsSubmitting(false);
+
+    if (!result.ok && result.error) {
+      setErrorMessage(result.error);
       return;
     }
 
-    // Check for Stripe Checkout Link
-    if (plan.stripeCheckoutUrl && plan.stripeCheckoutUrl.startsWith('http')) {
-      window.location.href = plan.stripeCheckoutUrl;
+    if (result.checkoutUrl) {
+      window.location.href = result.checkoutUrl;
       return;
     }
 
-    // Check for Asaas Link
-    if (plan.asaasPaymentLink && plan.asaasPaymentLink.startsWith('http')) {
-      window.location.href = plan.asaasPaymentLink;
-      return;
-    }
+    // Ambiente local ou Asaas sem ASAAS_API_KEY definida na Vercel
+    setSandboxNotice(
+      result.message ||
+        'Integração Asaas pronta. Configure ASAAS_API_KEY na Vercel ou finalize pelo atendimento no WhatsApp.'
+    );
+  };
 
-    // Simulated approved checkout for testing
+  const handleSandboxAccessTest = () => {
+    setIsSuccess(true);
     setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSuccess(true);
-      setTimeout(() => {
-        setIsSuccess(false);
-        onSuccessAccess();
-      }, 2000);
-    }, 1200);
+      setIsSuccess(false);
+      onSuccessAccess();
+    }, 1500);
   };
 
   const whatsappRecoveryMsg = encodeURIComponent(
-    `Olá! Meu nome é ${name || 'pai/mãe'}, telefone ${phone || ''} e e-mail ${email || ''}. Estava na página de compra do ${plan.name} (${currentPricing.priceDisplay}) e gostaria de ajuda para concluir minha inscrição!`
+    `Olá! Meu nome é ${name || 'pai/mãe'}, telefone ${phone || ''} e e-mail ${email || ''}. Quero concluir a assinatura do ${plan.name} (${currentPricing.priceDisplay}) pelo Asaas.`
   );
 
   return (
@@ -188,55 +218,42 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
       aria-label={`Assinar ${plan.name}`}
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
     >
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+      <div
         onClick={handleAttemptClose}
-        className="fixed inset-0 bg-slate-950/85 backdrop-blur-md"
+        className="fixed inset-0 bg-[#091C16]/80 backdrop-blur-sm"
       />
 
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 1, y: 0 }}
-        className="relative z-10 w-full max-w-xl rounded-[36px] overflow-hidden bg-white border-4 border-amber-300 shadow-2xl flex flex-col max-h-[94vh]"
-      >
-        {/* Top Header */}
-        <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white p-5 sm:p-6 flex items-center justify-between shadow-md">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center shadow-inner text-xl">
-              👑
+      <div className="relative z-10 w-full max-w-xl rounded-[26px] overflow-hidden bg-[#FAF5EC] border border-[#E4DAC8] shadow-[0_28px_72px_rgba(9,28,22,0.45)] flex flex-col max-h-[92vh] text-[#1C1917]">
+        {/* Cabeçalho Floresta Profundo */}
+        <div className="bg-[#0E2921] text-white px-5 py-4 sm:px-7 sm:py-5 flex items-center justify-between gap-4 border-b border-white/10">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+              <Crown className="w-5 h-5 text-[#D4942A]" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full bg-white text-orange-600 text-[10px] font-black uppercase font-brand">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 mb-0.5">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#F2542D] text-white text-[10px] font-extrabold uppercase tracking-wider">
                   {plan.badge}
                 </span>
-                {/* Currency Switcher */}
-                <div className="inline-flex rounded-lg bg-black/30 p-0.5 text-[10px] font-black font-brand">
-                  <button
-                    onClick={() => setActiveCurrency('BRL')}
-                    className={`px-1.5 py-0.5 rounded ${activeCurrency === 'BRL' ? 'bg-amber-300 text-slate-950' : 'text-white'}`}
-                  >
-                    R$
-                  </button>
-                  <button
-                    onClick={() => setActiveCurrency('USD')}
-                    className={`px-1.5 py-0.5 rounded ${activeCurrency === 'USD' ? 'bg-amber-300 text-slate-950' : 'text-white'}`}
-                  >
-                    $ USD
-                  </button>
-                  <button
-                    onClick={() => setActiveCurrency('EUR')}
-                    className={`px-1.5 py-0.5 rounded ${activeCurrency === 'EUR' ? 'bg-amber-300 text-slate-950' : 'text-white'}`}
-                  >
-                    € EUR
-                  </button>
+                <div className="inline-flex rounded-full bg-white/10 p-0.5 text-[10px] font-bold">
+                  {(['BRL', 'USD', 'EUR'] as SupportedCurrency[]).map((curr) => (
+                    <button
+                      key={curr}
+                      type="button"
+                      onClick={() => setActiveCurrency(curr)}
+                      className={`px-2 py-0.5 rounded-full transition-colors cursor-pointer ${
+                        activeCurrency === curr
+                          ? 'bg-[#D4942A] text-[#091C16] font-extrabold'
+                          : 'text-white/80 hover:text-white'
+                      }`}
+                    >
+                      {curr}
+                    </button>
+                  ))}
                 </div>
               </div>
-              <h3 className="text-base sm:text-xl font-black font-brand leading-tight">
-                Liberar Acesso do Toon Tales Kids
+              <h3 className="font-editorial text-lg sm:text-xl font-medium text-white truncate">
+                Liberar acesso ao Toon Tales Kids
               </h3>
             </div>
           </div>
@@ -245,230 +262,246 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
             type="button"
             onClick={handleAttemptClose}
             aria-label="Fechar janela"
-            className="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer shrink-0"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Content Body */}
+        {/* Corpo */}
         <div className="p-5 sm:p-7 overflow-y-auto flex-1 space-y-5">
           {!isSuccess ? (
-            <>
-              {/* Plan Summary Card */}
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-200 flex items-center justify-between gap-4">
-                <div className="space-y-0.5">
-                  <span className="text-[11px] font-bold text-amber-800 uppercase tracking-wide">
-                    Plano Escolhido:
+            <form onSubmit={handleProceedToPayment} className="space-y-4">
+              {/* Resumo do Plano */}
+              <div className="p-4 rounded-2xl bg-[#FFFDF9] border border-[#E4DAC8] flex items-center justify-between gap-4">
+                <div className="space-y-0.5 min-w-0">
+                  <span className="text-[11px] font-bold text-[#2A6F5B] uppercase tracking-wider">
+                    Plano selecionado
                   </span>
-                  <h4 className="font-brand font-black text-slate-900 text-sm sm:text-base">
+                  <h4 className="font-bold text-[#1C1917] text-sm sm:text-base truncate">
                     {plan.name}
                   </h4>
-                  <p className="text-xs text-slate-500">
-                    {plan.billingType === 'vitalicio_taxa_unica'
-                      ? 'Pagamento único • Sem mensalidades futuras'
-                      : 'Acesso imediato com renovação automática cancelável'}
+                  <p className="text-xs text-[#57534E]">
+                    {plan.asaasMode === 'subscription'
+                      ? 'Assinatura mensal via Asaas · cancele quando quiser'
+                      : 'Pagamento seguro via Asaas (PIX ou Cartão)'}
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <span className="text-lg sm:text-2xl font-black font-brand text-orange-600">
+                  <span className="text-base sm:text-xl font-black font-wordmark text-[#F2542D]">
                     {currentPricing.priceDisplay}
                   </span>
                 </div>
               </div>
 
-              {/* Lead Capture Form */}
-              <div className="space-y-3.5 text-xs font-bold text-slate-700">
+              {errorMessage && (
+                <div
+                  role="alert"
+                  className="p-3.5 rounded-xl bg-[#FEECE8] border border-[#F2542D]/40 text-[#99250A] text-xs font-semibold flex items-start gap-2.5"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#F2542D]" />
+                  <span>{errorMessage}</span>
+                </div>
+              )}
+
+              {sandboxNotice && (
+                <div className="p-4 rounded-2xl bg-[#FFFDF9] border border-[#D4942A]/50 space-y-3 text-xs">
+                  <p className="font-bold text-[#1C1917]">Checkout Asaas em modo de preparação</p>
+                  <p className="text-[#57534E] leading-relaxed">{sandboxNotice}</p>
+                  <div className="flex flex-wrap gap-2">
+                    <a
+                      href={`https://wa.me/5516997327255?text=${whatsappRecoveryMsg}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2A6F5B] hover:bg-[#215948] text-white font-bold transition-colors"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>Concluir via WhatsApp</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleSandboxAccessTest}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#E4DAC8] bg-[#F1E9DC] hover:bg-[#E4DAC8] text-[#1C1917] font-bold transition-colors cursor-pointer"
+                    >
+                      <span>Simular entrada no App</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div className="space-y-3 text-xs">
                 <div>
-                  <label className="block text-slate-600 mb-1">
-                    Nome Completo do Responsável <span className="text-rose-500">*</span>
+                  <label htmlFor="checkout-name" className="block font-bold text-[#1C1917] mb-1">
+                    Nome completo do responsável *
                   </label>
                   <input
+                    id="checkout-name"
                     type="text"
-                    placeholder="Ex: Luciana Oliveira Silva"
+                    required
+                    placeholder="Ex: Maria Clara Oliveira"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 font-medium focus:ring-2 focus:ring-orange-400 focus:bg-white transition-all text-slate-900"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DAC8] bg-[#FFFDF9] text-[#1C1917] text-sm focus:outline-none focus:border-[#0E2921]"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-slate-600 mb-1">
-                      E-mail para Receber o Acesso <span className="text-rose-500">*</span>
+                    <label htmlFor="checkout-email" className="block font-bold text-[#1C1917] mb-1">
+                      E-mail para receber o acesso *
                     </label>
                     <input
+                      id="checkout-email"
                       type="email"
+                      required
                       placeholder="seuemail@gmail.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 font-medium focus:ring-2 focus:ring-orange-400 focus:bg-white transition-all text-slate-900"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DAC8] bg-[#FFFDF9] text-[#1C1917] text-sm focus:outline-none focus:border-[#0E2921]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-slate-600 mb-1">
-                      WhatsApp / Telefone com DDD <span className="text-rose-500">*</span>
+                    <label htmlFor="checkout-phone" className="block font-bold text-[#1C1917] mb-1">
+                      WhatsApp com DDD *
                     </label>
                     <input
+                      id="checkout-phone"
                       type="tel"
-                      placeholder="+55 (16) 99732-7255"
+                      required
+                      placeholder="(16) 99732-7255"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 font-medium focus:ring-2 focus:ring-orange-400 focus:bg-white transition-all text-slate-900"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DAC8] bg-[#FFFDF9] text-[#1C1917] text-sm focus:outline-none focus:border-[#0E2921]"
                     />
                   </div>
                 </div>
 
-                {/* Formas de Pagamento Internacionais / Nacionais */}
                 <div>
-                  <label className="block text-slate-600 mb-1.5">Forma de Pagamento</label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {activeCurrency === 'BRL' && (
-                      <button
-                        type="button"
-                        onClick={() => setPaymentMethod('pix')}
-                        className={`p-2.5 rounded-2xl border-2 font-black text-xs font-brand flex flex-col items-center justify-center gap-1 transition-all ${
-                          paymentMethod === 'pix'
-                            ? 'border-emerald-500 bg-emerald-50 text-emerald-900 shadow-sm'
-                            : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
-                        }`}
-                      >
-                        <QrCode className="w-4 h-4 text-emerald-600" />
-                        <span>PIX Imediato</span>
-                      </button>
-                    )}
+                  <label htmlFor="checkout-cpf" className="block font-bold text-[#1C1917] mb-1">
+                    CPF ou CNPJ do titular (exigido pelo Asaas) *
+                  </label>
+                  <input
+                    id="checkout-cpf"
+                    type="text"
+                    required
+                    inputMode="numeric"
+                    placeholder="000.000.000-00"
+                    value={cpfCnpj}
+                    onChange={(e) => setCpfCnpj(formatCpfCnpj(e.target.value))}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DAC8] bg-[#FFFDF9] text-[#1C1917] text-sm focus:outline-none focus:border-[#0E2921]"
+                  />
+                </div>
 
+                <div>
+                  <span className="block font-bold text-[#1C1917] mb-1.5">
+                    Forma de pagamento preferida
+                  </span>
+                  <div className="grid grid-cols-2 gap-2.5">
                     <button
                       type="button"
-                      onClick={() => setPaymentMethod('credit_card')}
-                      className={`p-2.5 rounded-2xl border-2 font-black text-xs font-brand flex flex-col items-center justify-center gap-1 transition-all ${
-                        paymentMethod === 'credit_card'
-                          ? 'border-orange-500 bg-orange-50 text-orange-900 shadow-sm'
-                          : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
+                      onClick={() => setPaymentMethod('PIX')}
+                      className={`p-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                        paymentMethod === 'PIX'
+                          ? 'border-[#2A6F5B] bg-[#2A6F5B]/10 text-[#0E2921]'
+                          : 'border-[#E4DAC8] bg-[#FFFDF9] text-[#57534E] hover:border-[#1C1917]/30'
                       }`}
                     >
-                      <CreditCard className="w-4 h-4 text-orange-600" />
-                      <span>Cartão de Crédito</span>
+                      <QrCode className="w-4 h-4 text-[#2A6F5B]" />
+                      <span>PIX Instantâneo</span>
                     </button>
 
                     <button
                       type="button"
-                      onClick={() => setPaymentMethod('paypal')}
-                      className={`p-2.5 rounded-2xl border-2 font-black text-xs font-brand flex flex-col items-center justify-center gap-1 transition-all ${
-                        paymentMethod === 'paypal'
-                          ? 'border-sky-500 bg-sky-50 text-sky-900 shadow-sm'
-                          : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
+                      onClick={() => setPaymentMethod('CREDIT_CARD')}
+                      className={`p-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                        paymentMethod === 'CREDIT_CARD'
+                          ? 'border-[#F2542D] bg-[#F2542D]/10 text-[#1C1917]'
+                          : 'border-[#E4DAC8] bg-[#FFFDF9] text-[#57534E] hover:border-[#1C1917]/30'
                       }`}
                     >
-                      <Globe className="w-4 h-4 text-sky-600" />
-                      <span>PayPal / Global</span>
+                      <CreditCard className="w-4 h-4 text-[#F2542D]" />
+                      <span>Cartão de Crédito</span>
                     </button>
                   </div>
                 </div>
               </div>
 
-              {/* Trust Badge & Security */}
-              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3 text-slate-600 text-xs">
-                <ShieldCheck className="w-6 h-6 text-emerald-600 shrink-0" />
-                <div className="space-y-0.5">
-                  <p className="font-bold text-slate-800">
-                    Garantia Incondicional de 7 Dias • Checkout 100% Blindado
+              <div className="p-3.5 rounded-xl bg-[#F1E9DC] border border-[#E4DAC8] flex items-center gap-3 text-xs text-[#57534E]">
+                <ShieldCheck className="w-5 h-5 text-[#2A6F5B] shrink-0" />
+                <div>
+                  <p className="font-bold text-[#1C1917]">
+                    Garantia de 7 dias · Cobrança processada via Asaas
                   </p>
-                  <p className="text-[11px] text-slate-500">
-                    Seus dados estão protegidos por criptografia internacional SSL de 256 bits.
+                  <p className="text-[11px]">
+                    Você conclui o pagamento na fatura oficial criptografada do Asaas.
                   </p>
                 </div>
               </div>
 
-              {/* Action Submit Button */}
               <button
-                type="button"
-                onClick={handleProceedToPayment}
+                type="submit"
                 disabled={isSubmitting}
-                className="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-600 to-emerald-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-sm sm:text-base font-brand uppercase tracking-wider shadow-xl shadow-emerald-500/40 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2"
+                className="w-full py-3.5 px-6 rounded-full bg-[#F2542D] hover:bg-[#D9421E] disabled:opacity-60 text-white font-bold text-sm shadow-[0_10px_26px_rgba(242,84,45,0.28)] transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
-                {isSubmitting ? (
-                  <span>Processando Acesso Seguro...</span>
-                ) : (
-                  <>
-                    <Lock className="w-4 h-4" />
-                    <span>Avançar para Pagamento Seguro</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
+                <Lock className="w-4 h-4" />
+                <span>
+                  {isSubmitting ? 'Gerando fatura segura no Asaas...' : 'Ir para pagamento seguro (Asaas)'}
+                </span>
+                {!isSubmitting && <ArrowRight className="w-4 h-4" />}
               </button>
-            </>
+            </form>
           ) : (
-            <div className="text-center py-10 space-y-4">
-              <div className="w-20 h-20 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shadow-xl animate-bounce">
-                <CheckCircle2 className="w-12 h-12" />
+            <div className="text-center py-8 space-y-4">
+              <div className="w-16 h-16 mx-auto rounded-full bg-[#2A6F5B]/15 text-[#2A6F5B] flex items-center justify-center">
+                <CheckCircle2 className="w-10 h-10" />
               </div>
-              <h3 className="text-2xl sm:text-3xl font-black text-slate-900 font-brand">
-                Parabéns, {name}! 🎉
+              <h3 className="font-editorial text-2xl sm:text-3xl text-[#1C1917]">
+                Acesso confirmado para {name || 'sua família'}
               </h3>
-              <p className="text-sm text-slate-600 max-w-md mx-auto">
-                Seu acesso ao <strong>Toon Tales Kids</strong> está confirmado. Entrando no painel dos pais e na galeria de histórias...
+              <p className="text-sm text-[#57534E] max-w-md mx-auto">
+                Abrindo o catálogo completo do Toon Tales Kids em seguida.
               </p>
             </div>
           )}
         </div>
 
-        {/* EXIT-INTENT RECOVERY MODAL */}
-        <AnimatePresence>
-          {showExitIntent && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              className="absolute inset-0 z-20 bg-slate-950/95 p-6 sm:p-8 text-white flex flex-col justify-between"
-            >
-              <div className="space-y-4 text-center">
-                <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center text-2xl shadow-lg">
-                  🎁
-                </div>
-                <div className="space-y-1">
-                  <span className="px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/30 text-[10px] font-black uppercase font-brand">
-                    Espere! Não vá embora ainda
-                  </span>
-                  <h3 className="text-xl sm:text-2xl font-black font-brand text-amber-300">
-                    Ficou com alguma dúvida para liberar o acesso dos seus filhos?
-                  </h3>
-                </div>
-                <p className="text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
-                  Não deixe seus filhos sem as histórias que edificam a fé! Fale agora com nosso suporte oficial no WhatsApp para tirar dúvidas sobre parcelamento ou ativação.
-                </p>
-              </div>
+        {/* Exit intent recovery */}
+        {showExitIntent && (
+          <div className="absolute inset-0 z-20 bg-[#0E2921] p-6 sm:p-8 text-white flex flex-col justify-between">
+            <div className="space-y-4 text-center pt-4">
+              <span className="inline-flex px-3 py-1 rounded-full bg-white/10 text-[#D4942A] text-xs font-bold uppercase tracking-wider">
+                Ficou com alguma dúvida?
+              </span>
+              <h3 className="font-editorial text-2xl sm:text-3xl text-white">
+                Podemos ajudar a concluir sua assinatura pelo WhatsApp
+              </h3>
+              <p className="text-sm text-white/75 max-w-md mx-auto leading-relaxed">
+                Se tiver dúvida sobre parcelamento no cartão, PIX pelo Asaas ou ativação de perfis, fale direto com a nossa equipe.
+              </p>
+            </div>
 
-              <div className="space-y-3 pt-4">
-                <a
-                  href={`https://wa.me/5516997327255?text=${whatsappRecoveryMsg}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs sm:text-sm font-brand uppercase tracking-wider shadow-xl flex items-center justify-center gap-2 hover:scale-105 active:scale-95 transition-all border-2 border-white"
-                >
-                  <MessageCircle className="w-5 h-5 fill-current" />
-                  <span>Tirar Dúvidas com Suporte no WhatsApp</span>
-                </a>
-
-                <button
-                  onClick={() => setShowExitIntent(false)}
-                  className="w-full py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-slate-300 text-xs font-bold font-brand transition-colors"
-                >
-                  Voltar e Concluir Minha Inscrição
-                </button>
-
-                <button
-                  onClick={onClose}
-                  className="w-full text-center text-[11px] text-slate-400 hover:underline pt-1"
-                >
-                  Fechar janela
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
+            <div className="space-y-3 pt-4">
+              <a
+                href={`https://wa.me/5516997327255?text=${whatsappRecoveryMsg}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3.5 rounded-full bg-[#F2542D] hover:bg-[#D9421E] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>Tirar dúvidas no WhatsApp</span>
+              </a>
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-full py-2.5 text-xs font-semibold text-white/70 hover:text-white cursor-pointer"
+              >
+                Fechar janela agora
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

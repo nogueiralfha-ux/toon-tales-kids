@@ -58,7 +58,7 @@ export const Rail: React.FC<RailProps> = ({
           type="button"
           onClick={() => scrollTrack('prev')}
           aria-label={`Rolar ${title} para a esquerda`}
-          className="hidden lg:flex absolute left-0 top-0 bottom-2 z-20 w-12 items-center justify-center bg-gradient-to-r from-[#09090D]/90 to-transparent text-white/80 hover:text-white opacity-0 group-hover/rail:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
+          className="hidden lg:flex absolute left-0 top-0 bottom-2 z-20 w-12 items-center justify-center bg-gradient-to-r from-[#081813]/90 to-transparent text-white/80 hover:text-white opacity-0 group-hover/rail:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
         >
           <ChevronLeft className="w-7 h-7" />
         </button>
@@ -71,7 +71,7 @@ export const Rail: React.FC<RailProps> = ({
           type="button"
           onClick={() => scrollTrack('next')}
           aria-label={`Rolar ${title} para a direita`}
-          className="hidden lg:flex absolute right-0 top-0 bottom-2 z-20 w-12 items-center justify-center bg-gradient-to-l from-[#09090D]/90 to-transparent text-white/80 hover:text-white opacity-0 group-hover/rail:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
+          className="hidden lg:flex absolute right-0 top-0 bottom-2 z-20 w-12 items-center justify-center bg-gradient-to-l from-[#081813]/90 to-transparent text-white/80 hover:text-white opacity-0 group-hover/rail:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
         >
           <ChevronRight className="w-7 h-7" />
         </button>

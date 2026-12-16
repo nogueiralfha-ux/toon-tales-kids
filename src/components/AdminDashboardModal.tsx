@@ -36,7 +36,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { authService, type UserAccount, type PlanType } from '../services/authService';
-import { hotmartApiService, type WebhookLogItem } from '../services/hotmartApiService';
+import { asaasApiService, type WebhookLogItem } from '../services/asaasApiService';
 import { getCapturedLeads, type CapturedLead } from '../config/checkoutConfig';
 import { ALL_EPISODES, BIBLE_SEASONS } from '../data/catalog';
 import { CREATION_SCENES } from '../data/creationScript';
@@ -249,7 +249,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   const loadData = () => {
     setUsers(authService.getUsers());
     setLeads(getCapturedLeads());
-    setWebhookLogs(hotmartApiService.getLogs());
+    setWebhookLogs(asaasApiService.getLogs());
   };
 
   useEffect(() => {
@@ -267,7 +267,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
 
   const handleRunSimulation = (e: React.FormEvent) => {
     e.preventDefault();
-    const result = hotmartApiService.simulateTestPurchase(simName, simEmail, simPhone, simPlan);
+    const result = asaasApiService.simulateTestPurchase(simName, simEmail, simPhone, simPlan);
     setSimFeedback(result.message);
     loadData();
     setTimeout(() => setSimFeedback(null), 4000);
@@ -281,7 +281,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   };
 
   const handleClearLogs = () => {
-    hotmartApiService.clearLogs();
+    asaasApiService.clearLogs();
     loadData();
   };
 
@@ -477,7 +477,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
             }`}
           >
             <Sliders className="w-3.5 h-3.5" />
-            <span>APIs & Webhook Hotmart</span>
+            <span>APIs & Webhook Asaas</span>
           </button>
           <button
             onClick={() => setActiveTab('finance')}
@@ -595,12 +595,12 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <a
-                    href="https://app.hotmart.com"
+                    href="https://www.asaas.com"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 flex items-center justify-between text-xs font-bold transition-all"
                   >
-                    <span>Painel da Hotmart</span>
+                    <span>Painel do Asaas</span>
                     <ExternalLink className="w-4 h-4 text-amber-400" />
                   </a>
                   <a
@@ -616,7 +616,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     onClick={() => setActiveTab('webhooks')}
                     className="p-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 flex items-center justify-between text-xs font-bold transition-all text-left"
                   >
-                    <span>Testar Compra Hotmart</span>
+                    <span>Testar Compra Asaas</span>
                     <Play className="w-4 h-4 text-purple-400" />
                   </button>
                 </div>
@@ -755,7 +755,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     Leads & Carrinhos Abandonados
                   </h3>
                   <p className="text-xs text-slate-400">
-                    Pais que preencheram o modal de compra antes de ir para a Hotmart.
+                    Pais que preencheram o modal de compra antes de gerar a fatura no Asaas.
                   </p>
                 </div>
                 {leads.length > 0 && (
@@ -826,11 +826,11 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-5 h-5 text-amber-400" />
                   <h3 className="font-brand font-black text-base text-amber-300">
-                    Simulador de Venda Aprovada (Hotmart Webhook Sandbox)
+                    Simulador de Venda Aprovada (Asaas Webhook Sandbox)
                   </h3>
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">
-                  Teste como o sistema reage quando a Hotmart envia uma notificação de compra aprovada. O usuário será criado automaticamente e o plano liberado!
+                  Teste como o sistema reage quando o Asaas envia uma notificação de pagamento confirmado (PAYMENT_CONFIRMED). O usuário será criado automaticamente e o plano liberado!
                 </p>
 
                 {simFeedback && (

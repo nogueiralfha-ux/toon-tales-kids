@@ -23,7 +23,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
           alt={`${character.name} — ${character.title}`}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#09090D] via-[#09090D]/25 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#081813] via-[#081813]/25 to-transparent pointer-events-none" />
 
         <div className="absolute inset-x-0 bottom-0 p-3 space-y-0.5">
           <h3 className="text-sm sm:text-base font-extrabold text-white font-brand leading-tight group-hover:text-amber transition-colors line-clamp-1">

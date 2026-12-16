@@ -392,7 +392,7 @@ export default function App() {
   const isLightSalesPage = ['labkids-sales', 'labkids-en'].includes(activeTab);
   const isFullBleed = isSalesPage || activeTab === 'dashboard';
   const rootThemeClass = isLandingPage
-    ? 'bg-[#041E36] text-[#181818]'
+    ? 'bg-[#0E2921] text-[#1C1917]'
     : isLightSalesPage
       ? 'bg-white text-slate-800'
       : 'bg-ink text-text pb-20 lg:pb-0';
@@ -670,7 +670,7 @@ export default function App() {
           </Suspense>
         )}
 
-        {/* 9.0.1 PÁGINA DE VENDAS OFICIAL LAB KIDS EM INGLÊS (HOTMART GLOBAL) */}
+        {/* 9.0.1 PÁGINA DE VENDAS OFICIAL LAB KIDS EM INGLÊS */}
         {activeTab === 'labkids-en' && (
           <Suspense fallback={<LoadingScreen />}>
             <LabKidsEnglishSalesPage
@@ -689,7 +689,7 @@ export default function App() {
           </Suspense>
         )}
 
-        {/* 9.1 PÁGINA DE OBRIGADO (ACESSO IMEDIATO PÓS-COMPRA HOTMART) */}
+        {/* 9.1 PÁGINA DE OBRIGADO (ACESSO IMEDIATO PÓS-COMPRA ASAAS) */}
         {activeTab === 'thankyou' && (
           <Suspense fallback={<LoadingScreen />}>
             <ThankYouPageView

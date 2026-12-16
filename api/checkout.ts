@@ -1,0 +1,276 @@
+interface ApiRequest {
+  method?: string;
+  body?: unknown;
+  headers?: Record<string, string | string[] | undefined>;
+}
+
+interface ApiResponse {
+  status: (code: number) => ApiResponse;
+  json: (data: unknown) => void;
+  setHeader: (name: string, value: string) => void;
+}
+
+interface ServerPlanSpec {
+  id: string;
+  name: string;
+  value: number;
+  mode: 'subscription' | 'payment';
+  maxInstallments?: number;
+}
+
+// Tabela autoritativa server-side (nunca confia no preço enviado pelo navegador)
+const SERVER_PLANS: Record<string, ServerPlanSpec> = {
+  pessoal_mensal: {
+    id: 'pessoal_mensal',
+    name: 'Toon Tales Kids - Plano Pessoal Mensal (1 Filho)',
+    value: 39.9,
+    mode: 'subscription',
+  },
+  pessoal_anual: {
+    id: 'pessoal_anual',
+    name: 'Toon Tales Kids - Combo VIP Anual Pessoal (1 Filho)',
+    value: 598.8,
+    mode: 'payment',
+    maxInstallments: 12,
+  },
+  familiar_mensal: {
+    id: 'familiar_mensal',
+    name: 'Toon Tales Kids - Plano Familiar Mensal (Até 3 Filhos)',
+    value: 79.0,
+    mode: 'subscription',
+  },
+  familiar_anual: {
+    id: 'familiar_anual',
+    name: 'Toon Tales Kids - Combo VIP Anual Familiar (3 Filhos)',
+    value: 1164.0,
+    mode: 'payment',
+    maxInstallments: 12,
+  },
+  vitalicio: {
+    id: 'vitalicio',
+    name: 'Toon Tales Kids - Plano Fundador Pioneiro (3 Anos)',
+    value: 1497.0,
+    mode: 'payment',
+    maxInstallments: 12,
+  },
+  kit_atividades_100: {
+    id: 'kit_atividades_100',
+    name: 'Kit 100 Atividades Bíblicas para Imprimir (A4)',
+    value: 27.9,
+    mode: 'payment',
+    maxInstallments: 3,
+  },
+  labkids_unico: {
+    id: 'labkids_unico',
+    name: 'LabKids Ciências - Acesso Completo (30 Aulas)',
+    value: 57.0,
+    mode: 'payment',
+    maxInstallments: 6,
+  },
+  combo_labkids_unico: {
+    id: 'combo_labkids_unico',
+    name: 'Combo LabKids Ciências + Histórias Bíblicas',
+    value: 97.9,
+    mode: 'payment',
+    maxInstallments: 10,
+  },
+};
+
+function sanitizeDigits(value: unknown): string {
+  return typeof value === 'string' ? value.replace(/\D/g, '') : '';
+}
+
+function getDueDateIso(daysAhead = 2): string {
+  const date = new Date(Date.now() + daysAhead * 24 * 60 * 60 * 1000);
+  return date.toISOString().slice(0, 10);
+}
+
+async function asaasFetch<T>(
+  baseUrl: string,
+  apiKey: string,
+  path: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const response = await fetch(`${baseUrl}${path}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      access_token: apiKey,
+      ...(options.headers || {}),
+    },
+  });
+
+  const data = (await response.json().catch(() => ({}))) as T & {
+    errors?: Array<{ description?: string }>;
+  };
+
+  if (!response.ok) {
+    const errMsg =
+      data?.errors?.map((e) => e.description).filter(Boolean).join('; ') ||
+      `Asaas HTTP ${response.status}`;
+    throw new Error(errMsg);
+  }
+
+  return data;
+}
+
+export default async function handler(req: ApiRequest, res: ApiResponse) {
+  res.setHeader('Cache-Control', 'no-store');
+
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return res.status(405).json({ ok: false, error: 'Método não permitido. Use POST.' });
+  }
+
+  const body = (typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {}) as Record<
+    string,
+    unknown
+  >;
+
+  const planId = typeof body.planId === 'string' ? body.planId : 'vitalicio';
+  const plan = SERVER_PLANS[planId];
+  if (!plan) {
+    return res.status(400).json({ ok: false, error: 'Plano inválido.' });
+  }
+
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  const phone = sanitizeDigits(body.phone);
+  const cpfCnpj = sanitizeDigits(body.cpfCnpj);
+  const billingTypeRaw = typeof body.billingType === 'string' ? body.billingType.toUpperCase() : 'UNDEFINED';
+  const billingType = ['PIX', 'CREDIT_CARD', 'BOLETO', 'UNDEFINED'].includes(billingTypeRaw)
+    ? billingTypeRaw
+    : 'UNDEFINED';
+
+  if (!name || !email.includes('@')) {
+    return res.status(400).json({ ok: false, error: 'Nome e e-mail válidos são obrigatórios.' });
+  }
+
+  const env = process.env.ASAAS_ENV === 'production' ? 'production' : 'sandbox';
+  const apiKey = (process.env.ASAAS_API_KEY || '').trim();
+
+  if (!apiKey) {
+    return res.status(200).json({
+      ok: true,
+      mode: 'sandbox_unconfigured',
+      env,
+      checkoutUrl: null,
+      planId: plan.id,
+      value: plan.value,
+      message:
+        'Integração Asaas pronta em modo sandbox. Defina ASAAS_API_KEY na Vercel para gerar o link real de pagamento.',
+    });
+  }
+
+  if (cpfCnpj.length !== 11 && cpfCnpj.length !== 14) {
+    return res.status(400).json({
+      ok: false,
+      error: 'Informe um CPF (11 dígitos) ou CNPJ (14 dígitos) válido para emissão no Asaas.',
+    });
+  }
+
+  const baseUrl =
+    env === 'production' ? 'https://api.asaas.com/v3' : 'https://api-sandbox.asaas.com/v3';
+
+  try {
+    // 1. Localizar ou criar cliente no Asaas
+    const existing = await asaasFetch<{ data?: Array<{ id: string }> }>(
+      baseUrl,
+      apiKey,
+      `/customers?email=${encodeURIComponent(email)}`
+    );
+
+    let customerId = existing.data?.[0]?.id;
+    if (!customerId) {
+      const created = await asaasFetch<{ id: string }>(baseUrl, apiKey, '/customers', {
+        method: 'POST',
+        body: JSON.stringify({
+          name,
+          email,
+          cpfCnpj,
+          mobilePhone: phone || undefined,
+          notificationDisabled: false,
+        }),
+      });
+      customerId = created.id;
+    }
+
+    const externalReference = JSON.stringify({ planId: plan.id, email }).slice(0, 100);
+    const siteUrl = (process.env.VITE_SITE_URL || 'https://toon-tales-kids.vercel.app').replace(
+      /\/$/,
+      ''
+    );
+
+    if (plan.mode === 'subscription') {
+      const subscription = await asaasFetch<{ id: string; status: string }>(
+        baseUrl,
+        apiKey,
+        '/subscriptions',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            customer: customerId,
+            billingType,
+            value: plan.value,
+            nextDueDate: getDueDateIso(1),
+            cycle: 'MONTHLY',
+            description: plan.name,
+            externalReference,
+          }),
+        }
+      );
+
+      // Buscar primeira cobrança gerada pela assinatura para obter invoiceUrl
+      const subPayments = await asaasFetch<{
+        data?: Array<{ id: string; invoiceUrl?: string; status?: string }>;
+      }>(baseUrl, apiKey, `/subscriptions/${subscription.id}/payments`);
+
+      const firstPayment = subPayments.data?.[0];
+      return res.status(200).json({
+        ok: true,
+        mode: env,
+        subscriptionId: subscription.id,
+        paymentId: firstPayment?.id || null,
+        checkoutUrl: firstPayment?.invoiceUrl || null,
+        status: firstPayment?.status || subscription.status,
+      });
+    }
+
+    const payment = await asaasFetch<{
+      id: string;
+      invoiceUrl?: string;
+      bankSlipUrl?: string;
+      status: string;
+    }>(baseUrl, apiKey, '/payments', {
+      method: 'POST',
+      body: JSON.stringify({
+        customer: customerId,
+        billingType,
+        value: plan.value,
+        dueDate: getDueDateIso(2),
+        description: plan.name,
+        externalReference,
+        installmentCount: billingType === 'CREDIT_CARD' ? plan.maxInstallments || 1 : undefined,
+        installmentValue:
+          billingType === 'CREDIT_CARD' && plan.maxInstallments
+            ? Number((plan.value / plan.maxInstallments).toFixed(2))
+            : undefined,
+        callback: {
+          successUrl: `${siteUrl}/obrigado`,
+          autoRedirect: true,
+        },
+      }),
+    });
+
+    return res.status(200).json({
+      ok: true,
+      mode: env,
+      paymentId: payment.id,
+      checkoutUrl: payment.invoiceUrl || payment.bankSlipUrl || null,
+      status: payment.status,
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Erro ao comunicar com a API do Asaas.';
+    return res.status(502).json({ ok: false, error: message });
+  }
+}
