@@ -113,10 +113,10 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
       {/* 1. HERO FULL-DIV (100% LARGURA — VERDE-FLORESTA YOTO + WONDERBLY) */}
       <section
         aria-label="Apresentação Toon Tales Kids"
-        className="relative w-full min-h-[92vh] sm:min-h-[96vh] flex flex-col justify-between overflow-hidden bg-[#0E2921]"
+        className="relative w-full min-h-[92svh] md:min-h-[96svh] flex flex-col justify-between overflow-hidden bg-[#0E2921]"
       >
-        {/* Fundo ilustrado cinematográfico em tela cheia */}
-        <div className="absolute inset-0 z-0">
+        {/* Fundo ilustrado: retrato limpo no mobile (< md) e tela cheia cinematográfica no desktop */}
+        <div className="relative order-2 w-full h-[38svh] min-h-[250px] md:order-none md:absolute md:inset-0 md:h-auto md:min-h-0 z-0 overflow-hidden">
           <ToonTalesArtwork
             type="hero"
             theme="david"
@@ -125,29 +125,29 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
             alt="Ilustração 3D de Davi nos campos de Belém no Toon Tales Kids"
             className="w-full h-full"
           />
-          <div className="absolute inset-0 bg-[#0E2921]/35 mix-blend-multiply pointer-events-none" />
-          <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-[#091C16]/85 via-[#091C16]/35 to-transparent pointer-events-none" />
-          <div className="absolute inset-x-0 bottom-0 h-[60%] bg-gradient-to-t from-[#0E2921] via-[#0E2921]/82 to-transparent pointer-events-none" />
+          <div className="hidden md:block absolute inset-0 bg-[#0E2921]/30 mix-blend-multiply pointer-events-none" />
+          <div className="absolute inset-x-0 top-0 h-16 md:h-40 bg-gradient-to-b from-[#0E2921] via-[#0E2921]/45 md:from-[#091C16]/85 md:via-[#091C16]/30 to-transparent pointer-events-none" />
+          <div className="absolute inset-x-0 bottom-0 h-24 md:h-[48%] bg-gradient-to-t from-[#0E2921] via-[#0E2921]/75 to-transparent pointer-events-none" />
         </div>
 
-        {/* Wordmark edge-to-edge no topo do Hero */}
-        <div className="relative z-10 pt-16 sm:pt-14 px-3 sm:px-6 w-full max-w-[1440px] mx-auto">
+        {/* Wordmark edge-to-edge no topo do Hero (acima da foto no mobile) */}
+        <div className="relative order-1 md:order-none z-10 pt-16 pb-2 md:pb-0 md:pt-14 px-3 sm:px-6 w-full max-w-[1440px] mx-auto">
           <div className="relative flex flex-col items-center">
             <div
               aria-hidden="true"
-              className="font-wordmark font-black uppercase text-[#FAF5EC] tracking-[-0.045em] leading-[0.86] text-[15vw] sm:text-[13vw] xl:text-[182px] text-center drop-shadow-[0_12px_36px_rgba(9,28,22,0.45)] whitespace-nowrap"
+              className="font-wordmark font-black uppercase text-[#FAF5EC] tracking-[-0.045em] leading-[0.86] text-[14.5vw] sm:text-[13vw] xl:text-[182px] text-center drop-shadow-[0_12px_36px_rgba(9,28,22,0.45)] whitespace-nowrap"
             >
               TOON TALES
             </div>
 
-            <span className="mt-2 mb-6 sm:mb-0 sm:mt-0 sm:absolute sm:right-4 sm:-bottom-5 inline-flex items-center px-3.5 py-1 rounded-full bg-[#D4942A] text-[#091C16] text-[11px] font-extrabold uppercase tracking-wider shadow-[0_6px_18px_rgba(9,28,22,0.4)]">
+            <span className="mt-2 md:mt-0 md:mb-0 md:absolute md:right-4 md:-bottom-5 inline-flex items-center px-3.5 py-1 rounded-full bg-[#D4942A] text-[#091C16] text-[11px] font-extrabold uppercase tracking-wider shadow-[0_6px_18px_rgba(9,28,22,0.4)]">
               3 idiomas · 6 a 12 anos
             </span>
           </div>
         </div>
 
-        {/* Headline Fraunces + Subheadline + CTA Laranja Yoto */}
-        <div className="relative z-10 px-4 sm:px-8 pb-12 sm:pb-16 pt-16 sm:pt-20 max-w-4xl mx-auto text-center space-y-5">
+        {/* Headline Fraunces + Subheadline + CTA Laranja Yoto (abaixo do rosto no mobile) */}
+        <div className="relative order-3 md:order-none z-10 px-4 sm:px-8 pb-10 md:pb-16 pt-2 md:pt-28 -mt-4 md:mt-0 max-w-4xl mx-auto text-center space-y-5">
           <div className="space-y-3">
             <h1 className="font-editorial text-3xl sm:text-5xl lg:text-[54px] font-medium text-[#FAF5EC] leading-[1.12] tracking-[-0.015em] drop-shadow-[0_4px_20px_rgba(9,28,22,0.7)]">
               Histórias da Bíblia que seus filhos pedem para ouvir de novo.
