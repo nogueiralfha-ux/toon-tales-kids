@@ -46,7 +46,7 @@ export const SocialProofSection: React.FC = () => {
             O que os pais dizem<span className="text-[#F2542D]">.</span>
           </h2>
           <p className="text-sm sm:text-base text-[#57534E]">
-            Nota média 4,9 de 5 entre famílias, pais e professores da Escola Bíblica.
+            Relatos de pais, mães e professores da Escola Bíblica que usam as histórias em casa e em sala.
           </p>
         </div>
 

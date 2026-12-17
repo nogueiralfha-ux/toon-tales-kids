@@ -146,19 +146,24 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
           </div>
         </div>
 
-        {/* Headline Fraunces + CTA Laranja Yoto */}
-        <div className="relative z-10 px-4 sm:px-8 pb-14 sm:pb-20 pt-20 sm:pt-24 max-w-4xl mx-auto text-center space-y-6">
-          <h1 className="font-editorial text-3xl sm:text-5xl lg:text-[54px] font-medium text-[#FAF5EC] leading-[1.12] tracking-[-0.015em] drop-shadow-[0_4px_20px_rgba(9,28,22,0.7)]">
-            Histórias da Bíblia que seus filhos pedem para ouvir de novo.
-          </h1>
+        {/* Headline Fraunces + Subheadline + CTA Laranja Yoto */}
+        <div className="relative z-10 px-4 sm:px-8 pb-12 sm:pb-16 pt-16 sm:pt-20 max-w-4xl mx-auto text-center space-y-5">
+          <div className="space-y-3">
+            <h1 className="font-editorial text-3xl sm:text-5xl lg:text-[54px] font-medium text-[#FAF5EC] leading-[1.12] tracking-[-0.015em] drop-shadow-[0_4px_20px_rgba(9,28,22,0.7)]">
+              Histórias da Bíblia que seus filhos pedem para ouvir de novo.
+            </h1>
+            <p className="text-sm sm:text-lg text-[#FAF5EC]/85 max-w-2xl mx-auto leading-relaxed">
+              Cinco temporadas em áudio calmo, filmes HD e livros para imprimir e colorir em Português, Inglês e Espanhol.
+            </p>
+          </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-1">
             <button
               type="button"
               onClick={scrollToPlans}
-              className="inline-flex items-center justify-center gap-2.5 h-13 px-9 rounded-full bg-[#F2542D] hover:bg-[#D9421E] text-white font-bold text-base shadow-[0_14px_34px_rgba(242,84,45,0.42)] transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2.5 h-13 px-8 sm:px-9 rounded-full bg-[#F2542D] hover:bg-[#D9421E] text-white font-bold text-sm sm:text-base shadow-[0_14px_34px_rgba(242,84,45,0.42)] transition-colors cursor-pointer"
             >
-              <span>Começar aventura</span>
+              <span>Ver planos (a partir de R$ 39,90)</span>
             </button>
 
             <button
@@ -198,6 +203,9 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
               </div>
             )}
           </div>
+          <p className="text-[11px] sm:text-xs text-[#A9BDB5] font-medium">
+            7 dias de garantia · Zero anúncios · Cancele quando quiser
+          </p>
         </div>
       </section>
 
@@ -232,7 +240,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
               <p className="text-xs text-[#A9BDB5] mt-0.5">Narração em 3 idiomas</p>
             </div>
             <div>
-              <p className="font-wordmark text-2xl sm:text-3xl font-black text-white">0%</p>
+              <p className="font-wordmark text-2xl sm:text-3xl font-black text-white">Zero</p>
               <p className="text-xs text-[#A9BDB5] mt-0.5">Anúncios ou algoritmos</p>
             </div>
           </div>
@@ -661,8 +669,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
 
                       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                         <p className="text-xs text-[#A9BDB5]">
-                          Aperte o play e troque entre <strong>PT</strong>, <strong>EN</strong> e{' '}
-                          <strong>ES</strong> para testar a dublagem real do App.
+                          Toca com a tela bloqueada no carro ou na hora de dormir · áudio em <strong>PT</strong>, <strong>EN</strong> e <strong>ES</strong>.
                         </p>
                         {onEnterPlatform && (
                           <button
@@ -914,9 +921,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
         <section className="py-20 sm:py-28 px-4 sm:px-8 border-t border-[#E4DAC8] text-center">
           <div className="max-w-2xl mx-auto space-y-6">
             <h2 className="font-editorial text-4xl sm:text-6xl font-medium text-[#1C1917] leading-[1.06]">
-              Pronto para começar
-              <br />
-              essa aventura<span className="text-[#F2542D]">?</span>
+              Traga a Bíblia para a rotina dos seus filhos hoje<span className="text-[#F2542D]">.</span>
             </h2>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-2">
@@ -925,7 +930,7 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
                 onClick={scrollToPlans}
                 className="inline-flex items-center justify-center h-13 px-9 rounded-full bg-[#F2542D] hover:bg-[#D9421E] text-white font-bold text-base shadow-[0_14px_34px_rgba(242,84,45,0.28)] transition-colors cursor-pointer"
               >
-                Assinar Toon Tales Kids
+                Escolher plano com 7 dias de garantia
               </button>
               {onEnterPlatform && (
                 <button

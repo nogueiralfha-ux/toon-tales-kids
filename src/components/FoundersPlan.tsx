@@ -205,7 +205,7 @@ export const FoundersPlan: React.FC<FoundersPlanProps> = ({ onCheckout }) => {
                 onClick={() => onCheckout('vitalicio')}
                 className="w-full py-3.5 px-5 rounded-full bg-[#FAF5EC] hover:bg-white text-[#091C16] font-extrabold text-sm transition-colors cursor-pointer"
               >
-                Garantir Plano Fundador Pioneiro
+                Garantir Fundador · 12x R$ 149,70
               </button>
             </div>
           </article>
@@ -213,7 +213,7 @@ export const FoundersPlan: React.FC<FoundersPlanProps> = ({ onCheckout }) => {
 
         <div className="text-center text-xs sm:text-sm text-[#57534E] font-medium flex items-center justify-center gap-2">
           <ParentalShieldEmblem className="w-4 h-4 text-[#2A6F5B] shrink-0" />
-          <span>Zero anúncios · Apenas pais gerenciam a assinatura · Pagamento seguro via Asaas (PIX e Cartão)</span>
+          <span>7 dias de garantia incondicional · Zero anúncios · Pagamento seguro via Asaas (PIX e Cartão)</span>
         </div>
       </div>
     </section>
