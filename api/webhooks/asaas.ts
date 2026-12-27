@@ -148,7 +148,7 @@ export async function sendMetaCapiPurchase(params: {
   const capiToken = (process.env.META_CAPI_ACCESS_TOKEN || '').trim();
   if (!capiToken) return 'skipped';
 
-  const pixelId = (process.env.META_PIXEL_ID || '608616809733750').trim();
+  const pixelId = (process.env.META_PIXEL_ID || '4478262909063613').trim();
   const testEventCode = (process.env.META_TEST_EVENT_CODE || '').trim();
 
   const userData: Record<string, string[]> = {
