@@ -10,6 +10,7 @@ import { ALL_EPISODES, BIBLE_SEASONS } from '../data/catalog';
 import { CREATION_SCENES } from '../data/creationScript';
 import { aiProductionService, type ApiKeysConfig, CHARACTER_VOICE_MAP } from '../services/aiProductionService';
 import { BiblicalSceneDrawing } from './BiblicalSceneDrawing';
+import { AdminAffiliatesTab } from './AdminAffiliatesTab';
 
 interface AdminDashboardModalProps {
   isOpen: boolean;
@@ -137,7 +138,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   onLogoutAdmin,
 }) => {
   const { user: activeAdminUser } = useAuth();
-  const [activeTab, setActiveTab] = useState<'metrics' | 'users' | 'leads' | 'webhooks' | 'finance' | 'pdf_factory' | 'catalog' | 'dubbing'>('metrics');
+  const [activeTab, setActiveTab] = useState<'metrics' | 'users' | 'leads' | 'webhooks' | 'affiliates' | 'finance' | 'pdf_factory' | 'catalog' | 'dubbing' | 'sfx'>('metrics');
   const [users, setUsers] = useState<UserAccount[]>([]);
   const [leads, setLeads] = useState<CapturedLead[]>([]);
   const [webhookLogs, setWebhookLogs] = useState<WebhookLogItem[]>([]);
@@ -447,6 +448,17 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
           >
             <Faders className="w-3.5 h-3.5" />
             <span>APIs & Webhook Asaas</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('affiliates')}
+            className={`px-4 py-2 rounded-xl font-black text-xs font-brand uppercase tracking-wider transition-all flex items-center gap-2 ${
+              activeTab === 'affiliates'
+                ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                : 'text-emerald-300 hover:text-white hover:bg-slate-800 border border-emerald-500/30'
+            }`}
+          >
+            <FounderCrownEmblem className="w-3.5 h-3.5" />
+            <span>Afiliados & Dia +3</span>
           </button>
           <button
             onClick={() => setActiveTab('finance')}
@@ -1777,6 +1789,9 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
               </div>
             </div>
           )}
+
+          {/* TAB: AFILIADOS FUNDADORES & FILA DIA +3 */}
+          {activeTab === 'affiliates' && <AdminAffiliatesTab />}
 
         </div>
       </motion.div>

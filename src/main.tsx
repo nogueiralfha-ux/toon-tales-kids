@@ -4,9 +4,11 @@ import App from './App.tsx';
 import { AuthProvider } from './contexts/AuthContext';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { captureAttributionFromUrl } from './services/metaTracking';
+import { captureAffiliateRefFromUrl } from './services/affiliateTracking';
 import './index.css';
 
 captureAttributionFromUrl();
+captureAffiliateRefFromUrl();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -8,12 +8,14 @@ interface ThankYouPageViewProps {
   onEnterApp: () => void;
   onOpenColoringStudio: () => void;
   onOpenAuth?: (mode?: 'login' | 'register') => void;
+  onOpenAffiliates?: () => void;
 }
 
 export const ThankYouPageView: React.FC<ThankYouPageViewProps> = ({
   onEnterApp,
   onOpenColoringStudio,
   onOpenAuth,
+  onOpenAffiliates,
 }) => {
   // Dispara Purchase com valor real e deduplicado com Meta CAPI (via event_id)
   useEffect(() => {
@@ -177,6 +179,45 @@ export const ThankYouPageView: React.FC<ThankYouPageViewProps> = ({
           <ChatCircle className="w-4 h-4 fill-current" />
           <span>Falar com o Suporte</span>
         </a>
+      </div>
+
+      {/* 5. CONVITE DISCRETO — PROGRAMA DE AFILIADOS FUNDADORES */}
+      <div className="rounded-3xl bg-gradient-to-r from-[#0E2921] to-[#081813] border border-[#D4942A]/40 p-6 sm:p-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-[#FAF5EC] shadow-md">
+        <div className="flex items-start gap-3 text-center sm:text-left">
+          <div className="w-10 h-10 rounded-2xl bg-[#D4942A]/20 text-[#F4B942] flex items-center justify-center shrink-0 hidden sm:flex">
+            <Gift className="w-5 h-5" weight="duotone" />
+          </div>
+          <div className="space-y-1">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#F4B942]">
+              Turma Fundadora · 50 vagas
+            </p>
+            <h3 className="text-base sm:text-lg font-bold text-white">
+              Quer que sua assinatura saia de graça?
+            </h3>
+            <p className="text-xs text-[#A9BDB5] max-w-lg leading-relaxed">
+              Conheça o <strong className="text-white">Programa de Afiliados Fundadores</strong>: ganhe de{' '}
+              <strong className="text-[#F4B942]">35% a 45% recorrente no PIX</strong> — indicando só 3 famílias sua assinatura já se paga todo mês.
+            </p>
+          </div>
+        </div>
+        {onOpenAffiliates ? (
+          <button
+            type="button"
+            onClick={onOpenAffiliates}
+            className="px-5 py-3 rounded-full bg-[#F4B942] hover:bg-[#eab034] text-[#081813] font-bold text-xs flex items-center gap-2 shrink-0 transition-colors cursor-pointer"
+          >
+            <span>Conhecer o Programa</span>
+            <ArrowRight className="w-4 h-4" weight="bold" />
+          </button>
+        ) : (
+          <a
+            href="/afiliados"
+            className="px-5 py-3 rounded-full bg-[#F4B942] hover:bg-[#eab034] text-[#081813] font-bold text-xs flex items-center gap-2 shrink-0 transition-colors"
+          >
+            <span>Conhecer o Programa</span>
+            <ArrowRight className="w-4 h-4" weight="bold" />
+          </a>
+        )}
       </div>
 
     </div>

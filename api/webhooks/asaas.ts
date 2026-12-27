@@ -103,6 +103,167 @@ const PLAN_DEFAULT_VALUE_BRL: Record<string, number> = {
   combo_labkids_unico: 97.9,
 };
 
+export type AffiliateTierKey = 'semeador' | 'embaixador' | 'fundador_elite';
+
+export function computeAffiliateCommission(
+  planId: string,
+  activeSalesCount: number
+): { tier: AffiliateTierKey; ratePercent: number } {
+  const safeCount = Math.max(1, Math.floor(activeSalesCount || 1));
+  const tier: AffiliateTierKey =
+    safeCount >= 30 ? 'fundador_elite' : safeCount >= 10 ? 'embaixador' : 'semeador';
+
+  const isMonthly = planId === 'pessoal_mensal' || planId === 'familiar_mensal';
+  const isKit =
+    planId === 'kit_atividades_100' ||
+    planId === 'labkids_unico' ||
+    planId === 'combo_labkids_unico';
+
+  if (isMonthly) {
+    return {
+      tier,
+      ratePercent: tier === 'fundador_elite' ? 45 : tier === 'embaixador' ? 40 : 35,
+    };
+  }
+  if (isKit) {
+    return {
+      tier,
+      ratePercent: tier === 'fundador_elite' ? 50 : tier === 'embaixador' ? 45 : 40,
+    };
+  }
+  // vitalicio, pessoal_anual, familiar_anual
+  return {
+    tier,
+    ratePercent: tier === 'fundador_elite' ? 40 : tier === 'embaixador' ? 35 : 30,
+  };
+}
+
+export function parseExternalReference(raw?: string): {
+  planId?: string;
+  email?: string;
+  ref?: string;
+} {
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    const planId =
+      typeof parsed.planId === 'string'
+        ? parsed.planId
+        : typeof parsed.p === 'string'
+          ? parsed.p
+          : undefined;
+    const email =
+      typeof parsed.email === 'string'
+        ? parsed.email
+        : typeof parsed.e === 'string'
+          ? parsed.e
+          : undefined;
+    const refRaw =
+      typeof parsed.ref === 'string'
+        ? parsed.ref
+        : typeof parsed.r === 'string'
+          ? parsed.r
+          : undefined;
+    const ref = refRaw
+      ? refRaw.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20)
+      : undefined;
+    return { planId, email, ref: ref && ref.length >= 3 ? ref : undefined };
+  } catch {
+    return {};
+  }
+}
+
+export async function recordAffiliateCommission(params: {
+  supabaseUrl: string;
+  serviceKey: string;
+  affiliateCode: string;
+  paymentId: string;
+  buyerEmail: string;
+  planId: string;
+  grossAmount: number;
+}): Promise<'credited' | 'self_referral_blocked' | 'affiliate_not_found' | 'skipped' | 'error'> {
+  const { supabaseUrl, serviceKey, affiliateCode, paymentId, buyerEmail, planId, grossAmount } =
+    params;
+  if (!affiliateCode || !paymentId || !supabaseUrl || !serviceKey || grossAmount <= 0) {
+    return 'skipped';
+  }
+
+  const headers = {
+    'Content-Type': 'application/json',
+    apikey: serviceKey,
+    Authorization: `Bearer ${serviceKey}`,
+  };
+
+  try {
+    const affRes = await fetch(
+      `${supabaseUrl}/rest/v1/affiliates?code=eq.${encodeURIComponent(affiliateCode)}&status=eq.active&select=id,code,email,tier`,
+      { headers }
+    );
+    if (!affRes.ok) return 'error';
+    const affRows = (await affRes.json()) as Array<{
+      id: string;
+      code: string;
+      email: string;
+      tier: AffiliateTierKey;
+    }>;
+    const aff = affRows[0];
+    if (!aff) return 'affiliate_not_found';
+
+    // Trava anti auto-indicacao
+    if (buyerEmail && aff.email.trim().toLowerCase() === buyerEmail.trim().toLowerCase()) {
+      return 'self_referral_blocked';
+    }
+
+    const countRes = await fetch(
+      `${supabaseUrl}/rest/v1/affiliate_commissions?affiliate_id=eq.${encodeURIComponent(aff.id)}&status=neq.reversed&select=id`,
+      { headers }
+    );
+    const existingCount = countRes.ok
+      ? ((await countRes.json()) as Array<{ id: string }>).length
+      : 0;
+    const nextCount = existingCount + 1;
+
+    const { tier, ratePercent } = computeAffiliateCommission(planId, nextCount);
+    const commissionAmount = Number(((grossAmount * ratePercent) / 100).toFixed(2));
+    const availableAt = new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString();
+
+    const insertRes = await fetch(`${supabaseUrl}/rest/v1/affiliate_commissions`, {
+      method: 'POST',
+      headers: {
+        ...headers,
+        Prefer: 'resolution=ignore-duplicates',
+      },
+      body: JSON.stringify({
+        affiliate_id: aff.id,
+        affiliate_code: aff.code,
+        asaas_payment_id: paymentId,
+        buyer_email: (buyerEmail || '').trim().toLowerCase(),
+        plan_id: planId,
+        gross_amount: Number(grossAmount.toFixed(2)),
+        commission_rate: ratePercent,
+        commission_amount: commissionAmount,
+        status: 'pending_d15',
+        available_at: availableAt,
+      }),
+    });
+
+    if (!insertRes.ok) return 'error';
+
+    if (tier !== aff.tier) {
+      await fetch(`${supabaseUrl}/rest/v1/affiliates?id=eq.${encodeURIComponent(aff.id)}`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ tier }),
+      });
+    }
+
+    return 'credited';
+  } catch (err) {
+    console.error('[AsaasWebhook] Falha ao registrar comissao de afiliado:', err);
+    return 'error';
+  }
+}
+
 async function fetchAsaasCustomerProfile(customerId: string): Promise<{
   email?: string;
   phone?: string;
@@ -368,14 +529,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   const event = body.event || 'UNKNOWN';
   const targetStatus = mapEventToPlanStatus(event);
 
-  let parsedRef: { planId?: string; email?: string } = {};
-  if (body.payment?.externalReference) {
-    try {
-      parsedRef = JSON.parse(body.payment.externalReference) as { planId?: string; email?: string };
-    } catch {
-      parsedRef = {};
-    }
-  }
+  const parsedRef = parseExternalReference(body.payment?.externalReference);
 
   const planId = parsedRef.planId || 'familiar_mensal';
   const entitlements = resolvePlanEntitlements(parsedRef.planId);
@@ -391,6 +545,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
   let authProvisionResult: 'updated' | 'invited' | 'created' | 'skipped' = 'skipped';
   let metaCapiResult: 'sent' | 'skipped' | 'error' = 'skipped';
+  let affiliateResult:
+    | 'credited'
+    | 'self_referral_blocked'
+    | 'affiliate_not_found'
+    | 'reversed'
+    | 'skipped'
+    | 'error' = 'skipped';
 
   if (targetStatus && supabaseUrl && serviceKey && parsedRef.email) {
     try {
@@ -445,27 +606,59 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   }
 
   // Envia evento Purchase server-side via Meta Conversions API (deduplicado por payment.id)
+  const resolvedValue =
+    typeof body.payment?.value === 'number' && body.payment.value > 0
+      ? body.payment.value
+      : PLAN_DEFAULT_VALUE_BRL[planId] || 0;
+
   if (targetStatus === 'ACTIVE' && body.payment?.id) {
     const customerProfile =
       process.env.META_CAPI_ACCESS_TOKEN && body.payment.customer
         ? await fetchAsaasCustomerProfile(body.payment.customer)
         : {};
-    const realValue =
-      typeof body.payment.value === 'number' && body.payment.value > 0
-        ? body.payment.value
-        : PLAN_DEFAULT_VALUE_BRL[planId] || 0;
 
-    if (realValue > 0) {
+    if (resolvedValue > 0) {
       metaCapiResult = await sendMetaCapiPurchase({
         siteUrl,
         paymentId: body.payment.id,
         planId,
         planName: body.payment.description || `Toon Tales Kids (${planId})`,
-        value: realValue,
+        value: resolvedValue,
         email: parsedRef.email || customerProfile.email,
         phone: customerProfile.phone,
         name: customerProfile.name,
       });
+    }
+
+    if (parsedRef.ref && supabaseUrl && serviceKey) {
+      affiliateResult = await recordAffiliateCommission({
+        supabaseUrl,
+        serviceKey,
+        affiliateCode: parsedRef.ref,
+        paymentId: body.payment.id,
+        buyerEmail: parsedRef.email || customerProfile.email || '',
+        planId,
+        grossAmount: resolvedValue,
+      });
+    }
+  } else if (targetStatus === 'CANCELED' && body.payment?.id && supabaseUrl && serviceKey) {
+    try {
+      const revRes = await fetch(
+        `${supabaseUrl}/rest/v1/affiliate_commissions?asaas_payment_id=eq.${encodeURIComponent(body.payment.id)}`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+          },
+          body: JSON.stringify({ status: 'reversed' }),
+        }
+      );
+      if (revRes.ok) affiliateResult = 'reversed';
+    } catch (err) {
+      console.error('[AsaasWebhook] Falha ao estornar comissao de afiliado:', err);
+      affiliateResult = 'error';
     }
   }
 
@@ -478,5 +671,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     mappedStatus: targetStatus,
     authProvisionResult,
     metaCapiResult,
+    affiliateResult,
   });
 }

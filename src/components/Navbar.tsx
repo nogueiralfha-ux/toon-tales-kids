@@ -44,6 +44,7 @@ export type NavTab =
   | 'soundboard'
   | 'quiz'
   | 'thankyou'
+  | 'affiliates'
   | 'notfound';
 
 interface NavbarProps {

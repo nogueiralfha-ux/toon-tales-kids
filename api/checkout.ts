@@ -80,6 +80,36 @@ function sanitizeDigits(value: unknown): string {
   return typeof value === 'string' ? value.replace(/\D/g, '') : '';
 }
 
+function sanitizeAffiliateCode(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  const cleaned = value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(0, 20);
+  return /^[A-Z0-9]{3,20}$/.test(cleaned) ? cleaned : '';
+}
+
+export function buildExternalReference(
+  planId: string,
+  email: string,
+  affiliateCode: string
+): string {
+  const fullPayload = affiliateCode
+    ? { planId, email, ref: affiliateCode }
+    : { planId, email };
+  const fullJson = JSON.stringify(fullPayload);
+  if (fullJson.length <= 100) return fullJson;
+
+  // Chaves compactas mantendo JSON sempre válido e <= 100 caracteres (limite Asaas)
+  const compactBase = affiliateCode ? { p: planId, e: '', r: affiliateCode } : { p: planId, e: '' };
+  const overhead = JSON.stringify(compactBase).length;
+  const maxEmailLen = Math.max(0, 100 - overhead);
+  compactBase.e = email.slice(0, maxEmailLen);
+  return JSON.stringify(compactBase);
+}
+
 function getDueDateIso(daysAhead = 2): string {
   const date = new Date(Date.now() + daysAhead * 24 * 60 * 60 * 1000);
   return date.toISOString().slice(0, 10);
@@ -142,6 +172,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
   const phone = sanitizeDigits(body.phone);
   const cpfCnpj = sanitizeDigits(body.cpfCnpj);
+  const affiliateCode = sanitizeAffiliateCode(body.affiliateCode);
   const billingTypeRaw = typeof body.billingType === 'string' ? body.billingType.toUpperCase() : 'UNDEFINED';
   const billingType = ['PIX', 'CREDIT_CARD', 'BOLETO', 'UNDEFINED'].includes(billingTypeRaw)
     ? billingTypeRaw
@@ -200,7 +231,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       customerId = created.id;
     }
 
-    const externalReference = JSON.stringify({ planId: plan.id, email }).slice(0, 100);
+    const externalReference = buildExternalReference(plan.id, email, affiliateCode);
     const siteUrl = (process.env.VITE_SITE_URL || 'https://toon-tales-kids.vercel.app').replace(
       /\/$/,
       ''

@@ -31,6 +31,7 @@ export interface AsaasCheckoutRequest {
   phone: string;
   cpfCnpj: string;
   billingType?: 'PIX' | 'CREDIT_CARD' | 'UNDEFINED';
+  affiliateCode?: string;
 }
 
 export interface AsaasCheckoutResponse {

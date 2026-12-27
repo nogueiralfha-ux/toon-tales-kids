@@ -10,6 +10,7 @@ interface ParentsPortalProps {
   favoritesCount: number;
   onOpenBedtime: () => void;
   onOpenMixer: () => void;
+  onOpenAffiliates?: () => void;
 }
 
 export const ParentsPortal: React.FC<ParentsPortalProps> = ({
@@ -18,6 +19,7 @@ export const ParentsPortal: React.FC<ParentsPortalProps> = ({
   favoritesCount,
   onOpenBedtime,
   onOpenMixer,
+  onOpenAffiliates,
 }) => {
   const [isUnlocked, setIsUnlocked] = useState<boolean>(false);
   const [pinInput, setPinInput] = useState<string>('');
@@ -306,6 +308,40 @@ export const ParentsPortal: React.FC<ParentsPortalProps> = ({
                 </button>
               </div>
             </div>
+          </div>
+
+          {/* Programa de Afiliados Fundadores (protegido atrás do PIN parental) */}
+          <div className="bg-gradient-to-r from-[#0E2921] to-[#081813] border border-[#D4942A]/40 rounded-3xl p-6 text-[#FAF5EC] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#F4B942]">
+                <FounderCrownEmblem className="w-3.5 h-3.5" />
+                <span>Programa de Afiliados Fundadores</span>
+              </div>
+              <h3 className="text-lg font-bold text-white font-brand">
+                Indique 3 famílias e sua assinatura sai de graça
+              </h3>
+              <p className="text-xs text-[#A9BDB5] max-w-xl">
+                Ganhe de 35% a 45% recorrente no PIX indicando outras famílias, escolas bíblicas e igrejas pelo seu link pessoal.
+              </p>
+            </div>
+            {onOpenAffiliates ? (
+              <button
+                type="button"
+                onClick={onOpenAffiliates}
+                className="px-5 py-3 rounded-2xl bg-[#F4B942] hover:bg-[#eab034] text-[#081813] font-black text-xs font-brand shrink-0 transition-colors cursor-pointer flex items-center gap-1.5"
+              >
+                <ArrowSquareOut className="w-4 h-4" />
+                <span>Indique e Ganhe</span>
+              </button>
+            ) : (
+              <a
+                href="/afiliados"
+                className="px-5 py-3 rounded-2xl bg-[#F4B942] hover:bg-[#eab034] text-[#081813] font-black text-xs font-brand shrink-0 transition-colors flex items-center gap-1.5"
+              >
+                <ArrowSquareOut className="w-4 h-4" />
+                <span>Indique e Ganhe</span>
+              </a>
+            )}
           </div>
         </div>
       )}

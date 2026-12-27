@@ -49,6 +49,9 @@ const SalesLandingPage = lazy(() =>
 const ThankYouPageView = lazy(() =>
   import('./components/ThankYouPageView').then((m) => ({ default: m.ThankYouPageView }))
 );
+const AffiliatesPageView = lazy(() =>
+  import('./components/AffiliatesPageView').then((m) => ({ default: m.AffiliatesPageView }))
+);
 const ColoringStudioModal = lazy(() =>
   import('./components/ColoringStudioModal').then((m) => ({ default: m.ColoringStudioModal }))
 );
@@ -114,6 +117,7 @@ const TAB_TO_PATH: Partial<Record<NavTab, string>> = {
   'labkids-sales': '/labkids-vendas',
   'labkids-en': '/labkids-en',
   thankyou: '/obrigado',
+  affiliates: '/afiliados',
 };
 
 export default function App() {
@@ -655,6 +659,7 @@ export default function App() {
               favoritesCount={favorites.length}
               onOpenBedtime={() => setIsBedtimeOpen(true)}
               onOpenMixer={() => setIsMixerOpen(true)}
+              onOpenAffiliates={() => setActiveTab('affiliates')}
             />
           </Suspense>
         )}
@@ -717,7 +722,15 @@ export default function App() {
                 setAuthModalMode(mode);
                 setIsAuthModalOpen(true);
               }}
+              onOpenAffiliates={() => setActiveTab('affiliates')}
             />
+          </Suspense>
+        )}
+
+        {/* 9.2 PROGRAMA DE AFILIADOS FUNDADORES (/afiliados) */}
+        {activeTab === 'affiliates' && (
+          <Suspense fallback={<LoadingScreen />}>
+            <AffiliatesPageView onBackHome={() => setActiveTab('dashboard')} />
           </Suspense>
         )}
 

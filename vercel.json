@@ -8,7 +8,8 @@
     { "source": "/labkids-sales", "destination": "/labkids-vendas", "permanent": true },
     { "source": "/labkids-ingles", "destination": "/labkids-en", "permanent": true },
     { "source": "/labkids-english", "destination": "/labkids-en", "permanent": true },
-    { "source": "/thank-you", "destination": "/obrigado", "permanent": true }
+    { "source": "/thank-you", "destination": "/obrigado", "permanent": true },
+    { "source": "/fundadores", "destination": "/afiliados", "permanent": true }
   ],
   "headers": [
     {

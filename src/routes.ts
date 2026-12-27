@@ -207,6 +207,17 @@ const STATIC_ROUTES: RouteMeta[] = [
     robots: 'noindex',
     jsonLd: () => baseGraph(),
   },
+  {
+    path: '/afiliados',
+    view: 'affiliates',
+    title: 'Programa de Afiliados Fundadores | Toon Tales Kids',
+    description:
+      'Torne-se Afiliado Fundador do Toon Tales Kids: ganhe de 35% a 45% recorrente no PIX indicando histórias bíblicas em áudio e vídeo para famílias.',
+    canonicalPath: '/afiliados',
+    ogImage: '/og/og-default.jpg',
+    robots: 'index',
+    jsonLd: () => baseGraph(),
+  },
 ];
 
 const SEASON_ROUTES: RouteMeta[] = BIBLE_SEASONS.map((season: Season) => {
@@ -257,6 +268,7 @@ const ALIAS_MAP: Record<string, string> = {
   '/labkids-ingles': '/labkids-en',
   '/labkids-english': '/labkids-en',
   '/thank-you': '/obrigado',
+  '/fundadores': '/afiliados',
 };
 
 const ROUTE_BY_PATH = new Map<string, RouteMeta>();

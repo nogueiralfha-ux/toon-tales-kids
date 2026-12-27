@@ -87,6 +87,8 @@ const StaticPage: React.FC<{ route: RouteMeta }> = ({ route }) => {
     heading = 'LabKids Science for Kids';
   } else if (route.path === '/obrigado') {
     heading = 'Acesso Liberado — Obrigado';
+  } else if (route.path === '/afiliados') {
+    heading = 'Programa de Afiliados Fundadores — Toon Tales Kids';
   }
 
   return (

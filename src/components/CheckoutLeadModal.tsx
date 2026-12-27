@@ -22,6 +22,7 @@ import {
   trackInitiateCheckout,
   trackLead,
 } from '../services/metaTracking';
+import { getActiveAffiliateRef } from '../services/affiliateTracking';
 
 interface CheckoutLeadModalProps {
   isOpen: boolean;
@@ -184,6 +185,7 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
       phone: phone.trim(),
       cpfCnpj: cleanDoc,
       billingType: paymentMethod,
+      affiliateCode: getActiveAffiliateRef() || undefined,
     });
 
     setIsSubmitting(false);

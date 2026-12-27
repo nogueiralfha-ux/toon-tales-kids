@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { X, Medal, CheckCircle, WhatsappLogo, Sparkle } from '@phosphor-icons/react';
+import { X, Medal, CheckCircle, WhatsappLogo, Sparkle, ArrowRight } from '@phosphor-icons/react';
 import { FounderCrownEmblem } from './icons/BrandIcons';
+import { navigate } from '../lib/router';
+import { calculateAffiliateEstimate } from '../services/affiliateTracking';
 
 interface AmbassadorModalProps {
   isOpen: boolean;
@@ -21,21 +23,14 @@ export const AmbassadorModal: React.FC<AmbassadorModalProps> = ({ isOpen, onClos
 
   if (!isOpen) return null;
 
-  const tier =
-    salesSimulator >= 30
-      ? { name: 'Embaixador Elite', commission: 50 }
-      : salesSimulator >= 10
-        ? { name: 'Embaixador PRO', commission: 45 }
-        : { name: 'Embaixador', commission: 40 };
-
-  const estimatedAvgCommission = 297 * (tier.commission / 100);
-  const totalMonthlyGain = (salesSimulator * estimatedAvgCommission).toLocaleString('pt-BR', {
+  const estimate = calculateAffiliateEstimate('pessoal_mensal', salesSimulator);
+  const totalMonthlyGain = estimate.totalCommission.toLocaleString('pt-BR', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
 
   const whatsappMsg = encodeURIComponent(
-    `Olá! Quero me cadastrar como Embaixador do Toon Tales Kids (comissão de ${tier.commission}% com repasse via Asaas).`
+    `Olá! Quero saber mais sobre o Programa de Afiliados Fundadores do Toon Tales Kids (nível ${estimate.tierName}, ${estimate.ratePercent}% recorrente no PIX).`
   );
 
   return (
@@ -80,8 +75,8 @@ export const AmbassadorModal: React.FC<AmbassadorModalProps> = ({ isOpen, onClos
               <span>Compartilhe histórias bíblicas com famílias e escolas</span>
             </h3>
             <p className="text-[#FAF5EC]/80 leading-relaxed text-xs sm:text-sm">
-              Indique o Toon Tales Kids para mães, pais, professores da Escola Bíblica e igrejas, receba materiais prontos de divulgação e ganhe de{' '}
-              <strong className="text-white">40% a 50% de comissão</strong> com repasse via PIX pelo Asaas.
+              Indique o Toon Tales Kids para mães, pais, professores da Escola Bíblica e igrejas. Os primeiros 50 parceiros travam de{' '}
+              <strong className="text-white">35% a 45% recorrente</strong> no mensal (indicando 3 famílias, sua assinatura se paga!) — ou 30% a 40% no Fundador Pioneiro.
             </p>
           </div>
 
@@ -92,16 +87,16 @@ export const AmbassadorModal: React.FC<AmbassadorModalProps> = ({ isOpen, onClos
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div className="p-4 rounded-2xl bg-[#091C16] border border-white/10 space-y-1">
-                <p className="font-bold text-white">Embaixador · 40%</p>
-                <p className="text-[#A9BDB5]">1 a 9 indicações/mês</p>
+                <p className="font-bold text-white">Semeador · 35% rec.</p>
+                <p className="text-[#A9BDB5]">1 a 9 ativas (mensal)</p>
               </div>
               <div className="p-4 rounded-2xl bg-[#091C16] border border-[#F2542D]/40 space-y-1">
-                <p className="font-bold text-[#F2542D]">Embaixador PRO · 45%</p>
-                <p className="text-[#A9BDB5]">10 a 29 indicações/mês</p>
+                <p className="font-bold text-[#F2542D]">Embaixador · 40% rec.</p>
+                <p className="text-[#A9BDB5]">10 a 29 ativas (mensal)</p>
               </div>
               <div className="p-4 rounded-2xl bg-[#153127] border border-[#D4942A]/50 space-y-1">
-                <p className="font-bold text-[#D4942A]">Embaixador Elite · 50%</p>
-                <p className="text-white/80">30+ indicações/mês</p>
+                <p className="font-bold text-[#D4942A]">Fundador Elite · 45% rec.</p>
+                <p className="text-white/80">30+ ativas (mensal)</p>
               </div>
             </div>
           </div>
@@ -113,7 +108,7 @@ export const AmbassadorModal: React.FC<AmbassadorModalProps> = ({ isOpen, onClos
                 <p className="text-xs text-[#A9BDB5]">Arraste para estimar seu repasse mensal</p>
               </div>
               <span className="px-3 py-1 rounded-full bg-white/10 text-[#D4942A] text-xs font-bold">
-                {tier.name} ({tier.commission}%)
+                {estimate.tierName} ({estimate.ratePercent}% recorrente)
               </span>
             </div>
 
@@ -156,15 +151,29 @@ export const AmbassadorModal: React.FC<AmbassadorModalProps> = ({ isOpen, onClos
             ))}
           </div>
 
-          <a
-            href={`https://wa.me/5516997327255?text=${whatsappMsg}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full py-3.5 px-6 rounded-full bg-[#F2542D] hover:bg-[#D9421E] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors"
-          >
-            <WhatsappLogo className="w-4 h-4" weight="duotone" />
-            <span>Cadastrar meu link de Embaixador no WhatsApp</span>
-          </a>
+          <div className="space-y-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                navigate('/afiliados');
+              }}
+              className="w-full py-3.5 px-6 rounded-full bg-[#F2542D] hover:bg-[#D9421E] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <span>Ativar meu link de Afiliado Fundador</span>
+              <ArrowRight className="w-4 h-4" weight="bold" />
+            </button>
+
+            <a
+              href={`https://wa.me/5516997327255?text=${whatsappMsg}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-3 px-6 rounded-full bg-white/10 hover:bg-white/15 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
+            >
+              <WhatsappLogo className="w-4 h-4 text-emerald-400" weight="duotone" />
+              <span>Tirar dúvidas no WhatsApp</span>
+            </a>
+          </div>
         </div>
       </div>
     </div>
