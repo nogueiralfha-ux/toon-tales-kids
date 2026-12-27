@@ -71,7 +71,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   }
 
   // Check admin role
-  if (requiredRole === 'admin' && user.role !== 'admin' && user.email.toLowerCase() !== 'nogueiralfha@gmail.com') {
+  if (requiredRole === 'admin' && user.role !== 'admin') {
     return (
       <div className="min-h-[50vh] flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
         <div className="w-16 h-16 rounded-3xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 mb-4">

@@ -6,11 +6,13 @@ import { motion } from 'motion/react';
 interface ThankYouPageViewProps {
   onEnterApp: () => void;
   onOpenColoringStudio: () => void;
+  onOpenAuth?: (mode?: 'login' | 'register') => void;
 }
 
 export const ThankYouPageView: React.FC<ThankYouPageViewProps> = ({
   onEnterApp,
   onOpenColoringStudio,
+  onOpenAuth,
 }) => {
   // Fire Meta Pixel Purchase conversion event
   useEffect(() => {
@@ -67,10 +69,10 @@ export const ThankYouPageView: React.FC<ThankYouPageViewProps> = ({
         </h2>
         
         <p className="text-xs sm:text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
-          Você não precisa esperar nada por e-mail para começar. Basta clicar no botão abaixo para entrar no catálogo completo com 4 temporadas, quizzes e estúdio de pintura!
+          Assim que o Asaas confirma o pagamento, seu acesso é liberado automaticamente para o e-mail informado na compra. Clique abaixo para entrar com sua conta (ou use <strong>“Esqueci minha senha”</strong> no primeiro acesso).
         </p>
 
-        <div className="pt-2 max-w-md mx-auto">
+        <div className="pt-2 max-w-md mx-auto space-y-2.5">
           <button
             onClick={onEnterApp}
             className="w-full py-5 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-600 to-emerald-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-base sm:text-lg font-brand uppercase tracking-wider shadow-xl shadow-emerald-500/30 hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-3 border-2 border-white ring-4 ring-emerald-400/30"
@@ -79,6 +81,16 @@ export const ThankYouPageView: React.FC<ThankYouPageViewProps> = ({
             <span>Entrar na Plataforma Agora</span>
             <ArrowRight className="w-6 h-6" />
           </button>
+          {onOpenAuth && (
+            <button
+              type="button"
+              onClick={() => onOpenAuth('login')}
+              className="w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm border border-slate-300 transition-colors flex items-center justify-center gap-2"
+            >
+              <LockKey className="w-4 h-4 text-emerald-700" />
+              <span>Entrar / Ativar Conta com Meu E-mail</span>
+            </button>
+          )}
         </div>
       </div>
 

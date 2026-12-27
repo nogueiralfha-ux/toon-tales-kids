@@ -16,7 +16,6 @@ export interface UserAccount {
   id: string;
   name: string;
   email: string;
-  password?: string;
   phone?: string;
   role: 'admin' | 'parent' | 'ambassador';
   plan: PlanType;
@@ -32,124 +31,33 @@ export interface UserAccount {
 const STORAGE_USERS_KEY = 'toontales_registered_users';
 const STORAGE_CURRENT_USER_KEY = 'toontales_active_session';
 
-// Master Admin Seed
-const MASTER_ADMIN: UserAccount = {
-  id: 'admin-master',
-  name: 'Administrador Master',
-  email: 'nogueiralfha@gmail.com',
-  password: 'missionario405',
-  phone: '5516997327255',
-  role: 'admin',
-  plan: 'vitalicio',
-  planStatus: 'active',
-  unlockedModules: ['biblical', 'labkids', 'school'],
-  createdAt: '2026-08-29T00:00:00.000Z',
-  kids: [
-    {
-      id: 'kid-default',
-      name: 'Clara',
-      age: 7,
-      avatarType: 'esther',
-      avatarColor: 'from-pink-500 to-rose-600',
-      favoriteCharacter: 'david',
-      xp: 1250,
-      completedEpisodes: ['t1e1', 't1e2', 't2e5'],
-    },
-    {
-      id: 'kid-2',
-      name: 'Theo',
-      age: 5,
-      avatarType: 'david',
-      avatarColor: 'from-amber-500 to-orange-600',
-      favoriteCharacter: 'david',
-      xp: 840,
-      completedEpisodes: ['t2e5'],
-    },
-  ],
-  activeKidId: 'kid-default',
-  notes: 'Conta Mestre Principal Toon Tales Kids (Acesso Total a Todos os Módulos)',
-};
+const VALID_MODULES: AppModule[] = ['biblical', 'labkids', 'school'];
 
-// Initial demo users
-const INITIAL_DEMO_USERS: UserAccount[] = [
-  MASTER_ADMIN,
-  {
-    id: 'user-01',
-    name: 'Mariana Silva',
-    email: 'mariana.silva@exemplo.com',
-    phone: '5511988887777',
-    role: 'parent',
-    plan: 'vitalicio',
-    planStatus: 'active',
-    unlockedModules: ['biblical', 'labkids', 'school'],
-    createdAt: '2026-08-28T14:30:00.000Z',
-    kids: [
-      {
-        id: 'kid-mariana-1',
-        name: 'Lucas',
-        age: 8,
-        avatarType: 'paul',
-        avatarColor: 'from-blue-500 to-indigo-600',
-        favoriteCharacter: 'paul',
-        xp: 950,
-        completedEpisodes: ['t1e1', 't2e5'],
-      },
-    ],
-    activeKidId: 'kid-mariana-1',
-  },
-  {
-    id: 'user-02',
-    name: 'Pr. Rodrigo Mendes',
-    email: 'rodrigo.mendes@exemplo.com',
-    phone: '5541999998888',
-    role: 'parent',
-    plan: 'familiar',
-    planStatus: 'active',
-    unlockedModules: ['biblical', 'labkids'],
-    createdAt: '2026-08-29T10:15:00.000Z',
-    kids: [
-      {
-        id: 'kid-rodrigo-1',
-        name: 'Sofia',
-        age: 6,
-        avatarType: 'mary',
-        avatarColor: 'from-purple-500 to-pink-600',
-        favoriteCharacter: 'jesus',
-        xp: 620,
-        completedEpisodes: ['t3e1'],
-      },
-    ],
-    activeKidId: 'kid-rodrigo-1',
-  },
-];
+function stripSensitiveFields(user: UserAccount & { password?: unknown }): UserAccount {
+  const { password: _ignored, ...safe } = user;
+  void _ignored;
+  return safe;
+}
 
 export const authService = {
   getUsers(): UserAccount[] {
     try {
       const stored = localStorage.getItem(STORAGE_USERS_KEY);
       if (!stored) {
-        localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(INITIAL_DEMO_USERS));
-        return INITIAL_DEMO_USERS;
+        return [];
       }
-      const users: UserAccount[] = JSON.parse(stored);
-      // Ensure admin exists with all modules
-      const adminIdx = users.findIndex((u) => u.email.toLowerCase() === 'nogueiralfha@gmail.com');
-      if (adminIdx === -1) {
-        users.push(MASTER_ADMIN);
-        localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
-      } else {
-        // Guarantee admin has all modules
-        users[adminIdx].unlockedModules = ['biblical', 'labkids', 'school'];
-      }
-      return users;
+      const parsed = JSON.parse(stored) as Array<UserAccount & { password?: unknown }>;
+      if (!Array.isArray(parsed)) return [];
+      return parsed.map(stripSensitiveFields);
     } catch {
-      return INITIAL_DEMO_USERS;
+      return [];
     }
   },
 
   saveUsers(users: UserAccount[]) {
     try {
-      localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+      const sanitized = users.map((u) => stripSensitiveFields(u as UserAccount & { password?: unknown }));
+      localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(sanitized));
     } catch {}
   },
 
@@ -159,11 +67,9 @@ export const authService = {
       if (!stored) {
         return null;
       }
-      const user: UserAccount = JSON.parse(stored);
-      if (user.role === 'admin' || user.email.toLowerCase() === 'nogueiralfha@gmail.com') {
-        user.unlockedModules = ['biblical', 'labkids', 'school'];
-      }
-      return user;
+      const user = JSON.parse(stored) as UserAccount & { password?: unknown };
+      if (!user || !user.id || !user.email) return null;
+      return stripSensitiveFields(user);
     } catch {
       return null;
     }
@@ -172,10 +78,10 @@ export const authService = {
   setCurrentUser(user: UserAccount | null) {
     try {
       if (user) {
-        if (user.role === 'admin' || user.email.toLowerCase() === 'nogueiralfha@gmail.com') {
-          user.unlockedModules = ['biblical', 'labkids', 'school'];
-        }
-        localStorage.setItem(STORAGE_CURRENT_USER_KEY, JSON.stringify(user));
+        localStorage.setItem(
+          STORAGE_CURRENT_USER_KEY,
+          JSON.stringify(stripSensitiveFields(user as UserAccount & { password?: unknown }))
+        );
       } else {
         localStorage.removeItem(STORAGE_CURRENT_USER_KEY);
       }
@@ -184,19 +90,18 @@ export const authService = {
 
   hasModuleAccess(user: UserAccount | null, module: AppModule): boolean {
     if (!user) return false;
-    if (user.role === 'admin' || user.email.toLowerCase() === 'nogueiralfha@gmail.com') return true;
+    if (user.role === 'admin') return true;
+    if (user.planStatus !== 'active') return false;
     if (user.plan === 'vitalicio') return true;
-    if (user.unlockedModules && user.unlockedModules.includes(module)) return true;
-    // Default fallback: If unlockedModules is undefined, default parent plan grants biblical
-    if (!user.unlockedModules && module === 'biblical') return true;
-    return false;
+    return Boolean(user.unlockedModules && user.unlockedModules.includes(module));
   },
 
   toggleUserModule(userId: string, module: AppModule) {
+    if (!VALID_MODULES.includes(module)) return;
     const users = this.getUsers();
     const updated = users.map((u) => {
       if (u.id === userId) {
-        const currentModules = u.unlockedModules || ['biblical'];
+        const currentModules = u.unlockedModules || [];
         const hasMod = currentModules.includes(module);
         const newMods = hasMod
           ? currentModules.filter((m) => m !== module)
@@ -209,7 +114,7 @@ export const authService = {
 
     const current = this.getCurrentUser();
     if (current && current.id === userId) {
-      const currentModules = current.unlockedModules || ['biblical'];
+      const currentModules = current.unlockedModules || [];
       const hasMod = currentModules.includes(module);
       const newMods = hasMod
         ? currentModules.filter((m) => m !== module)
@@ -218,29 +123,23 @@ export const authService = {
     }
   },
 
-  login(email: string, password?: string): { success: boolean; user?: UserAccount; message?: string } {
-    const cleanEmail = email.trim().toLowerCase();
-    const cleanPassword = password?.trim() || '';
-
-    // Check Master Admin
-    if (cleanEmail === 'nogueiralfha@gmail.com') {
-      if (cleanPassword === 'missionario405') {
-        this.setCurrentUser(MASTER_ADMIN);
-        return { success: true, user: MASTER_ADMIN };
-      } else {
-        return { success: false, message: 'Senha de administrador incorreta.' };
-      }
+  login(email: string, _password?: string): { success: boolean; user?: UserAccount; message?: string } {
+    if (!import.meta.env.DEV) {
+      return {
+        success: false,
+        message: 'Autenticação indisponível. Configure o Supabase.',
+      };
     }
 
+    const cleanEmail = email.trim().toLowerCase();
     const users = this.getUsers();
     const found = users.find((u) => u.email.toLowerCase() === cleanEmail);
 
     if (!found) {
-      return { success: false, message: 'E-mail não cadastrado. Crie sua conta gratuitamente!' };
-    }
-
-    if (found.password && cleanPassword && found.password !== cleanPassword) {
-      return { success: false, message: 'Senha incorreta.' };
+      return {
+        success: false,
+        message: 'Conta local não encontrada neste ambiente de desenvolvimento.',
+      };
     }
 
     this.setCurrentUser(found);
@@ -264,6 +163,8 @@ export const authService = {
       return { success: false, message: 'Este e-mail já possui uma conta. Faça login!' };
     }
 
+    const requestedPlan: PlanType = data.plan || 'degustacao';
+    const isPaidPlan = requestedPlan !== 'degustacao';
     const newKidId = 'kid-' + Date.now();
     const newKid: KidProfile = {
       id: newKidId,
@@ -272,7 +173,7 @@ export const authService = {
       avatarType: 'david',
       avatarColor: 'from-amber-500 to-orange-600',
       favoriteCharacter: 'david',
-      xp: 150,
+      xp: 0,
       completedEpisodes: [],
     };
 
@@ -280,12 +181,11 @@ export const authService = {
       id: 'user-' + Date.now(),
       name: data.name.trim(),
       email: cleanEmail,
-      password: data.password || '123456',
       phone: data.phone || '',
       role: 'parent',
-      plan: data.plan || 'vitalicio',
-      planStatus: 'active',
-      unlockedModules: data.modules || ['biblical', 'labkids'],
+      plan: requestedPlan,
+      planStatus: isPaidPlan ? 'active' : 'pending',
+      unlockedModules: data.modules || [],
       createdAt: new Date().toISOString(),
       kids: [newKid],
       activeKidId: newKidId,
@@ -335,7 +235,7 @@ export const authService = {
 
     const current = this.getCurrentUser();
     if (current && current.id === userId) {
-      this.setCurrentUser({ ...user });
+      this.setCurrentUser({ ...current, kids: [...current.kids, newKid] });
     }
 
     return newKid;
@@ -344,14 +244,14 @@ export const authService = {
   switchActiveKid(userId: string, kidId: string) {
     const users = this.getUsers();
     const user = users.find((u) => u.id === userId);
-    if (!user) return;
-
-    user.activeKidId = kidId;
-    this.saveUsers(users);
+    if (user) {
+      user.activeKidId = kidId;
+      this.saveUsers(users);
+    }
 
     const current = this.getCurrentUser();
     if (current && current.id === userId) {
-      this.setCurrentUser({ ...user });
+      this.setCurrentUser({ ...current, activeKidId: kidId });
     }
   },
 };

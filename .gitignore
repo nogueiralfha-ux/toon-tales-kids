@@ -18,3 +18,18 @@ EDITORIAL_LIBRARY/
 __pycache__/
 *.pyc
 local-media/
+
+# Local studio production pipelines (never deploy to Vercel)
+assets/
+episodes_specs/
+references/
+render/
+scripts/*.py
+scripts/*.jpg
+scripts/*.png
+scripts/cinematic_shots/
+scripts/corrected_frames/
+scripts/davi_story_panels/
+scripts/david_preview/
+scripts/run_fal_ab_test.cjs
+scripts/generate_books.js

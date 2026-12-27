@@ -85,7 +85,7 @@ export const ParentAuthModal: React.FC<ParentAuthModalProps> = ({
         phone,
         kidName,
         kidAge,
-        plan: 'vitalicio',
+        plan: 'degustacao',
       });
 
       if (res.success) {

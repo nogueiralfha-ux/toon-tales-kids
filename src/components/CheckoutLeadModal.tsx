@@ -317,13 +317,15 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
                       <WhatsappLogo className="w-3.5 h-3.5" weight="duotone" />
                       <span>Concluir via WhatsApp</span>
                     </a>
-                    <button
-                      type="button"
-                      onClick={handleSandboxAccessTest}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#E4DAC8] bg-[#F1E9DC] hover:bg-[#E4DAC8] text-[#1C1917] font-bold transition-colors cursor-pointer"
-                    >
-                      <span>Simular entrada no App</span>
-                    </button>
+                    {import.meta.env.DEV && (
+                      <button
+                        type="button"
+                        onClick={handleSandboxAccessTest}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#E4DAC8] bg-[#F1E9DC] hover:bg-[#E4DAC8] text-[#1C1917] font-bold transition-colors cursor-pointer"
+                      >
+                        <span>Simular entrada no App</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               )}

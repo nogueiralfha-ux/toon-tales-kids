@@ -122,10 +122,15 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(405).json({ ok: false, error: 'Método não permitido. Use POST.' });
   }
 
-  const body = (typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {}) as Record<
-    string,
-    unknown
-  >;
+  let body: Record<string, unknown>;
+  try {
+    body = (typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {}) as Record<
+      string,
+      unknown
+    >;
+  } catch {
+    return res.status(400).json({ ok: false, error: 'Payload JSON inválido.' });
+  }
 
   const planId = typeof body.planId === 'string' ? body.planId : 'vitalicio';
   const plan = SERVER_PLANS[planId];

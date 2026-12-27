@@ -19,7 +19,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onSuccessAuth,
   initialMode = 'login',
 }) => {
-  const { signInParent, signUpParent } = useAuth();
+  const { signInParent, signUpParent, resetPassword } = useAuth();
   const [mode, setMode] = useState<'login' | 'register'>(initialMode);
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
@@ -30,6 +30,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [kidAge, setKidAge] = useState<number>(6);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [isResetting, setIsResetting] = useState<boolean>(false);
 
   if (!isOpen) return null;
 
@@ -74,26 +75,38 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       phone,
       kidName,
       kidAge,
-      plan: 'vitalicio',
+      plan: 'degustacao',
     });
 
     if (result.success) {
       const user = authService.getCurrentUser();
-      setSuccessMessage('Conta de família criada com sucesso!');
-      setTimeout(() => {
-        if (user) onSuccessAuth(user);
-        onClose();
-      }, 500);
+      setSuccessMessage(result.message || 'Conta de família criada com sucesso!');
+      if (user) {
+        setTimeout(() => {
+          onSuccessAuth(user);
+          onClose();
+        }, 500);
+      }
     } else {
       setErrorMessage(result.message || 'Erro ao registrar.');
     }
   };
 
-  // Quick fill admin credentials button for convenience
-  const handleFillAdmin = () => {
-    setEmail('nogueiralfha@gmail.com');
-    setPassword('missionario405');
-    setMode('login');
+  const handleForgotPassword = async () => {
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    if (!email.includes('@')) {
+      setErrorMessage('Digite seu e-mail acima para receber o link de acesso ou redefinição.');
+      return;
+    }
+    setIsResetting(true);
+    const res = await resetPassword(email);
+    setIsResetting(false);
+    if (res.success) {
+      setSuccessMessage(res.message || 'Link de redefinição enviado para seu e-mail!');
+    } else {
+      setErrorMessage(res.message || 'Não foi possível enviar o link de redefinição.');
+    }
   };
 
   return (
@@ -192,6 +205,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div className="space-y-1">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-slate-700 font-brand">Sua Senha:</label>
+                <button
+                  type="button"
+                  onClick={handleForgotPassword}
+                  disabled={isResetting}
+                  className="text-[11px] text-amber-700 hover:text-orange-600 font-bold hover:underline disabled:opacity-50"
+                >
+                  {isResetting ? 'Enviando...' : 'Esqueci minha senha'}
+                </button>
               </div>
               <div className="relative">
                 <LockKey className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
@@ -220,18 +241,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <FounderCrownEmblem className="w-4 h-4" />
               <span>Entrar na Plataforma</span>
             </button>
-
-            {/* Quick Admin Fill Helper */}
-            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-              <span>É o Administrador?</span>
-              <button
-                type="button"
-                onClick={handleFillAdmin}
-                className="text-amber-600 hover:text-orange-600 font-bold hover:underline"
-              >
-                Preencher Admin (nogueiralfha@gmail.com)
-              </button>
-            </div>
           </form>
         )}
 

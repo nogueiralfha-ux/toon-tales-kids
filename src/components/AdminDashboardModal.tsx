@@ -3,6 +3,7 @@ import { X, UsersThree, CurrencyDollar, TrendUp, CheckCircle, WarningCircle, Pla
 import { ParentalShieldEmblem, FounderCrownEmblem, EditorialAudioWaveIcon, ColoringPaletteEmblem, StorybookOpenIcon } from './icons/BrandIcons';
 import { motion } from 'motion/react';
 import { authService, type UserAccount, type PlanType } from '../services/authService';
+import { useAuth } from '../contexts/AuthContext';
 import { asaasApiService, type WebhookLogItem } from '../services/asaasApiService';
 import { getCapturedLeads, type CapturedLead } from '../config/checkoutConfig';
 import { ALL_EPISODES, BIBLE_SEASONS } from '../data/catalog';
@@ -135,6 +136,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   onClose,
   onLogoutAdmin,
 }) => {
+  const { user: activeAdminUser } = useAuth();
   const [activeTab, setActiveTab] = useState<'metrics' | 'users' | 'leads' | 'webhooks' | 'finance' | 'pdf_factory' | 'catalog' | 'dubbing'>('metrics');
   const [users, setUsers] = useState<UserAccount[]>([]);
   const [leads, setLeads] = useState<CapturedLead[]>([]);
@@ -225,7 +227,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
     }
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen || activeAdminUser?.role !== 'admin') return null;
 
   const handleUpdatePlan = (userId: string, plan: PlanType) => {
     authService.updateUserPlan(userId, plan, 'active');
@@ -379,7 +381,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                Logado como: <strong className="text-slate-200">nogueiralfha@gmail.com</strong>
+                Logado como: <strong className="text-slate-200">{activeAdminUser?.email || 'Administrador'}</strong>
               </p>
             </div>
           </div>

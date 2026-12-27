@@ -111,19 +111,26 @@ export const subscriptionService = {
     try {
       const stored = localStorage.getItem('toontales_active_session');
       if (stored) {
-        const user = JSON.parse(stored);
+        const user = JSON.parse(stored) as {
+          role?: string;
+          plan?: PlanType;
+          planStatus?: string;
+        };
+        const isActivePaid =
+          user.role === 'admin' ||
+          (user.planStatus === 'active' && Boolean(user.plan) && user.plan !== 'degustacao');
         return {
-          hasActiveSubscription: user.planStatus === 'active',
-          plan: user.plan || 'vitalicio',
-          status: user.planStatus || 'active',
+          hasActiveSubscription: isActivePaid,
+          plan: isActivePaid ? user.plan || 'pessoal' : 'degustacao',
+          status: isActivePaid ? 'ACTIVE' : user.planStatus || 'INCOMPLETE',
         };
       }
     } catch {}
 
     return {
-      hasActiveSubscription: true,
-      plan: 'vitalicio',
-      status: 'active',
+      hasActiveSubscription: false,
+      plan: 'degustacao',
+      status: 'INCOMPLETE',
     };
   },
 

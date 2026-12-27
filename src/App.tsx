@@ -6,7 +6,7 @@ import { Navbar, NavTab } from './components/Navbar';
 import { DashboardView } from './components/DashboardView';
 import { SeasonCard } from './components/SeasonCard';
 import { CharacterCard } from './components/CharacterCard';
-import { authService, UserAccount } from './services/authService';
+import { useAuth } from './contexts/AuthContext';
 import { LoadingScreen } from './components/LoadingScreen';
 import { useLanguage } from './contexts/LanguageContext';
 import { Language } from './i18n/translations';
@@ -19,7 +19,7 @@ import { cleanLabel } from './components/ui/label';
 import { matchRoute } from './routes';
 import { navigate, useRoute } from './lib/router';
 import { useDocumentHead } from './lib/useDocumentHead';
-import { IconContext, Heart, Star, ArrowLeft, FilmStrip, Translate } from '@phosphor-icons/react';
+import { IconContext, Heart, Star, ArrowLeft, FilmStrip, Translate, LockKey, Play } from '@phosphor-icons/react';
 import { StorybookOpenIcon, ParentalShieldEmblem, EditorialAudioWaveIcon, ColoringPaletteEmblem } from './components/icons/BrandIcons';
 
 const HeroesOfFaithSection = lazy(() =>
@@ -97,6 +97,11 @@ const BedtimeModeModal = lazy(() =>
 const NotFoundView = lazy(() =>
   import('./components/NotFoundView').then((m) => ({ default: m.NotFoundView }))
 );
+const CheckoutLeadModal = lazy(() =>
+  import('./components/CheckoutLeadModal').then((m) => ({ default: m.CheckoutLeadModal }))
+);
+
+const FREE_PREVIEW_EPISODE_IDS = new Set(['t1e1']);
 
 const TAB_TO_PATH: Partial<Record<NavTab, string>> = {
   landing: '/',
@@ -200,18 +205,22 @@ export default function App() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
   const [isAdminModalOpen, setIsAdminModalOpen] = useState<boolean>(false);
-  const [currentUser, setCurrentUser] = useState<UserAccount | null>(() => authService.getCurrentUser());
+  const { user: currentUser, signOut, hasModuleAccess } = useAuth();
+  const [paywallEpisode, setPaywallEpisode] = useState<Episode | null>(null);
+  const [isPaywallCheckoutOpen, setIsPaywallCheckoutOpen] = useState<boolean>(false);
   const [selectedEpisodeModal, setSelectedEpisodeModal] = useState<Episode | null>(null);
   const [selectedCharacterModal, setSelectedCharacterModal] = useState<BiblicalCharacter | null>(null);
   const [selectedSeasonModal, setSelectedSeasonModal] = useState<Season | null>(null);
   const [isLoadingTransition, setIsLoadingTransition] = useState<boolean>(false);
   const [bonusXp, setBonusXp] = useState<number>(0);
 
-  // Route Guard: Block access if not a paid subscriber (except admin)
-  // [REMOVED] - Access is now free for all users
-  useEffect(() => {
-    // Free access enabled
-  }, [activeTab, currentUser]);
+  const canAccessBiblical = Boolean(
+    currentUser &&
+      (currentUser.role === 'admin' ||
+        (currentUser.planStatus === 'active' && hasModuleAccess('biblical')))
+  );
+  const canAccessEpisode = (ep: Episode) =>
+    FREE_PREVIEW_EPISODE_IDS.has(ep.id) || canAccessBiblical;
 
   // Bedtime
   const [bedtimeMinutesLeft, setBedtimeMinutesLeft] = useState<number | null>(null);
@@ -318,6 +327,10 @@ export default function App() {
 
   const handlePlayEpisodeDirectly = async (ep: Episode) => {
     if (!hasEpisodeScript(ep.id)) return;
+    if (!canAccessEpisode(ep)) {
+      setPaywallEpisode(ep);
+      return;
+    }
     setIsLoadingTransition(true);
     setCurrentEpisodeId(ep.id);
     setCurrentSceneIndex(0);
@@ -344,6 +357,10 @@ export default function App() {
 
   const handleOpenScript = async (ep: Episode) => {
     if (!hasEpisodeScript(ep.id)) return;
+    if (!canAccessEpisode(ep)) {
+      setPaywallEpisode(ep);
+      return;
+    }
     setIsLoadingTransition(true);
     setCurrentEpisodeId(ep.id);
     try {
@@ -415,8 +432,7 @@ export default function App() {
         onOpenAdmin={() => setIsAdminModalOpen(true)}
         onOpenColoring={() => setIsColoringModalOpen(true)}
         onLogout={() => {
-          authService.logout();
-          setCurrentUser(null);
+          void signOut();
         }}
         currentUser={currentUser}
         bedtimeActive={bedtimeMinutesLeft !== null}
@@ -697,6 +713,10 @@ export default function App() {
             <ThankYouPageView
               onEnterApp={() => setActiveTab('dashboard')}
               onOpenColoringStudio={() => setIsColoringModalOpen(true)}
+              onOpenAuth={(mode = 'login') => {
+                setAuthModalMode(mode);
+                setIsAuthModalOpen(true);
+              }}
             />
           </Suspense>
         )}
@@ -1183,26 +1203,103 @@ export default function App() {
             initialMode={authModalMode}
             onClose={() => setIsAuthModalOpen(false)}
             onSuccessAuth={(user) => {
-              setCurrentUser(user);
-              if (user.role === 'admin' || user.email.toLowerCase() === 'nogueiralfha@gmail.com') {
+              if (user.role === 'admin') {
                 setIsAdminModalOpen(true);
               }
             }}
           />
         )}
 
-        {isAdminModalOpen && (
+        {isAdminModalOpen && currentUser?.role === 'admin' && (
           <AdminDashboardModal
             isOpen={isAdminModalOpen}
             onClose={() => setIsAdminModalOpen(false)}
             onLogoutAdmin={() => {
-              authService.logout();
-              setCurrentUser(null);
+              void signOut();
               setIsAdminModalOpen(false);
             }}
           />
         )}
+
+        {isPaywallCheckoutOpen && (
+          <CheckoutLeadModal
+            isOpen={isPaywallCheckoutOpen}
+            planId="familiar_mensal"
+            onClose={() => setIsPaywallCheckoutOpen(false)}
+            onSuccessAccess={() => {
+              setIsPaywallCheckoutOpen(false);
+              setActiveTab('dashboard');
+            }}
+          />
+        )}
       </Suspense>
+
+      {/* Freemium Paywall Modal */}
+      {paywallEpisode && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Conteúdo exclusivo para assinantes"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#091C16]/85 backdrop-blur-sm"
+        >
+          <div className="relative w-full max-w-md rounded-3xl bg-[#FAF5EC] border border-[#E4DAC8] p-6 sm:p-8 text-center text-[#1C1917] shadow-2xl space-y-5">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-[#F2542D]/15 text-[#F2542D] flex items-center justify-center">
+              <LockKey className="w-7 h-7" weight="duotone" />
+            </div>
+            <div className="space-y-2">
+              <h3 className="font-editorial text-2xl font-semibold text-[#1C1917]">
+                Libere todos os 41 episódios
+              </h3>
+              <p className="text-sm text-[#57534E] leading-relaxed">
+                O episódio <strong>{paywallEpisode.title}</strong> faz parte da assinatura Toon Tales Kids.
+                Você pode ouvir o Episódio 1 (A Criação) grátis ou assinar para liberar toda a plataforma.
+              </p>
+            </div>
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setPaywallEpisode(null);
+                  setIsPaywallCheckoutOpen(true);
+                }}
+                className="w-full py-3.5 px-5 rounded-full bg-[#F2542D] hover:bg-[#D9421E] text-white font-bold text-sm transition-colors cursor-pointer"
+              >
+                Assinar e liberar todos os 41 episódios
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPaywallEpisode(null);
+                  setAuthModalMode('login');
+                  setIsAuthModalOpen(true);
+                }}
+                className="w-full py-3 px-5 rounded-full bg-[#0E2921] hover:bg-[#173d31] text-white font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+              >
+                Já sou assinante — Entrar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPaywallEpisode(null);
+                  const freeEp = getEpisodeById('t1e1');
+                  if (freeEp) void handlePlayEpisodeDirectly(freeEp);
+                }}
+                className="w-full py-2.5 px-5 rounded-full border border-[#E4DAC8] bg-[#F1E9DC] hover:bg-[#E4DAC8] text-[#1C1917] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Play className="w-3.5 h-3.5" weight="fill" />
+                <span>Ouvir Episódio 1 grátis (A Criação)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setPaywallEpisode(null)}
+                className="w-full py-1.5 text-xs font-semibold text-[#57534E] hover:text-[#1C1917] cursor-pointer"
+              >
+                Voltar ao catálogo
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Loading Transition Overlay */}
       {isLoadingTransition && <LoadingScreen />}

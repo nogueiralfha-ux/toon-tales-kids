@@ -89,9 +89,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const isAdmin =
-    currentUser?.role === 'admin' ||
-    currentUser?.email?.toLowerCase() === 'nogueiralfha@gmail.com';
+  const isAdmin = currentUser?.role === 'admin';
 
   if (activeTab === 'labkids-sales' || activeTab === 'labkids-en') {
     return null;
