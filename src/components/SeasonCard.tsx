@@ -23,9 +23,10 @@ export const SeasonCard: React.FC<SeasonCardProps> = ({
         <ToonTalesArtwork
           type="season"
           theme={season.visualTheme}
+          alt={`Capa da ${cleanTitle}`}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#081813] via-[#081813]/55 to-[#081813]/20" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#081813] via-[#081813]/45 to-[#081813]/15" />
       </div>
 
       <div className="relative z-10 p-4 flex items-center justify-between gap-2">

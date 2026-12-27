@@ -479,7 +479,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
             }`}
           >
             <EditorialAudioWaveIcon className="w-3.5 h-3.5" />
-            <span>Catálogo (34 Eps)</span>
+            <span>Catálogo ({ALL_EPISODES.length} Eps)</span>
           </button>
           <button
             onClick={() => setActiveTab('dubbing')}
@@ -551,7 +551,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     <EditorialAudioWaveIcon className="w-4 h-4 text-purple-400" />
                   </div>
                   <div className="text-3xl font-black font-brand text-purple-300">
-                    34 Episódios
+                    {ALL_EPISODES.length} Episódios
                   </div>
                   <p className="text-[11px] text-slate-400">5 Temporadas bíblicas</p>
                 </div>

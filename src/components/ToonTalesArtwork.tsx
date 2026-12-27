@@ -12,10 +12,17 @@ interface ToonTalesArtworkProps {
 }
 
 function getWebpSrcSet(src: string): string | null {
-  const match = src.match(/^\/characters\/([a-z0-9_-]+)\.jpg$/i);
-  if (!match) return null;
-  const slug = match[1];
-  return `/characters/${slug}-640.webp 640w, /characters/${slug}-1600.webp 1600w`;
+  const charMatch = src.match(/^\/characters\/([a-z0-9_-]+)\.jpg$/i);
+  if (charMatch) {
+    const slug = charMatch[1];
+    return `/characters/${slug}-640.webp 640w, /characters/${slug}-1600.webp 1600w`;
+  }
+  const seasonMatch = src.match(/^\/seasons\/([a-z0-9_-]+)\.jpg$/i);
+  if (seasonMatch) {
+    const slug = seasonMatch[1];
+    return `/seasons/${slug}.webp 1280w`;
+  }
+  return null;
 }
 
 const ArtworkPicture: React.FC<{
@@ -166,6 +173,14 @@ const THEME_IMAGE_MAP: Record<string, string> = {
   heroes_gold: '/characters/david.jpg',
 };
 
+const SEASON_IMAGE_MAP: Record<string, string> = {
+  eden: '/seasons/s1-eden.jpg',
+  desert: '/seasons/s2-desert.jpg',
+  jesus_light: '/seasons/s3-jesus.jpg',
+  rome_road: '/seasons/s4-rome.jpg',
+  heroes_gold: '/seasons/s5-heroes.jpg',
+};
+
 export const ToonTalesArtwork: React.FC<ToonTalesArtworkProps> = ({
   type,
   name = '',
@@ -203,6 +218,20 @@ export const ToonTalesArtwork: React.FC<ToonTalesArtworkProps> = ({
 
   // Season
   if (type === 'season') {
+    const seasonImg = SEASON_IMAGE_MAP[normTheme];
+    if (seasonImg) {
+      return (
+        <div className={`relative overflow-hidden rounded-[var(--radius-card)] flex items-center justify-center select-none bg-ink ${className}`}>
+          <ArtworkPicture
+            src={seasonImg}
+            alt={alt || `Capa da temporada ${theme}`}
+            priority={priority}
+            sizes={sizes || '(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 420px'}
+            className="w-full h-full object-cover object-center transition-transform duration-500"
+          />
+        </div>
+      );
+    }
     return (
       <div className={`relative overflow-hidden rounded-[var(--radius-card)] flex items-center justify-center select-none ${className}`}>
         {renderSeasonArtwork(theme)}

@@ -241,31 +241,52 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       });
     }
 
-    const payment = await asaasFetch<{
+    const paymentBasePayload = {
+      customer: customerId,
+      billingType,
+      value: plan.value,
+      dueDate: getDueDateIso(2),
+      description: plan.name,
+      externalReference,
+      installmentCount: billingType === 'CREDIT_CARD' ? plan.maxInstallments || 1 : undefined,
+      installmentValue:
+        billingType === 'CREDIT_CARD' && plan.maxInstallments
+          ? Number((plan.value / plan.maxInstallments).toFixed(2))
+          : undefined,
+    };
+
+    type PaymentResponse = {
       id: string;
       invoiceUrl?: string;
       bankSlipUrl?: string;
       status: string;
-    }>(baseUrl, apiKey, '/payments', {
-      method: 'POST',
-      body: JSON.stringify({
-        customer: customerId,
-        billingType,
-        value: plan.value,
-        dueDate: getDueDateIso(2),
-        description: plan.name,
-        externalReference,
-        installmentCount: billingType === 'CREDIT_CARD' ? plan.maxInstallments || 1 : undefined,
-        installmentValue:
-          billingType === 'CREDIT_CARD' && plan.maxInstallments
-            ? Number((plan.value / plan.maxInstallments).toFixed(2))
-            : undefined,
-        callback: {
-          successUrl: `${siteUrl}/obrigado`,
-          autoRedirect: true,
-        },
-      }),
-    });
+    };
+
+    let payment: PaymentResponse;
+    try {
+      payment = await asaasFetch<PaymentResponse>(baseUrl, apiKey, '/payments', {
+        method: 'POST',
+        body: JSON.stringify({
+          ...paymentBasePayload,
+          callback: {
+            successUrl: `${siteUrl}/obrigado`,
+            autoRedirect: true,
+          },
+        }),
+      });
+    } catch (callbackErr) {
+      const msg = callbackErr instanceof Error ? callbackErr.message : '';
+      // Se a conta Asaas ainda não tiver domínio cadastrado em Minha Conta -> Informações,
+      // refaz a cobrança sem callback para nunca bloquear o checkout.
+      if (/dom[íi]nio|domain|callback|minha conta/i.test(msg)) {
+        payment = await asaasFetch<PaymentResponse>(baseUrl, apiKey, '/payments', {
+          method: 'POST',
+          body: JSON.stringify(paymentBasePayload),
+        });
+      } else {
+        throw callbackErr;
+      }
+    }
 
     return res.status(200).json({
       ok: true,
