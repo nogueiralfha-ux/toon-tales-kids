@@ -5,6 +5,7 @@ import { ToonTalesArtwork } from './ToonTalesArtwork';
 import { FoundersPlan } from './FoundersPlan';
 import { SocialProofSection } from './SocialProofSection';
 import { SupportedCurrency } from '../config/checkoutConfig';
+import { trackViewContent } from '../services/metaTracking';
 import {
   ArrowRight,
   FilmStrip,
@@ -96,9 +97,21 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
   const handleCheckout = (plan: PlanType) => {
     setSelectedPlan(plan);
     setIsCheckoutOpen(true);
+    trackViewContent({
+      contentName: `Plano ${plan}`,
+      contentCategory: 'Checkout Modal',
+      contentId: plan,
+      dedupeKey: `checkout_open_${plan}`,
+    });
   };
 
   const scrollToPlans = () => {
+    trackViewContent({
+      contentName: 'Seção de Planos Toon Tales Kids',
+      contentCategory: 'Pricing',
+      contentId: 'planos',
+      dedupeKey: 'section_planos',
+    });
     const el = document.getElementById('planos');
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
@@ -168,7 +181,15 @@ export const SalesLandingPage: React.FC<SalesLandingPageProps> = ({ onEnterPlatf
 
             <button
               type="button"
-              onClick={() => setIsVideoOpen(true)}
+              onClick={() => {
+                trackViewContent({
+                  contentName: 'Trailer Toon Tales Kids',
+                  contentCategory: 'Video Preview',
+                  contentId: 'trailer',
+                  dedupeKey: 'video_trailer',
+                });
+                setIsVideoOpen(true);
+              }}
               className="inline-flex items-center justify-center gap-2 h-13 px-6 rounded-full bg-white/12 hover:bg-white/20 backdrop-blur-sm border border-white/25 text-[#FAF5EC] font-semibold text-sm transition-colors cursor-pointer"
             >
               <FilmStrip className="w-4 h-4 text-[#D4942A]" weight="duotone" />

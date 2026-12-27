@@ -17,6 +17,11 @@ import {
   SupportedCurrency,
 } from '../config/checkoutConfig';
 import { asaasApiService } from '../services/asaasApiService';
+import {
+  savePendingPurchase,
+  trackInitiateCheckout,
+  trackLead,
+} from '../services/metaTracking';
 
 interface CheckoutLeadModalProps {
   isOpen: boolean;
@@ -159,16 +164,18 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
       lastStep: 'solicitando_checkout_asaas',
     });
 
-    try {
-      if (typeof window !== 'undefined' && (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq) {
-        (window as unknown as { fbq: (...args: unknown[]) => void }).fbq('track', 'InitiateCheckout', {
-          content_name: plan.name,
-          content_category: 'Bible Audio Subscription',
-          value: currentPricing.cashPrice,
-          currency: activeCurrency,
-        });
-      }
-    } catch {}
+    trackLead({
+      contentName: plan.name,
+      planId: plan.id,
+      value: currentPricing.cashPrice,
+      currency: activeCurrency,
+    });
+    trackInitiateCheckout({
+      contentName: plan.name,
+      planId: plan.id,
+      value: currentPricing.cashPrice,
+      currency: activeCurrency,
+    });
 
     const result = await asaasApiService.createCheckout({
       planId: plan.id,
@@ -187,6 +194,14 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
     }
 
     if (result.checkoutUrl) {
+      savePendingPurchase({
+        planId: plan.id,
+        planName: plan.name,
+        value: currentPricing.cashPrice,
+        currency: activeCurrency,
+        paymentId: result.paymentId || null,
+        subscriptionId: result.subscriptionId || null,
+      });
       window.location.href = result.checkoutUrl;
       return;
     }

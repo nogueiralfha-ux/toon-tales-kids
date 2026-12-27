@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { CheckCircle, Sparkle, DownloadSimple, ChatCircle, Play, Heart, Star, LockKey, ArrowRight, DeviceMobile, Gift } from '@phosphor-icons/react';
 import { FounderCrownEmblem, StorybookOpenIcon, EditorialAudioWaveIcon, ParentalShieldEmblem, ColoringPaletteEmblem } from './icons/BrandIcons';
 import { motion } from 'motion/react';
+import { trackPurchaseOnce } from '../services/metaTracking';
 
 interface ThankYouPageViewProps {
   onEnterApp: () => void;
@@ -14,18 +15,9 @@ export const ThankYouPageView: React.FC<ThankYouPageViewProps> = ({
   onOpenColoringStudio,
   onOpenAuth,
 }) => {
-  // Fire Meta Pixel Purchase conversion event
+  // Dispara Purchase com valor real e deduplicado com Meta CAPI (via event_id)
   useEffect(() => {
-    try {
-      if (typeof window !== 'undefined' && (window as any).fbq) {
-        (window as any).fbq('track', 'Purchase', {
-          value: 485.00,
-          currency: 'BRL',
-          content_name: 'Toon Tales Kids - A Bíblia em Áudio 3D',
-          content_type: 'product',
-        });
-      }
-    } catch {}
+    trackPurchaseOnce();
   }, []);
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-fade-in text-slate-800 pb-20 select-none">

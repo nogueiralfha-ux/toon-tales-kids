@@ -1,4 +1,4 @@
-import { timingSafeEqual } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 
 interface ApiRequest {
   method?: string;
@@ -20,6 +20,7 @@ interface AsaasWebhookBody {
     value?: number;
     billingType?: string;
     status?: string;
+    description?: string;
     externalReference?: string;
   };
 }
@@ -49,6 +50,10 @@ export function verifyWebhookToken(receivedToken: string, expectedToken: string)
   const b = Buffer.from(expectedToken, 'utf8');
   if (a.length !== b.length) return false;
   return timingSafeEqual(a, b);
+}
+
+export function sha256Normalized(value: string): string {
+  return createHash('sha256').update(value.trim().toLowerCase(), 'utf8').digest('hex');
 }
 
 export function mapEventToPlanStatus(event: string): MappedSubscriptionStatus | null {
@@ -87,6 +92,125 @@ function mapStatusToAppMetaStatus(
   return 'expired';
 }
 
+const PLAN_DEFAULT_VALUE_BRL: Record<string, number> = {
+  pessoal_mensal: 39.9,
+  pessoal_anual: 598.8,
+  familiar_mensal: 79.0,
+  familiar_anual: 1164.0,
+  vitalicio: 1497.0,
+  kit_atividades_100: 27.9,
+  labkids_unico: 57.0,
+  combo_labkids_unico: 97.9,
+};
+
+async function fetchAsaasCustomerProfile(customerId: string): Promise<{
+  email?: string;
+  phone?: string;
+  name?: string;
+}> {
+  const apiKey = (process.env.ASAAS_API_KEY || '').trim();
+  if (!apiKey || !customerId) return {};
+  const baseUrl =
+    process.env.ASAAS_ENV === 'production'
+      ? 'https://api.asaas.com/v3'
+      : 'https://api-sandbox.asaas.com/v3';
+  try {
+    const res = await fetch(`${baseUrl}/customers/${encodeURIComponent(customerId)}`, {
+      headers: { access_token: apiKey },
+    });
+    if (!res.ok) return {};
+    const data = (await res.json()) as {
+      email?: string;
+      mobilePhone?: string;
+      phone?: string;
+      name?: string;
+    };
+    return {
+      email: data.email,
+      phone: data.mobilePhone || data.phone,
+      name: data.name,
+    };
+  } catch {
+    return {};
+  }
+}
+
+export async function sendMetaCapiPurchase(params: {
+  siteUrl: string;
+  paymentId: string;
+  planId: string;
+  planName: string;
+  value: number;
+  email?: string;
+  phone?: string;
+  name?: string;
+}): Promise<'sent' | 'skipped' | 'error'> {
+  const capiToken = (process.env.META_CAPI_ACCESS_TOKEN || '').trim();
+  if (!capiToken) return 'skipped';
+
+  const pixelId = (process.env.META_PIXEL_ID || '608616809733750').trim();
+  const testEventCode = (process.env.META_TEST_EVENT_CODE || '').trim();
+
+  const userData: Record<string, string[]> = {
+    country: [sha256Normalized('br')],
+  };
+
+  if (params.email && params.email.includes('@')) {
+    userData.em = [sha256Normalized(params.email)];
+  }
+  const phoneDigits = (params.phone || '').replace(/\D/g, '');
+  if (phoneDigits.length >= 8) {
+    const normalizedPhone = phoneDigits.startsWith('55') ? phoneDigits : `55${phoneDigits}`;
+    userData.ph = [sha256Normalized(normalizedPhone)];
+  }
+  const firstName = (params.name || '').trim().split(/\s+/)[0];
+  if (firstName) {
+    userData.fn = [sha256Normalized(firstName)];
+  }
+
+  const payload: Record<string, unknown> = {
+    data: [
+      {
+        event_name: 'Purchase',
+        event_time: Math.floor(Date.now() / 1000),
+        event_id: params.paymentId,
+        action_source: 'website',
+        event_source_url: `${params.siteUrl}/obrigado`,
+        user_data: userData,
+        custom_data: {
+          currency: 'BRL',
+          value: params.value,
+          content_ids: [params.planId],
+          content_name: params.planName,
+          content_type: 'product',
+        },
+      },
+    ],
+  };
+
+  if (testEventCode) {
+    payload.test_event_code = testEventCode;
+  }
+
+  try {
+    const url = `https://graph.facebook.com/v21.0/${encodeURIComponent(pixelId)}/events?access_token=${encodeURIComponent(capiToken)}`;
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      const errText = await response.text().catch(() => '');
+      console.error('[MetaCAPI] Graph API HTTP', response.status, errText.slice(0, 300));
+      return 'error';
+    }
+    return 'sent';
+  } catch (err) {
+    console.error('[MetaCAPI] Falha ao enviar evento Purchase:', err);
+    return 'error';
+  }
+}
+
 interface SupabaseAdminUser {
   id: string;
   email?: string;
@@ -115,22 +239,15 @@ async function syncSupabaseAuthEntitlements(params: {
   const normalizedEmail = email.trim().toLowerCase();
   let authUser: SupabaseAdminUser | undefined;
 
-  // 1. Locate existing user in Supabase Auth
-  const listRes = await fetch(
-    `${supabaseUrl}/auth/v1/admin/users?page=1&per_page=1000`,
-    { headers }
-  );
+  const listRes = await fetch(`${supabaseUrl}/auth/v1/admin/users?page=1&per_page=1000`, { headers });
   if (listRes.ok) {
     const listData = (await listRes.json()) as { users?: SupabaseAdminUser[] };
-    authUser = listData.users?.find(
-      (u) => u.email?.toLowerCase() === normalizedEmail
-    );
+    authUser = listData.users?.find((u) => u.email?.toLowerCase() === normalizedEmail);
   }
 
   const nextPlanStatus = mapStatusToAppMetaStatus(targetStatus);
   const nowIso = new Date().toISOString();
 
-  // 2. If user exists, merge app_metadata safely (preserve role: 'admin')
   if (authUser?.id) {
     const currentMeta = authUser.app_metadata || {};
     const existingMods = Array.isArray(currentMeta.unlockedModules)
@@ -161,7 +278,6 @@ async function syncSupabaseAuthEntitlements(params: {
     return 'updated';
   }
 
-  // 3. If user does NOT exist and payment is confirmed, auto-provision via Invite (fallback: create confirmed user)
   if (targetStatus !== 'ACTIVE') {
     return 'skipped';
   }
@@ -261,6 +377,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     }
   }
 
+  const planId = parsedRef.planId || 'familiar_mensal';
   const entitlements = resolvePlanEntitlements(parsedRef.planId);
   const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(
     /\/$/,
@@ -273,9 +390,9 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   );
 
   let authProvisionResult: 'updated' | 'invited' | 'created' | 'skipped' = 'skipped';
+  let metaCapiResult: 'sent' | 'skipped' | 'error' = 'skipped';
 
   if (targetStatus && supabaseUrl && serviceKey && parsedRef.email) {
-    // 1. Sincroniza app_metadata / auto-provisionamento no Supabase Auth
     try {
       authProvisionResult = await syncSupabaseAuthEntitlements({
         supabaseUrl,
@@ -291,7 +408,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       console.error('[AsaasWebhook] Falha ao sincronizar Supabase Auth:', err);
     }
 
-    // 2. Sincroniza tabela subscriptions (enum Prisma: ACTIVE | PAST_DUE | CANCELED)
     try {
       const userRes = await fetch(
         `${supabaseUrl}/rest/v1/users?email=eq.${encodeURIComponent(parsedRef.email.trim().toLowerCase())}&select=id`,
@@ -328,6 +444,31 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     }
   }
 
+  // Envia evento Purchase server-side via Meta Conversions API (deduplicado por payment.id)
+  if (targetStatus === 'ACTIVE' && body.payment?.id) {
+    const customerProfile =
+      process.env.META_CAPI_ACCESS_TOKEN && body.payment.customer
+        ? await fetchAsaasCustomerProfile(body.payment.customer)
+        : {};
+    const realValue =
+      typeof body.payment.value === 'number' && body.payment.value > 0
+        ? body.payment.value
+        : PLAN_DEFAULT_VALUE_BRL[planId] || 0;
+
+    if (realValue > 0) {
+      metaCapiResult = await sendMetaCapiPurchase({
+        siteUrl,
+        paymentId: body.payment.id,
+        planId,
+        planName: body.payment.description || `Toon Tales Kids (${planId})`,
+        value: realValue,
+        email: parsedRef.email || customerProfile.email,
+        phone: customerProfile.phone,
+        name: customerProfile.name,
+      });
+    }
+  }
+
   return res.status(200).json({
     received: true,
     event,
@@ -336,5 +477,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     plan: entitlements.plan,
     mappedStatus: targetStatus,
     authProvisionResult,
+    metaCapiResult,
   });
 }

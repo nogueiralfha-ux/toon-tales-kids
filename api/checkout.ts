@@ -269,7 +269,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         body: JSON.stringify({
           ...paymentBasePayload,
           callback: {
-            successUrl: `${siteUrl}/obrigado`,
+            successUrl: `${siteUrl}/obrigado?plan=${encodeURIComponent(plan.id)}&value=${plan.value}&currency=BRL`,
             autoRedirect: true,
           },
         }),
