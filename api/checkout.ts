@@ -232,7 +232,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     }
 
     const externalReference = buildExternalReference(plan.id, email, affiliateCode);
-    const siteUrl = (process.env.VITE_SITE_URL || 'https://toon-tales-kids.vercel.app').replace(
+    const siteUrl = (process.env.VITE_SITE_URL || 'https://toontaleskids.com.br').replace(
       /\/$/,
       ''
     );

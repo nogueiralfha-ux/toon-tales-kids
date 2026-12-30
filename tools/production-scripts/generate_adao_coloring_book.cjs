@@ -141,7 +141,7 @@ function buildColoringBook() {
   doc.font('Helvetica-Bold')
      .fontSize(10)
      .fillColor('#047857')
-     .text('toon-tales-kids.vercel.app', 0, 760, { width: PAGE_W, align: 'center' });
+     .text('toontaleskids.com.br', 0, 760, { width: PAGE_W, align: 'center' });
 
   // 10 COLORING PAGES
   coloringScenes.forEach((sc, idx) => {
@@ -238,7 +238,7 @@ function buildColoringBook() {
     doc.font('Helvetica')
        .fontSize(8)
        .fillColor('#64748B')
-       .text('Toon Tales Kids - A Biblia em Audio Infantil | toon-tales-kids.vercel.app', 38, PAGE_H - 26, {
+       .text('Toon Tales Kids - A Biblia em Audio Infantil | toontaleskids.com.br', 38, PAGE_H - 26, {
          width: PAGE_W - 76,
          align: 'center'
        });

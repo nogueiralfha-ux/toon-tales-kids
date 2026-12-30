@@ -40,7 +40,7 @@ async function createColoringBook() {
   // Rodapé da capa
   doc.fontSize(16)
      .fillColor('#444444')
-     .text('Baixe mais episódios em: https://toon-tales-kids.vercel.app', 0, 780, { align: 'center', width: doc.page.width });
+     .text('Baixe mais episódios em: https://toontaleskids.com.br', 0, 780, { align: 'center', width: doc.page.width });
 
   doc.rect(25, 25, doc.page.width - 50, doc.page.height - 50).stroke();
 
@@ -52,7 +52,7 @@ async function createColoringBook() {
     // Rodapé
     doc.fontSize(14)
        .fillColor('#888888')
-       .text('Toon Tales Kids - A Bíblia em Áudio | toon-tales-kids.vercel.app', 0, 780, {
+       .text('Toon Tales Kids - A Bíblia em Áudio | toontaleskids.com.br', 0, 780, {
          align: 'center',
          width: doc.page.width
        });
@@ -75,7 +75,7 @@ async function createColoringBook() {
      
   doc.fontSize(22)
      .fillColor('blue')
-     .text('https://toon-tales-kids.vercel.app', 0, 450, { align: 'center', width: doc.page.width, link: 'https://toon-tales-kids.vercel.app' });
+     .text('https://toontaleskids.com.br', 0, 450, { align: 'center', width: doc.page.width, link: 'https://toontaleskids.com.br' });
 
   doc.end();
   console.log('PDF PT-BR gerado localmente:', pdfPath);

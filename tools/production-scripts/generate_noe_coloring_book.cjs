@@ -202,7 +202,7 @@ function buildColoringBook() {
     doc.font('Helvetica')
        .fontSize(8)
        .fillColor('#94A3B8')
-       .text('Toon Tales Kids - Livro de Colorir Oficial | toon-tales-kids.vercel.app', 36, PAGE_H - 30, {
+       .text('Toon Tales Kids - Livro de Colorir Oficial | toontaleskids.com.br', 36, PAGE_H - 30, {
          width: PAGE_W - 72,
          align: 'center'
        });

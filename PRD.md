@@ -1,7 +1,7 @@
 # PRD — Toon Tales Kids
 
 **Versão:** 4.0  
-**Status:** Produção (`https://toon-tales-kids.vercel.app`)  
+**Status:** Produção (`https://toontaleskids.com.br`)  
 **Público-alvo:** Famílias cristãs com crianças de 6 a 12 anos, pais, educadores e professores de Escola Bíblica.
 
 ---

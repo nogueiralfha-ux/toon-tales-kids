@@ -2,7 +2,7 @@
 
 Plataforma infantil de histórias bíblicas em áudio cinematográfico, animações em vídeo HD, livros ilustrados em PDF, quizzes interativos e Estúdio de Pintura em **Português, Inglês e Espanhol**.
 
-- **Produção:** https://toon-tales-kids.vercel.app
+- **Produção:** https://toontaleskids.com.br
 - **Site Oficial / Planos:** `/`
 - **App Streaming:** `/app`
 
@@ -57,6 +57,6 @@ Consulte [`.env.example`](./.env.example). Em produção na Vercel configure:
 | `ASAAS_API_KEY` | Chave da API do Asaas (mantenha apenas no servidor, nunca com prefixo `VITE_`) |
 | `ASAAS_ENV` | `sandbox` (padrão seguro) ou `production` |
 | `ASAAS_WEBHOOK_TOKEN` | Token validado no header `asaas-access-token` em `POST /api/webhooks/asaas` |
-| `VITE_SITE_URL` | Domínio canônico final (`https://toon-tales-kids.vercel.app`) |
+| `VITE_SITE_URL` | Domínio canônico final (`https://toontaleskids.com.br`) |
 | `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` | Credenciais públicas do cliente Supabase |
 | `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | Credenciais server-side usadas pelo webhook Asaas |

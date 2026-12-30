@@ -45,8 +45,8 @@ O aplicativo usa roteamento estático pré-renderizado no build + SPA fallback p
 
 | Rota | Visão (`NavTab`) | Canonical | Comportamento |
 |---|---|---|---|
-| `/` | `landing` | `https://toon-tales-kids.vercel.app/` | Site Oficial e Landing Page de Vendas |
-| `/app` | `dashboard` | `https://toon-tales-kids.vercel.app/app` | App de Streaming Netflix-style (`start_url` do PWA) |
+| `/` | `landing` | `https://toontaleskids.com.br/` | Site Oficial e Landing Page de Vendas |
+| `/app` | `dashboard` | `https://toontaleskids.com.br/app` | App de Streaming Netflix-style (`start_url` do PWA) |
 | `/catalogo` | `catalog` | `/catalogo` | Catálogo completo por categorias |
 | `/temporadas` e `/temporadas/:id` | `seasons` | `/temporadas/:id` | 5 temporadas bíblicas |
 | `/episodio/:id` | `dashboard` + modal | `/episodio/:id` | Deep link de episódio com JSON-LD `TVEpisode` |

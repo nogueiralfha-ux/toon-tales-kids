@@ -7,7 +7,7 @@ const DIST_DIR = path.join(ROOT, 'dist');
 const SSR_DIR = path.join(ROOT, 'dist-ssr');
 
 function getSiteUrl() {
-  const raw = process.env.VITE_SITE_URL || 'https://toon-tales-kids.vercel.app';
+  const raw = process.env.VITE_SITE_URL || 'https://toontaleskids.com.br';
   return raw.replace(/\/$/, '');
 }
 

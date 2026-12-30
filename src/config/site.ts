@@ -7,7 +7,7 @@ const nodeEnvUrl =
     ? process.env.VITE_SITE_URL
     : undefined;
 
-export const SITE_URL = (viteEnvUrl || nodeEnvUrl || 'https://toon-tales-kids.vercel.app').replace(/\/$/, '');
+export const SITE_URL = (viteEnvUrl || nodeEnvUrl || 'https://toontaleskids.com.br').replace(/\/$/, '');
 export const SITE_NAME = 'Toon Tales Kids';
 
 export function absoluteUrl(path = '/'): string {

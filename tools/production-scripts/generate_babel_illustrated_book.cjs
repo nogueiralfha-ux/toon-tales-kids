@@ -120,7 +120,7 @@ function addStoryPage(doc, imageFile, title, badgeText, narrativeParagraphs, mor
   doc.font('Helvetica')
      .fontSize(8)
      .fillColor(TEXT_MUTED)
-     .text('Toon Tales Kids - A Biblia em Audio Infantil | toon-tales-kids.vercel.app', 36, PAGE_H - 30, {
+     .text('Toon Tales Kids - A Biblia em Audio Infantil | toontaleskids.com.br', 36, PAGE_H - 30, {
        width: PAGE_W - 72,
        align: 'center'
      });
@@ -345,7 +345,7 @@ function buildIllustratedBook() {
   doc.font('Helvetica-Bold')
      .fontSize(13)
      .fillColor('#FDE047')
-     .text('toon-tales-kids.vercel.app', 0, 556, { width: PAGE_W, align: 'center' });
+     .text('toontaleskids.com.br', 0, 556, { width: PAGE_W, align: 'center' });
 
   doc.font('Helvetica-Oblique')
      .fontSize(10)

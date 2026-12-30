@@ -151,7 +151,7 @@ function buildColoringBook() {
   doc.font('Helvetica-Bold')
      .fontSize(10)
      .fillColor('#D97706')
-     .text('toon-tales-kids.vercel.app', 0, 755, { width: PAGE_W, align: 'center' });
+     .text('toontaleskids.com.br', 0, 755, { width: PAGE_W, align: 'center' });
 
   // 10 COLORING PAGES
   coloringScenes.forEach((scene, index) => {
@@ -224,7 +224,7 @@ function buildColoringBook() {
     doc.font('Helvetica')
        .fontSize(8)
        .fillColor('#94A3B8')
-       .text('Toon Tales Kids - Livro de Colorir Oficial | toon-tales-kids.vercel.app', 36, PAGE_H - 30, {
+       .text('Toon Tales Kids - Livro de Colorir Oficial | toontaleskids.com.br', 36, PAGE_H - 30, {
          width: PAGE_W - 72,
          align: 'center'
        });

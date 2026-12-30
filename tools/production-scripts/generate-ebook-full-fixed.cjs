@@ -39,7 +39,7 @@ async function createColoringBook() {
   doc.image(coverImage, 50, 150, { width: 495, align: 'center' });
   doc.fontSize(50).fillColor('black').text('LIVRO DE COLORIR', 0, 50, { align: 'center', width: doc.page.width });
   doc.fontSize(40).fillColor('black').text('A CRIAÇÃO', 0, 100, { align: 'center', width: doc.page.width });
-  doc.fontSize(16).fillColor('#444444').text('Baixe mais episódios em: https://toon-tales-kids.vercel.app', 0, 780, { align: 'center', width: doc.page.width });
+  doc.fontSize(16).fillColor('#444444').text('Baixe mais episódios em: https://toontaleskids.com.br', 0, 780, { align: 'center', width: doc.page.width });
   doc.rect(25, 25, doc.page.width - 50, doc.page.height - 50).stroke();
 
   // --- PÁGINAS COM VERSÍCULOS ---
@@ -52,7 +52,7 @@ async function createColoringBook() {
     doc.image(pages[i].file, 50, 120, { width: 495, align: 'center', valign: 'center' });
     
     // Rodapé
-    doc.fontSize(14).fillColor('#888888').text('Toon Tales Kids - A Bíblia em Áudio | toon-tales-kids.vercel.app', 0, 780, { align: 'center', width: doc.page.width });
+    doc.fontSize(14).fillColor('#888888').text('Toon Tales Kids - A Bíblia em Áudio | toontaleskids.com.br', 0, 780, { align: 'center', width: doc.page.width });
     doc.rect(25, 25, doc.page.width - 50, doc.page.height - 50).stroke();
   }
 
