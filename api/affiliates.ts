@@ -309,7 +309,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     // Admin overview + Day +3 Queue (strict Bearer admin check)
     if (action === 'admin') {
       const authCheck = await verifyAdminBearer(req.headers, supabaseUrl, serviceKey);
-      if (!authCheck.ok) {
+      if ('status' in authCheck) {
         return res.status(authCheck.status).json({ ok: false, error: authCheck.error });
       }
 
@@ -604,7 +604,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   // PATCH: admin actions (mark commission paid / pause or resume affiliate)
   if (req.method === 'PATCH') {
     const authCheck = await verifyAdminBearer(req.headers, supabaseUrl, serviceKey);
-    if (!authCheck.ok) {
+    if ('status' in authCheck) {
       return res.status(authCheck.status).json({ ok: false, error: authCheck.error });
     }
 
