@@ -2,6 +2,28 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "toon-tales-kids\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://toontaleskids.com.br/",
+      "permanent": true
+    },
+    {
+      "source": "/:path((?!api(?:/|$)).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "toon-tales-kids\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://toontaleskids.com.br/:path*",
+      "permanent": true
+    },
     { "source": "/vendas", "destination": "/", "permanent": true },
     { "source": "/dashboard", "destination": "/app", "permanent": true },
     { "source": "/plataforma", "destination": "/app", "permanent": true },
