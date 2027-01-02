@@ -171,8 +171,32 @@ function loadInitialState(): PersistedChatState {
   };
 }
 
+function getFriendlyLinkLabel(href: string): string {
+  try {
+    const url = new URL(href);
+    const host = url.hostname.toLowerCase().replace(/^www\./, '');
+    const path = url.pathname.replace(/\/+$/, '').toLowerCase();
+
+    if (host === 'toontaleskids.com.br') {
+      if (path === '' || path === '/') {
+        return 'Ver planos e assinar';
+      }
+      if (path === '/app' || path.startsWith('/app/')) {
+        return 'Acessar o app';
+      }
+    }
+
+    if (host === 'wa.me' || host === 'api.whatsapp.com') {
+      return 'Abrir WhatsApp';
+    }
+  } catch {
+    // mantém a URL original se não for válida
+  }
+  return href;
+}
+
 function renderTextWithLinks(text: string, isUser: boolean): React.ReactNode {
-  const urlPattern = /(https?:\/\/[^\s)]+)/g;
+  const urlPattern = /(https?:\/\/[^\s)<>]+)/g;
   const lines = text.split('\n');
 
   return lines.map((line, lineIdx) => {
@@ -180,22 +204,24 @@ function renderTextWithLinks(text: string, isUser: boolean): React.ReactNode {
     return (
       <React.Fragment key={lineIdx}>
         {segments.map((seg, segIdx) => {
-          if (/^https?:\/\/[^\s)]+$/.test(seg)) {
-            const trimmedHref = seg.replace(/[.,;!?]+$/, '');
+          if (/^https?:\/\/[^\s)<>]+$/.test(seg)) {
+            const trimmedHref = seg.replace(/[.,;:!?]+$/, '');
             const trailing = seg.slice(trimmedHref.length);
+            const displayLabel = isUser ? trimmedHref : getFriendlyLinkLabel(trimmedHref);
             return (
               <React.Fragment key={segIdx}>
                 <a
                   href={trimmedHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`underline font-semibold break-all ${
+                  style={{ overflowWrap: 'anywhere', wordBreak: 'break-word' }}
+                  className={`underline underline-offset-2 font-semibold ${
                     isUser
                       ? 'text-white hover:text-[#FAF5EC]/90'
                       : 'text-[#F2542D] hover:text-[#D9421E]'
                   }`}
                 >
-                  {trimmedHref}
+                  {displayLabel}
                 </a>
                 {trailing}
               </React.Fragment>
@@ -514,7 +540,8 @@ export const ChaiSiteChat: React.FC<ChaiSiteChatProps> = ({
                   className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
                 >
                   <div
-                    className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-relaxed shadow-sm ${
+                    style={{ overflowWrap: 'anywhere', wordBreak: 'break-word' }}
+                    className={`max-w-[85%] min-w-0 rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-relaxed shadow-sm ${
                       isUser
                         ? 'bg-[#0E2921] text-[#FAF5EC] rounded-br-sm'
                         : 'bg-[#FFFDF9] text-[#1C1917] border border-[#E4DAC8] rounded-bl-sm'
