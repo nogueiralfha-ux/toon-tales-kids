@@ -103,6 +103,9 @@ const NotFoundView = lazy(() =>
 const CheckoutLeadModal = lazy(() =>
   import('./components/CheckoutLeadModal').then((m) => ({ default: m.CheckoutLeadModal }))
 );
+const ChaiSiteChat = lazy(() =>
+  import('./components/ChaiSiteChat').then((m) => ({ default: m.ChaiSiteChat }))
+);
 
 const FREE_PREVIEW_EPISODE_IDS = new Set(['t1e1']);
 
@@ -408,6 +411,20 @@ export default function App() {
 
   const showFloatingPlayer =
     isPlaying && Boolean(currentScene) && !['player', 'script', 'quiz', 'soundboard'].includes(activeTab);
+
+  const showChaiChat = [
+    'landing',
+    'dashboard',
+    'catalog',
+    'seasons',
+    'characters',
+    'heroes',
+    'favorites',
+    'profile',
+    'parents',
+    'thankyou',
+    'affiliates',
+  ].includes(activeTab);
 
   const isLandingPage = activeTab === 'landing';
   const isSalesPage = ['landing', 'labkids-sales', 'labkids-en'].includes(activeTab);
@@ -1312,6 +1329,16 @@ export default function App() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Chat Flutuante — Agente Chai */}
+      {showChaiChat && (
+        <Suspense fallback={null}>
+          <ChaiSiteChat
+            isLandingPage={isLandingPage}
+            hasFloatingMiniPlayer={showFloatingPlayer}
+          />
+        </Suspense>
       )}
 
       {/* Loading Transition Overlay */}
