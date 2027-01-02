@@ -110,6 +110,86 @@ export function buildExternalReference(
   return JSON.stringify(compactBase);
 }
 
+function getHeaderValue(
+  headers: Record<string, string | string[] | undefined> | undefined,
+  name: string
+): string {
+  if (!headers) return '';
+  const direct = headers[name] ?? headers[name.toLowerCase()];
+  if (Array.isArray(direct)) return direct[0] || '';
+  return direct || '';
+}
+
+function sanitizeOptionalMetaToken(value: unknown, maxLen = 250): string | null {
+  if (typeof value !== 'string') return null;
+  const cleaned = value.trim();
+  if (!cleaned || cleaned.length > maxLen) return null;
+  if (!/^[a-zA-Z0-9._-]+$/.test(cleaned)) return null;
+  return cleaned;
+}
+
+function sanitizeEventSourceUrl(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const cleaned = value.trim();
+  if (!cleaned || cleaned.length > 500) return null;
+  try {
+    const parsed = new URL(cleaned);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    // Remove query string para nunca gravar dados pessoais acidentais na URL
+    return `${parsed.origin}${parsed.pathname}`.slice(0, 500);
+  } catch {
+    return null;
+  }
+}
+
+async function saveCheckoutAttribution(params: {
+  paymentId?: string | null;
+  subscriptionId?: string | null;
+  planId: string;
+  fbp: string | null;
+  fbc: string | null;
+  clientUserAgent: string | null;
+  eventSourceUrl: string | null;
+}): Promise<void> {
+  const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(
+    /\/$/,
+    ''
+  );
+  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  if (!supabaseUrl || !serviceKey) return;
+  if (!params.paymentId && !params.subscriptionId) return;
+  if (!params.fbp && !params.fbc && !params.clientUserAgent && !params.eventSourceUrl) return;
+
+  try {
+    const res = await fetch(`${supabaseUrl}/rest/v1/checkout_attribution`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        Prefer: 'resolution=merge-duplicates',
+      },
+      body: JSON.stringify({
+        payment_id: params.paymentId || null,
+        subscription_id: params.subscriptionId || null,
+        plan_id: params.planId,
+        fbp: params.fbp,
+        fbc: params.fbc,
+        client_user_agent: params.clientUserAgent,
+        event_source_url: params.eventSourceUrl,
+      }),
+    });
+    if (!res.ok) {
+      console.warn('[Checkout] Nao foi possivel salvar atribuicao tecnica:', res.status);
+    }
+  } catch (err) {
+    console.warn(
+      '[Checkout] Erro ao salvar atribuicao tecnica:',
+      err instanceof Error ? err.message : String(err)
+    );
+  }
+}
+
 function getDueDateIso(daysAhead = 2): string {
   const date = new Date(Date.now() + daysAhead * 24 * 60 * 60 * 1000);
   return date.toISOString().slice(0, 10);
@@ -177,6 +257,11 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   const billingType = ['PIX', 'CREDIT_CARD', 'BOLETO', 'UNDEFINED'].includes(billingTypeRaw)
     ? billingTypeRaw
     : 'UNDEFINED';
+  const fbp = sanitizeOptionalMetaToken(body.fbp);
+  const fbc = sanitizeOptionalMetaToken(body.fbc);
+  const eventSourceUrl = sanitizeEventSourceUrl(body.eventSourceUrl);
+  const rawUserAgent = getHeaderValue(req.headers, 'user-agent').trim();
+  const clientUserAgent = rawUserAgent ? rawUserAgent.slice(0, 500) : null;
 
   if (!name || !email.includes('@')) {
     return res.status(400).json({ ok: false, error: 'Nome e e-mail válidos são obrigatórios.' });
@@ -262,6 +347,16 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       }>(baseUrl, apiKey, `/subscriptions/${subscription.id}/payments`);
 
       const firstPayment = subPayments.data?.[0];
+      await saveCheckoutAttribution({
+        paymentId: firstPayment?.id || null,
+        subscriptionId: subscription.id,
+        planId: plan.id,
+        fbp,
+        fbc,
+        clientUserAgent,
+        eventSourceUrl,
+      });
+
       return res.status(200).json({
         ok: true,
         mode: env,
@@ -318,6 +413,16 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         throw callbackErr;
       }
     }
+
+    await saveCheckoutAttribution({
+      paymentId: payment.id,
+      subscriptionId: null,
+      planId: plan.id,
+      fbp,
+      fbc,
+      clientUserAgent,
+      eventSourceUrl,
+    });
 
     return res.status(200).json({
       ok: true,

@@ -18,6 +18,7 @@ import {
 } from '../config/checkoutConfig';
 import { asaasApiService } from '../services/asaasApiService';
 import {
+  getMetaCookies,
   savePendingPurchase,
   trackInitiateCheckout,
   trackLead,
@@ -178,6 +179,7 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
       currency: activeCurrency,
     });
 
+    const { fbp, fbc } = getMetaCookies();
     const result = await asaasApiService.createCheckout({
       planId: plan.id,
       name: name.trim(),
@@ -186,6 +188,9 @@ export const CheckoutLeadModal: React.FC<CheckoutLeadModalProps> = ({
       cpfCnpj: cleanDoc,
       billingType: paymentMethod,
       affiliateCode: getActiveAffiliateRef() || undefined,
+      fbp: fbp || undefined,
+      fbc: fbc || undefined,
+      eventSourceUrl: typeof window !== 'undefined' ? window.location.href : undefined,
     });
 
     setIsSubmitting(false);

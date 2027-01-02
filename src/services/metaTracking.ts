@@ -3,6 +3,12 @@
 const ATTRIBUTION_KEY = 'toontales_attribution';
 const PENDING_PURCHASE_KEY = 'toontales_pending_purchase';
 const PURCHASE_TRACKED_PREFIX = 'toontales_purchase_tracked_';
+const PENDING_PURCHASE_TTL_MS = 24 * 60 * 60 * 1000;
+
+export function buildPurchaseEventId(paymentId: string): string {
+  const cleaned = paymentId.trim().replace(/^purchase_/i, '');
+  return `purchase_${cleaned}`;
+}
 
 type FbqFn = (...args: unknown[]) => void;
 
@@ -202,12 +208,39 @@ export function trackInitiateCheckout(params: {
 export function savePendingPurchase(data: Omit<PendingPurchaseData, 'createdAt'>): void {
   if (typeof window === 'undefined') return;
   try {
-    const payload: PendingPurchaseData = {
+    const serialized = JSON.stringify({
       ...data,
       createdAt: new Date().toISOString(),
-    };
-    sessionStorage.setItem(PENDING_PURCHASE_KEY, JSON.stringify(payload));
+    } satisfies PendingPurchaseData);
+    sessionStorage.setItem(PENDING_PURCHASE_KEY, serialized);
+    localStorage.setItem(PENDING_PURCHASE_KEY, serialized);
   } catch {}
+}
+
+function readPendingPurchase(): PendingPurchaseData | null {
+  let raw: string | null = null;
+  try {
+    raw = sessionStorage.getItem(PENDING_PURCHASE_KEY);
+  } catch {}
+  if (!raw) {
+    try {
+      raw = localStorage.getItem(PENDING_PURCHASE_KEY);
+    } catch {}
+  }
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as PendingPurchaseData;
+    if (!parsed || !parsed.createdAt) return null;
+    const ageMs = Date.now() - Date.parse(parsed.createdAt);
+    if (Number.isFinite(ageMs) && ageMs > PENDING_PURCHASE_TTL_MS) {
+      sessionStorage.removeItem(PENDING_PURCHASE_KEY);
+      localStorage.removeItem(PENDING_PURCHASE_KEY);
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
 }
 
 export function trackPurchaseOnce(): { fired: boolean; eventId?: string; value?: number } {
@@ -215,10 +248,7 @@ export function trackPurchaseOnce(): { fired: boolean; eventId?: string; value?:
 
   try {
     const params = new URLSearchParams(window.location.search);
-    const pendingRaw = sessionStorage.getItem(PENDING_PURCHASE_KEY);
-    const pending: PendingPurchaseData | null = pendingRaw
-      ? (JSON.parse(pendingRaw) as PendingPurchaseData)
-      : null;
+    const pending = readPendingPurchase();
 
     const queryPlan = params.get('plan') || '';
     const queryValueRaw = params.get('value');
@@ -230,16 +260,20 @@ export function trackPurchaseOnce(): { fired: boolean; eventId?: string; value?:
     const value = Number.isFinite(queryValue) && queryValue > 0 ? queryValue : pending?.value || 0;
     const currency = (queryCurrency || pending?.currency || 'BRL').toUpperCase();
     const contentName = pending?.planName || (planId ? `Toon Tales Kids (${planId})` : 'Toon Tales Kids');
-    const eventId = queryPaymentId || pending?.paymentId || pending?.subscriptionId || '';
+    // Exige paymentId real para alinhar 100% com o event_id do servidor (purchase_<payment_id>).
+    // Sem paymentId real, não dispara no front-end para evitar evento sem deduplicação.
+    const paymentId = (queryPaymentId || pending?.paymentId || '').trim();
 
-    // Nunca dispara Purchase falso sem valor/identificação real da compra
-    if (!planId || !value || value <= 0) {
+    if (!planId || !value || value <= 0 || !paymentId) {
       return { fired: false };
     }
 
-    const dedupeId = eventId || `fallback_${planId}_${value}`;
-    const storageKey = `${PURCHASE_TRACKED_PREFIX}${dedupeId}`;
-    if (sessionStorage.getItem(storageKey) === '1') {
+    const eventId = buildPurchaseEventId(paymentId);
+    const storageKey = `${PURCHASE_TRACKED_PREFIX}${eventId}`;
+    if (
+      sessionStorage.getItem(storageKey) === '1' ||
+      localStorage.getItem(storageKey) === '1'
+    ) {
       return { fired: false };
     }
 
@@ -257,13 +291,16 @@ export function trackPurchaseOnce(): { fired: boolean; eventId?: string; value?:
         content_name: contentName,
         content_ids: [planId],
         content_type: 'product',
+        order_id: paymentId,
       },
-      eventId ? { eventID: eventId } : undefined
+      { eventID: eventId }
     );
 
     sessionStorage.setItem(storageKey, '1');
+    localStorage.setItem(storageKey, '1');
     sessionStorage.removeItem(PENDING_PURCHASE_KEY);
-    return { fired: true, eventId: eventId || undefined, value };
+    localStorage.removeItem(PENDING_PURCHASE_KEY);
+    return { fired: true, eventId, value };
   } catch {
     return { fired: false };
   }

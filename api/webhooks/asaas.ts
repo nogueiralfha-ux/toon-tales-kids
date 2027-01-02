@@ -16,6 +16,7 @@ interface AsaasWebhookBody {
   event?: string;
   payment?: {
     id?: string;
+    subscription?: string;
     customer?: string;
     value?: number;
     billingType?: string;
@@ -54,6 +55,22 @@ export function verifyWebhookToken(receivedToken: string, expectedToken: string)
 
 export function sha256Normalized(value: string): string {
   return createHash('sha256').update(value.trim().toLowerCase(), 'utf8').digest('hex');
+}
+
+export function buildPurchaseEventId(paymentId: string): string {
+  const cleaned = paymentId.trim().replace(/^purchase_/i, '');
+  return `purchase_${cleaned}`;
+}
+
+export function sanitizeErrorSummary(raw: string): string {
+  return raw
+    .replace(/access_token=[^&\s"']+/gi, 'access_token=[REDACTED]')
+    .replace(/Bearer\s+[^\s"']+/gi, 'Bearer [REDACTED]')
+    .replace(/\bEAA[A-Za-z0-9_-]{10,}\b/g, '[META_TOKEN_REDACTED]')
+    .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '[EMAIL_REDACTED]')
+    .replace(/\b\d{8,}\b/g, '[NUM_REDACTED]')
+    .trim()
+    .slice(0, 300);
 }
 
 export function mapEventToPlanStatus(event: string): MappedSubscriptionStatus | null {
@@ -296,57 +313,325 @@ async function fetchAsaasCustomerProfile(customerId: string): Promise<{
   }
 }
 
+interface CheckoutAttributionRow {
+  fbp?: string | null;
+  fbc?: string | null;
+  client_user_agent?: string | null;
+  event_source_url?: string | null;
+}
+
+interface MetaCapiPurchaseLogRow {
+  payment_id: string;
+  status: 'processing' | 'sent' | 'error' | 'skipped_no_token';
+  attempts: number;
+  updated_at?: string;
+}
+
+export interface MetaCapiSendResult {
+  outcome: 'sent' | 'skipped' | 'error';
+  logStatus: 'sent' | 'skipped_no_token' | 'error';
+  actionSource: 'website' | 'system_generated';
+  includedHashedPii: boolean;
+  httpStatus: number | null;
+  eventsReceived: number | null;
+  fbtraceId: string | null;
+  errorSummary: string | null;
+}
+
+async function fetchCheckoutAttribution(params: {
+  supabaseUrl: string;
+  serviceKey: string;
+  paymentId: string;
+  subscriptionId?: string;
+}): Promise<CheckoutAttributionRow> {
+  const { supabaseUrl, serviceKey, paymentId, subscriptionId } = params;
+  if (!supabaseUrl || !serviceKey) return {};
+  const headers = {
+    apikey: serviceKey,
+    Authorization: `Bearer ${serviceKey}`,
+  };
+
+  try {
+    const byPayment = await fetch(
+      `${supabaseUrl}/rest/v1/checkout_attribution?payment_id=eq.${encodeURIComponent(paymentId)}&select=fbp,fbc,client_user_agent,event_source_url&limit=1`,
+      { headers }
+    );
+    if (byPayment.ok) {
+      const rows = (await byPayment.json()) as CheckoutAttributionRow[];
+      if (rows[0]) return rows[0];
+    }
+
+    if (subscriptionId) {
+      const bySub = await fetch(
+        `${supabaseUrl}/rest/v1/checkout_attribution?subscription_id=eq.${encodeURIComponent(subscriptionId)}&select=fbp,fbc,client_user_agent,event_source_url&order=created_at.desc&limit=1`,
+        { headers }
+      );
+      if (bySub.ok) {
+        const rows = (await bySub.json()) as CheckoutAttributionRow[];
+        if (rows[0]) return rows[0];
+      }
+    }
+  } catch (err) {
+    console.warn(
+      '[MetaCAPI] Nao foi possivel consultar checkout_attribution:',
+      sanitizeErrorSummary(err instanceof Error ? err.message : String(err))
+    );
+  }
+  return {};
+}
+
+async function claimMetaCapiPurchaseSlot(params: {
+  supabaseUrl: string;
+  serviceKey: string;
+  paymentId: string;
+  eventId: string;
+  asaasEvent: string;
+  planId: string;
+  value: number;
+}): Promise<{
+  action: 'proceed' | 'duplicate_skipped';
+  attempts: number;
+  persistenceAvailable: boolean;
+}> {
+  const { supabaseUrl, serviceKey, paymentId, eventId, asaasEvent, planId, value } = params;
+  if (!supabaseUrl || !serviceKey) {
+    return { action: 'proceed', attempts: 1, persistenceAvailable: false };
+  }
+
+  const headers = {
+    'Content-Type': 'application/json',
+    apikey: serviceKey,
+    Authorization: `Bearer ${serviceKey}`,
+  };
+
+  const nowIso = new Date().toISOString();
+
+  try {
+    const insertRes = await fetch(`${supabaseUrl}/rest/v1/meta_capi_purchase_logs`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        payment_id: paymentId,
+        event_id: eventId,
+        event_name: 'Purchase',
+        asaas_event: asaasEvent,
+        plan_id: planId,
+        value: Number(value.toFixed(2)),
+        currency: 'BRL',
+        status: 'processing',
+        attempts: 1,
+        updated_at: nowIso,
+      }),
+    });
+
+    if (insertRes.status === 201 || insertRes.status === 200) {
+      return { action: 'proceed', attempts: 1, persistenceAvailable: true };
+    }
+
+    if (insertRes.status === 409) {
+      const getRes = await fetch(
+        `${supabaseUrl}/rest/v1/meta_capi_purchase_logs?payment_id=eq.${encodeURIComponent(paymentId)}&select=payment_id,status,attempts,updated_at&limit=1`,
+        { headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` } }
+      );
+      if (!getRes.ok) {
+        return { action: 'duplicate_skipped', attempts: 1, persistenceAvailable: true };
+      }
+
+      const rows = (await getRes.json()) as MetaCapiPurchaseLogRow[];
+      const existing = rows[0];
+      if (!existing) {
+        return { action: 'duplicate_skipped', attempts: 1, persistenceAvailable: true };
+      }
+
+      if (existing.status === 'sent') {
+        return { action: 'duplicate_skipped', attempts: existing.attempts, persistenceAvailable: true };
+      }
+
+      if (existing.status === 'processing' && existing.updated_at) {
+        const ageMs = Date.now() - Date.parse(existing.updated_at);
+        if (Number.isFinite(ageMs) && ageMs < 60_000) {
+          return { action: 'duplicate_skipped', attempts: existing.attempts, persistenceAvailable: true };
+        }
+      }
+
+      const nextAttempts = (existing.attempts || 1) + 1;
+      const patchRes = await fetch(
+        `${supabaseUrl}/rest/v1/meta_capi_purchase_logs?payment_id=eq.${encodeURIComponent(paymentId)}&status=neq.sent`,
+        {
+          method: 'PATCH',
+          headers: { ...headers, Prefer: 'return=representation' },
+          body: JSON.stringify({
+            status: 'processing',
+            asaas_event: asaasEvent,
+            plan_id: planId,
+            value: Number(value.toFixed(2)),
+            attempts: nextAttempts,
+            updated_at: nowIso,
+          }),
+        }
+      );
+
+      if (patchRes.ok) {
+        const updatedRows = (await patchRes.json().catch(() => [])) as MetaCapiPurchaseLogRow[];
+        if (Array.isArray(updatedRows) && updatedRows.length === 0) {
+          return { action: 'duplicate_skipped', attempts: existing.attempts, persistenceAvailable: true };
+        }
+      }
+
+      return { action: 'proceed', attempts: nextAttempts, persistenceAvailable: true };
+    }
+
+    console.warn('[MetaCAPI] Tabela meta_capi_purchase_logs indisponivel (HTTP', insertRes.status, ')');
+    return { action: 'proceed', attempts: 1, persistenceAvailable: false };
+  } catch (err) {
+    console.warn(
+      '[MetaCAPI] Falha ao reservar idempotencia no Supabase:',
+      sanitizeErrorSummary(err instanceof Error ? err.message : String(err))
+    );
+    return { action: 'proceed', attempts: 1, persistenceAvailable: false };
+  }
+}
+
+async function finalizeMetaCapiPurchaseLog(params: {
+  supabaseUrl: string;
+  serviceKey: string;
+  paymentId: string;
+  result: MetaCapiSendResult;
+}): Promise<void> {
+  const { supabaseUrl, serviceKey, paymentId, result } = params;
+  if (!supabaseUrl || !serviceKey) return;
+  const nowIso = new Date().toISOString();
+
+  try {
+    await fetch(
+      `${supabaseUrl}/rest/v1/meta_capi_purchase_logs?payment_id=eq.${encodeURIComponent(paymentId)}`,
+      {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+        },
+        body: JSON.stringify({
+          status: result.logStatus,
+          action_source: result.actionSource,
+          included_hashed_pii: result.includedHashedPii,
+          meta_http_status: result.httpStatus,
+          meta_events_received: result.eventsReceived,
+          meta_fbtrace_id: result.fbtraceId,
+          error_summary: result.errorSummary ? sanitizeErrorSummary(result.errorSummary) : null,
+          sent_at: result.outcome === 'sent' ? nowIso : null,
+          updated_at: nowIso,
+        }),
+      }
+    );
+  } catch (err) {
+    console.warn(
+      '[MetaCAPI] Falha ao gravar log final no Supabase:',
+      sanitizeErrorSummary(err instanceof Error ? err.message : String(err))
+    );
+  }
+}
+
 export async function sendMetaCapiPurchase(params: {
   siteUrl: string;
   paymentId: string;
+  eventId?: string;
   planId: string;
   planName: string;
   value: number;
+  fbp?: string | null;
+  fbc?: string | null;
+  clientUserAgent?: string | null;
+  eventSourceUrl?: string | null;
   email?: string;
   phone?: string;
-  name?: string;
-}): Promise<'sent' | 'skipped' | 'error'> {
-  const capiToken = (process.env.META_CAPI_ACCESS_TOKEN || '').trim();
-  if (!capiToken) return 'skipped';
+}): Promise<MetaCapiSendResult> {
+  const eventId = params.eventId || buildPurchaseEventId(params.paymentId);
+  const clientUserAgent = (params.clientUserAgent || '').trim();
+  const actionSource: 'website' | 'system_generated' = clientUserAgent
+    ? 'website'
+    : 'system_generated';
+
+  const capiToken = (
+    process.env.META_CAPI_TOKEN ||
+    process.env.META_CAPI_ACCESS_TOKEN ||
+    ''
+  ).trim();
+
+  if (!capiToken) {
+    console.warn('[MetaCAPI] META_CAPI_TOKEN ausente na Vercel — Purchase ignorado', {
+      paymentId: params.paymentId,
+      eventId,
+    });
+    return {
+      outcome: 'skipped',
+      logStatus: 'skipped_no_token',
+      actionSource,
+      includedHashedPii: false,
+      httpStatus: null,
+      eventsReceived: null,
+      fbtraceId: null,
+      errorSummary: 'META_CAPI_TOKEN não configurado no servidor',
+    };
+  }
 
   const pixelId = (process.env.META_PIXEL_ID || '4478262909063613').trim();
   const testEventCode = (process.env.META_TEST_EVENT_CODE || '').trim();
+  const sendHashedPii =
+    (process.env.META_CAPI_SEND_HASHED_PII || '').trim().toLowerCase() === 'true';
 
-  const userData: Record<string, string[]> = {
+  const userData: Record<string, unknown> = {
     country: [sha256Normalized('br')],
+    external_id: [sha256Normalized(params.paymentId)],
   };
 
-  if (params.email && params.email.includes('@')) {
-    userData.em = [sha256Normalized(params.email)];
+  if (params.fbp) {
+    userData.fbp = params.fbp;
   }
-  const phoneDigits = (params.phone || '').replace(/\D/g, '');
-  if (phoneDigits.length >= 8) {
-    const normalizedPhone = phoneDigits.startsWith('55') ? phoneDigits : `55${phoneDigits}`;
-    userData.ph = [sha256Normalized(normalizedPhone)];
+  if (params.fbc) {
+    userData.fbc = params.fbc;
   }
-  const firstName = (params.name || '').trim().split(/\s+/)[0];
-  if (firstName) {
-    userData.fn = [sha256Normalized(firstName)];
+  if (clientUserAgent) {
+    userData.client_user_agent = clientUserAgent;
+  }
+
+  let includedHashedPii = false;
+  if (sendHashedPii) {
+    if (params.email && params.email.includes('@')) {
+      userData.em = [sha256Normalized(params.email)];
+      includedHashedPii = true;
+    }
+    const phoneDigits = (params.phone || '').replace(/\D/g, '');
+    if (phoneDigits.length >= 8) {
+      const normalizedPhone = phoneDigits.startsWith('55') ? phoneDigits : `55${phoneDigits}`;
+      userData.ph = [sha256Normalized(normalizedPhone)];
+      includedHashedPii = true;
+    }
+  }
+
+  const eventPayload: Record<string, unknown> = {
+    event_name: 'Purchase',
+    event_time: Math.floor(Date.now() / 1000),
+    event_id: eventId,
+    action_source: actionSource,
+    user_data: userData,
+    custom_data: {
+      currency: 'BRL',
+      value: Number(params.value.toFixed(2)),
+      content_ids: [params.planId],
+      content_name: params.planName,
+      content_type: 'product',
+      order_id: params.paymentId,
+    },
+  };
+
+  if (actionSource === 'website') {
+    eventPayload.event_source_url = params.eventSourceUrl || `${params.siteUrl}/obrigado`;
   }
 
   const payload: Record<string, unknown> = {
-    data: [
-      {
-        event_name: 'Purchase',
-        event_time: Math.floor(Date.now() / 1000),
-        event_id: params.paymentId,
-        action_source: 'website',
-        event_source_url: `${params.siteUrl}/obrigado`,
-        user_data: userData,
-        custom_data: {
-          currency: 'BRL',
-          value: params.value,
-          content_ids: [params.planId],
-          content_name: params.planName,
-          content_type: 'product',
-        },
-      },
-    ],
+    data: [eventPayload],
   };
 
   if (testEventCode) {
@@ -354,21 +639,91 @@ export async function sendMetaCapiPurchase(params: {
   }
 
   try {
-    const url = `https://graph.facebook.com/v21.0/${encodeURIComponent(pixelId)}/events?access_token=${encodeURIComponent(capiToken)}`;
+    const url = `https://graph.facebook.com/v21.0/${encodeURIComponent(pixelId)}/events`;
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${capiToken}`,
+      },
       body: JSON.stringify(payload),
     });
+
+    const responseData = (await response.json().catch(() => null)) as {
+      events_received?: number;
+      fbtrace_id?: string;
+      error?: { message?: string; code?: number; error_subcode?: number };
+    } | null;
+
     if (!response.ok) {
-      const errText = await response.text().catch(() => '');
-      console.error('[MetaCAPI] Graph API HTTP', response.status, errText.slice(0, 300));
-      return 'error';
+      const errMsg =
+        responseData?.error?.message || `Meta Graph API HTTP ${response.status}`;
+      const codeSuffix = responseData?.error?.code
+        ? ` (code ${responseData.error.code})`
+        : '';
+      const errorSummary = sanitizeErrorSummary(`${errMsg}${codeSuffix}`);
+      console.error('[MetaCAPI] Falha ao enviar Purchase', {
+        paymentId: params.paymentId,
+        eventId,
+        httpStatus: response.status,
+        fbtraceId: responseData?.fbtrace_id || null,
+        errorSummary,
+      });
+      return {
+        outcome: 'error',
+        logStatus: 'error',
+        actionSource,
+        includedHashedPii,
+        httpStatus: response.status,
+        eventsReceived: null,
+        fbtraceId: responseData?.fbtrace_id || null,
+        errorSummary,
+      };
     }
-    return 'sent';
+
+    const eventsReceived =
+      typeof responseData?.events_received === 'number'
+        ? responseData.events_received
+        : null;
+    const fbtraceId = responseData?.fbtrace_id || null;
+
+    console.info('[MetaCAPI] Purchase enviado com sucesso', {
+      paymentId: params.paymentId,
+      eventId,
+      actionSource,
+      eventsReceived,
+      fbtraceId,
+    });
+
+    return {
+      outcome: 'sent',
+      logStatus: 'sent',
+      actionSource,
+      includedHashedPii,
+      httpStatus: response.status,
+      eventsReceived,
+      fbtraceId,
+      errorSummary: null,
+    };
   } catch (err) {
-    console.error('[MetaCAPI] Falha ao enviar evento Purchase:', err);
-    return 'error';
+    const errorSummary = sanitizeErrorSummary(
+      err instanceof Error ? err.message : String(err)
+    );
+    console.error('[MetaCAPI] Erro de rede ao enviar Purchase', {
+      paymentId: params.paymentId,
+      eventId,
+      errorSummary,
+    });
+    return {
+      outcome: 'error',
+      logStatus: 'error',
+      actionSource,
+      includedHashedPii,
+      httpStatus: null,
+      eventsReceived: null,
+      fbtraceId: null,
+      errorSummary,
+    };
   }
 }
 
@@ -544,7 +899,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   );
 
   let authProvisionResult: 'updated' | 'invited' | 'created' | 'skipped' = 'skipped';
-  let metaCapiResult: 'sent' | 'skipped' | 'error' = 'skipped';
+  let metaCapiResult: 'sent' | 'duplicate_skipped' | 'skipped' | 'error' = 'skipped';
+  let metaEventId: string | null = null;
   let affiliateResult:
     | 'credited'
     | 'self_referral_blocked'
@@ -612,22 +968,67 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       : PLAN_DEFAULT_VALUE_BRL[planId] || 0;
 
   if (targetStatus === 'ACTIVE' && body.payment?.id) {
-    const customerProfile =
-      process.env.META_CAPI_ACCESS_TOKEN && body.payment.customer
-        ? await fetchAsaasCustomerProfile(body.payment.customer)
-        : {};
+    const paymentId = body.payment.id;
+    metaEventId = buildPurchaseEventId(paymentId);
+    const sendHashedPii =
+      (process.env.META_CAPI_SEND_HASHED_PII || '').trim().toLowerCase() === 'true';
+    const needsCustomerProfile =
+      Boolean(body.payment.customer) &&
+      ((sendHashedPii &&
+        Boolean(process.env.META_CAPI_TOKEN || process.env.META_CAPI_ACCESS_TOKEN)) ||
+        (Boolean(parsedRef.ref) && !parsedRef.email));
+
+    const customerProfile = needsCustomerProfile
+      ? await fetchAsaasCustomerProfile(body.payment.customer!)
+      : {};
 
     if (resolvedValue > 0) {
-      metaCapiResult = await sendMetaCapiPurchase({
-        siteUrl,
-        paymentId: body.payment.id,
+      const claim = await claimMetaCapiPurchaseSlot({
+        supabaseUrl,
+        serviceKey,
+        paymentId,
+        eventId: metaEventId,
+        asaasEvent: event,
         planId,
-        planName: body.payment.description || `Toon Tales Kids (${planId})`,
         value: resolvedValue,
-        email: parsedRef.email || customerProfile.email,
-        phone: customerProfile.phone,
-        name: customerProfile.name,
       });
+
+      if (claim.action === 'duplicate_skipped') {
+        metaCapiResult = 'duplicate_skipped';
+      } else {
+        const attribution = await fetchCheckoutAttribution({
+          supabaseUrl,
+          serviceKey,
+          paymentId,
+          subscriptionId: body.payment.subscription,
+        });
+
+        const sendResult = await sendMetaCapiPurchase({
+          siteUrl,
+          paymentId,
+          eventId: metaEventId,
+          planId,
+          planName: body.payment.description || `Toon Tales Kids (${planId})`,
+          value: resolvedValue,
+          fbp: attribution.fbp,
+          fbc: attribution.fbc,
+          clientUserAgent: attribution.client_user_agent,
+          eventSourceUrl: attribution.event_source_url,
+          email: sendHashedPii ? parsedRef.email || customerProfile.email : undefined,
+          phone: sendHashedPii ? customerProfile.phone : undefined,
+        });
+
+        metaCapiResult = sendResult.outcome;
+
+        if (claim.persistenceAvailable) {
+          await finalizeMetaCapiPurchaseLog({
+            supabaseUrl,
+            serviceKey,
+            paymentId,
+            result: sendResult,
+          });
+        }
+      }
     }
 
     if (parsedRef.ref && supabaseUrl && serviceKey) {
@@ -635,7 +1036,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         supabaseUrl,
         serviceKey,
         affiliateCode: parsedRef.ref,
-        paymentId: body.payment.id,
+        paymentId,
         buyerEmail: parsedRef.email || customerProfile.email || '',
         planId,
         grossAmount: resolvedValue,
@@ -671,6 +1072,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     mappedStatus: targetStatus,
     authProvisionResult,
     metaCapiResult,
+    metaEventId,
     affiliateResult,
   });
 }
